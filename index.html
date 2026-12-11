@@ -1,0 +1,355 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Antrian UAS - Pemrograman Mobile Lanjut</title>
+<style>
+  * { box-sizing: border-box; }
+  body {
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+    background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+    min-height: 100vh;
+    margin: 0;
+    padding: 20px;
+    display: flex;
+    justify-content: center;
+    align-items: flex-start;
+  }
+  .container {
+    background: #fff;
+    border-radius: 16px;
+    padding: 28px 24px;
+    max-width: 480px;
+    width: 100%;
+    box-shadow: 0 20px 50px rgba(0,0,0,.25);
+    margin-top: 20px;
+  }
+  h1 { font-size: 1.35rem; margin: 0 0 6px; color: #333; }
+  .subtitle { font-size: .88rem; color: #777; margin-bottom: 22px; line-height: 1.5; }
+  .info-box {
+    background: #f0f4ff;
+    border-left: 4px solid #667eea;
+    padding: 12px 14px;
+    border-radius: 8px;
+    font-size: .85rem;
+    color: #444;
+    margin-bottom: 20px;
+    line-height: 1.6;
+  }
+  .info-box strong { color: #4a5bd4; }
+  label {
+    display: block;
+    font-size: .85rem;
+    font-weight: 600;
+    color: #555;
+    margin-bottom: 6px;
+    margin-top: 14px;
+  }
+  input, select {
+    width: 100%;
+    padding: 11px 13px;
+    border: 1.5px solid #ddd;
+    border-radius: 9px;
+    font-size: .95rem;
+    transition: border .2s;
+    font-family: inherit;
+  }
+  input:focus, select:focus {
+    outline: none;
+    border-color: #667eea;
+  }
+  button {
+    width: 100%;
+    padding: 13px;
+    background: linear-gradient(135deg, #667eea, #764ba2);
+    color: #fff;
+    border: none;
+    border-radius: 9px;
+    font-size: 1rem;
+    font-weight: 600;
+    margin-top: 22px;
+    cursor: pointer;
+    transition: opacity .2s;
+  }
+  button:hover { opacity: .92; }
+  button:disabled { opacity: .5; cursor: not-allowed; }
+
+  .status {
+    padding: 14px;
+    border-radius: 10px;
+    font-size: .9rem;
+    line-height: 1.6;
+    margin-bottom: 18px;
+    display: none;
+  }
+  .status.show { display: block; }
+  .status.closed { background: #fff3cd; color: #856404; border: 1px solid #ffeeba; }
+  .status.full   { background: #f8d7da; color: #721c24; border: 1px solid #f5c6cb; }
+  .status.error  { background: #f8d7da; color: #721c24; border: 1px solid #f5c6cb; }
+
+  /* Struk */
+  .struk {
+    background: #fafafa;
+    border: 2px dashed #bbb;
+    border-radius: 12px;
+    padding: 22px;
+    text-align: center;
+    margin-top: 10px;
+  }
+  .struk h2 {
+    margin: 0 0 4px;
+    font-size: 1rem;
+    color: #555;
+    letter-spacing: 1px;
+    text-transform: uppercase;
+  }
+  .struk .nomor {
+    font-size: 3.5rem;
+    font-weight: 800;
+    color: #4a5bd4;
+    margin: 8px 0;
+    line-height: 1;
+  }
+  .struk .label { font-size: .8rem; color: #888; }
+  .struk hr {
+    border: none;
+    border-top: 1px dashed #ccc;
+    margin: 16px 0;
+  }
+  .struk .row {
+    display: flex;
+    justify-content: space-between;
+    font-size: .88rem;
+    margin: 7px 0;
+    color: #444;
+    text-align: left;
+  }
+  .struk .row span:first-child { color: #888; }
+  .struk .row span:last-child  { font-weight: 600; text-align: right; max-width: 60%; }
+  .struk .jadwal {
+    background: #e8ecff;
+    border-radius: 8px;
+    padding: 12px;
+    margin-top: 14px;
+  }
+  .struk .jadwal .label { color: #4a5bd4; font-weight: 600; }
+  .struk .jadwal .jam {
+    font-size: 1.5rem;
+    font-weight: 800;
+    color: #4a5bd4;
+    margin-top: 2px;
+  }
+  .btn-print {
+    background: #4a5bd4;
+    margin-top: 18px;
+  }
+  .hidden { display: none !important; }
+  .spinner {
+    display: inline-block;
+    width: 14px; height: 14px;
+    border: 2px solid rgba(255,255,255,.4);
+    border-top-color: #fff;
+    border-radius: 50%;
+    animation: spin .7s linear infinite;
+    vertical-align: middle;
+    margin-right: 6px;
+  }
+  @keyframes spin { to { transform: rotate(360deg); } }
+  @media print {
+    body { background: #fff; padding: 0; }
+    .container { box-shadow: none; margin: 0; }
+    .no-print { display: none !important; }
+    .struk { border: 1px solid #000; }
+  }
+</style>
+</head>
+<body>
+<div class="container">
+
+  <!-- ============ HALAMAN FORM ============ -->
+  <div id="halamanForm">
+    <h1>🎫 Antrian Pengumpulan UAS</h1>
+    <div class="subtitle">
+      Pemrograman Mobile Lanjut<br>
+      Program Studi Manajemen Informatika
+    </div>
+
+    <div class="info-box">
+      <strong>Jam pengisian: 05.00 – 09.00</strong> (hari pengambilan)<br>
+      Kuota: 10 orang/hari (Pagi 5 · Siang 5)<br>
+      Sesi Pagi: 10.00–12.00 <em>(Jumat s.d. 11.30)</em><br>
+      Sesi Siang: 14.00–17.00<br>
+      Durasi per orang: ±25 menit
+    </div>
+
+    <div id="statusBox" class="status"></div>
+
+    <form id="formAntrian">
+      <label for="nama">Nama Lengkap</label>
+      <input type="text" id="nama" name="nama" required placeholder="Nama kamu">
+
+      <label for="nim">NIM</label>
+      <input type="text" id="nim" name="nim" required placeholder="Contoh: 202312345" inputmode="numeric">
+
+      <label for="judul">Judul Projekt UAS</label>
+      <input type="text" id="judul" name="judul" required placeholder="Judul projekt kamu">
+
+      <label for="wa">No WhatsApp</label>
+      <input type="tel" id="wa" name="wa" required placeholder="08xxxxxxxxxx" inputmode="numeric">
+
+      <label for="sesi">Pilih Sesi</label>
+      <select id="sesi" name="sesi" required>
+        <option value="">-- Pilih sesi --</option>
+        <option value="pagi">Pagi (10.00–12.00)</option>
+        <option value="siang">Siang (14.00–17.00)</option>
+      </select>
+
+      <button type="submit" id="btnSubmit">Ambil Antrian</button>
+    </form>
+  </div>
+
+  <!-- ============ HALAMAN STRUK ============ -->
+  <div id="halamanStruk" class="hidden">
+    <div class="struk" id="strukContent">
+      <h2>Struk Antrian</h2>
+      <div class="label">Nomor Antrian</div>
+      <div class="nomor" id="sNomor">-</div>
+
+      <hr>
+
+      <div class="row"><span>Nama</span><span id="sNama">-</span></div>
+      <div class="row"><span>NIM</span><span id="sNim">-</span></div>
+      <div class="row"><span>Judul Projekt</span><span id="sJudul">-</span></div>
+      <div class="row"><span>Sesi</span><span id="sSesi">-</span></div>
+      <div class="row"><span>Tanggal</span><span id="sTanggal">-</span></div>
+
+      <div class="jadwal">
+        <div class="label">Jadwal Masuk</div>
+        <div class="jam" id="sJadwal">-</div>
+      </div>
+    </div>
+
+    <button class="btn-print no-print" onclick="window.print()">🖨️ Cetak / Simpan PDF</button>
+    <button class="btn-print no-print" style="background:#888" onclick="location.reload()">Selesai</button>
+  </div>
+
+</div>
+
+<script>
+/* =========================================================
+   GANTI URL DI BAWAH DENGAN URL WEB APP HASIL DEPLOY
+   ========================================================= */
+const WEB_APP_URL = 'https://script.google.com/macros/s/AKfycbzfjd0Y5PfSatHt6bxYE2v0bZ86olg8ILSintz_7u8uX7uwpW4Mrbh3LUugYkFGQzuoXg/exec';
+
+/* ============ CEK JAM OPERASIONAL ============ */
+function cekJamOperasional() {
+  const now = new Date();
+  const jam = now.getHours() + now.getMinutes() / 60;
+  return jam >= 5 && jam < 9;
+}
+
+/* ============ TAMPILKAN STATUS ============ */
+function showStatus(type, msg) {
+  const box = document.getElementById('statusBox');
+  box.className = 'status show ' + type;
+  box.innerHTML = msg;
+}
+
+function hideStatus() {
+  document.getElementById('statusBox').className = 'status';
+}
+
+/* ============ INIT ============ */
+window.addEventListener('DOMContentLoaded', () => {
+  if (!cekJamOperasional()) {
+    showStatus('closed',
+      '⏰ <strong>Form sedang ditutup.</strong><br>' +
+      'Form pengambilan antrian hanya dibuka pukul <strong>05.00 – 09.00</strong> ' +
+      'pada hari pengambilan antrian.');
+    document.getElementById('btnSubmit').disabled = true;
+  }
+});
+
+/* ============ SUBMIT FORM ============ */
+document.getElementById('formAntrian').addEventListener('submit', async function(e) {
+  e.preventDefault();
+
+  // Validasi jam di sisi client
+  if (!cekJamOperasional()) {
+    showStatus('closed', '⏰ Form hanya dibuka pukul 05.00 – 09.00.');
+    return;
+  }
+
+  const btn = document.getElementById('btnSubmit');
+  const originalText = btn.innerHTML;
+  btn.disabled = true;
+  btn.innerHTML = '<span class="spinner"></span>Mengirim...';
+  hideStatus();
+
+  const formData = new FormData(this);
+  const params = new URLSearchParams(formData);
+
+  try {
+    const res = await fetch(WEB_APP_URL, {
+      method: 'POST',
+      body: params,
+      // Apps Script menerima text/plain atau application/x-www-form-urlencoded
+      headers: { 'Content-Type': 'application/x-www-form-urlencoded' }
+    });
+
+    const text = await res.text();
+    let result;
+    try {
+      result = JSON.parse(text);
+    } catch (parseErr) {
+      throw new Error('Respons server tidak valid. Pastikan URL Web App sudah benar dan di-deploy ulang. Isi: ' + text.substring(0, 200));
+    }
+
+    if (result.status === 'ok') {
+      tampilkanStruk(result);
+    } else if (result.status === 'full') {
+      showStatus('full', '❌ <strong>Kuota penuh.</strong><br>' + result.message);
+      btn.disabled = false;
+      btn.innerHTML = originalText;
+    } else if (result.status === 'closed') {
+      showStatus('closed', '⏰ ' + result.message);
+      btn.disabled = false;
+      btn.innerHTML = originalText;
+    } else {
+      showStatus('error', '⚠️ ' + (result.message || 'Terjadi kesalahan.'));
+      btn.disabled = false;
+      btn.innerHTML = originalText;
+    }
+
+  } catch (err) {
+    showStatus('error', '⚠️ Gagal mengirim: ' + err.message);
+    btn.disabled = false;
+    btn.innerHTML = originalText;
+  }
+});
+
+/* ============ TAMPILKAN STRUK ============ */
+function tampilkanStruk(data) {
+  document.getElementById('halamanForm').classList.add('hidden');
+  document.getElementById('halamanStruk').classList.remove('hidden');
+
+  document.getElementById('sNomor').textContent  = data.nomor;
+  document.getElementById('sNama').textContent   = data.nama;
+  document.getElementById('sNim').textContent    = data.nim;
+  document.getElementById('sJudul').textContent  = data.judul;
+  document.getElementById('sSesi').textContent   = data.sesi === 'pagi' ? 'Pagi' : 'Siang';
+  document.getElementById('sTanggal').textContent = formatTanggalIndo(data.tanggal);
+  document.getElementById('sJadwal').textContent = data.jadwal;
+}
+
+function formatTanggalIndo(iso) {
+  if (!iso) return '-';
+  const [y, m, d] = iso.split('-');
+  const bulan = ['Januari','Februari','Maret','April','Mei','Juni',
+                 'Juli','Agustus','September','Oktober','November','Desember'];
+  return `${parseInt(d)} ${bulan[parseInt(m)-1]} ${y}`;
+}
+</script>
+</body>
+</html>
