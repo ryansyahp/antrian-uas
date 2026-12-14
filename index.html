@@ -347,7 +347,12 @@
       font-weight: 700;
       text-decoration: none;
       cursor: pointer;
-      transition: background 0.2s, opacity 0.2s;
+      touch-action: manipulation;
+      user-select: none;
+      transition: background 0.2s, opacity 0.2s, transform 0.08s;
+    }
+    .btn:active:not(:disabled) {
+      transform: scale(0.98);
     }
     .btn-primary { background: var(--primary); color: #fff; }
     .btn-primary:hover:not(:disabled) { background: var(--primary-dark); }
@@ -359,9 +364,19 @@
       color: var(--text);
       border: 1.5px solid var(--border);
     }
-    .btn-outline:hover { background: #f8fafc; }
+    .btn-outline:hover:not(:disabled) { background: #f8fafc; border-color: #cbd5e1; }
+    .btn-outline:disabled { opacity: 0.6; cursor: wait; }
     .btn-danger { background: var(--danger); color: #fff; width: auto; padding: 0.55rem 0.95rem; font-size: 0.84rem; }
-    .btn-sm { width: auto; padding: 0.38rem 0.7rem; font-size: 0.78rem; border-radius: 7px; }
+    .btn-sm { width: auto; padding: 0.42rem 0.78rem; font-size: 0.8rem; border-radius: 8px; }
+    .btn-action-status {
+      width: auto;
+      min-width: 112px;
+      min-height: 36px;
+      padding: 0.45rem 0.85rem;
+      font-size: 0.8rem;
+      border-radius: 8px;
+      white-space: nowrap;
+    }
 
     /* Slide Toggle Switch untuk Kontrol Harian di Panel Admin */
     .schedule-manager-box {
@@ -562,11 +577,13 @@
       border-radius: 999px;
       font-size: 0.74rem;
       font-weight: 700;
+      white-space: nowrap;
     }
     .badge-pagi { background: #dbeafe; color: #1e40af; }
     .badge-siang { background: #fef3c7; color: #92400e; }
     .badge-done { background: #dcfce7; color: #166534; }
     .badge-wait { background: #f1f5f9; color: #475569; }
+    .badge-weekend { background: #fee2e2; color: #991b1b; }
 
     .hidden { display: none !important; }
 
@@ -625,7 +642,7 @@
     <div id="viewMahasiswa">
       <div class="card" style="padding: 0.9rem 1.2rem; display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 0.5rem;">
         <div>
-          <span style="font-size: 0.8rem; color: var(--muted);">Tanggal Pelaksanaan:</span>
+          <span style="font-size: 0.8rem; color: var(--muted);">Tanggal Pelaksanaan (Senin – Jumat):</span>
           <div id="displayTanggal" style="font-weight: 700; font-size: 0.98rem;">-</div>
         </div>
         <div style="text-align: right;">
@@ -831,7 +848,7 @@
           <div style="margin-bottom: 0.85rem;">
             <h2 style="font-size: 1.08rem;">🗓️ Pengaturan Aktif / Nonaktif Jadwal Harian</h2>
             <p style="font-size: 0.82rem; color: var(--muted);">
-              Geser tombol untuk mengaktifkan atau mematikan seluruh hari maupun sesi Pagi/Siang pada tanggal yang dipilih.
+              Jadwal kampus aktif <strong>Senin – Jumat</strong> (Sabtu &amp; Minggu otomatis tutup). Geser tombol untuk mematikan tanggal tertentu atau sesi Pagi/Siang.
             </p>
           </div>
 
@@ -876,7 +893,7 @@
               <table class="weekly-ctrl-table">
                 <thead>
                   <tr>
-                    <th>Hari & Tanggal (7 Hari ke Depan)</th>
+                    <th>Hari &amp; Tanggal (7 Hari ke Depan)</th>
                     <th>Status Hari</th>
                     <th>☀️ Sesi Pagi</th>
                     <th>🌤️ Sesi Siang</th>
@@ -906,7 +923,7 @@
               <thead>
                 <tr>
                   <th>No</th>
-                  <th>Sesi & Jam</th>
+                  <th>Sesi &amp; Jam</th>
                   <th>Mahasiswa</th>
                   <th>Judul Projek</th>
                   <th>WhatsApp</th>
@@ -944,7 +961,7 @@
       // 3. KUNCI 1 PERANGKAT = 1 NIM PER HARI (ANTI TITIP ABSEN):
       ENABLE_DEVICE_LOCK: true,
 
-      // Jam buka dan tutup form setiap hari
+      // Jam buka dan tutup form setiap hari kerja (Senin-Jumat)
       OPEN_HOUR: 5,   // 05.00 WIB
       CLOSE_HOUR: 9,  // 09.00 WIB
 
@@ -957,23 +974,33 @@
 
     let appState = {
       queues: [],
-      scheduleControlsMap: {}, // Peta YYYY-MM-DD -> { dayActive, pagiActive, siangActive }
+      scheduleControlsMap: {},
+      updatingStatusMap: {},
       simTime: "realtime",
       adminPinVerified: "",
       selectedSlotJam: "",
       lastRenderedSlotSignature: "",
       lastRenderedControlSignature: "",
+      lastRenderedTableSignature: "",
       currentReceipt: null,
       latestWaMessage: ""
     };
 
+    function isWeekendIsoDate(isoDate) {
+      const parsed = new Date(isoDate + "T12:00:00");
+      if (isNaN(parsed.getTime())) return false;
+      const day = parsed.getDay();
+      return day === 0 || day === 6;
+    }
+
     function getControlForDate(isoDate) {
+      const defaultDayActive = !isWeekendIsoDate(isoDate);
       const found = appState.scheduleControlsMap[isoDate];
       if (!found) {
-        return { dayActive: true, pagiActive: true, siangActive: true };
+        return { dayActive: defaultDayActive, pagiActive: true, siangActive: true };
       }
       return {
-        dayActive: found.dayActive !== false,
+        dayActive: found.dayActive !== undefined ? Boolean(found.dayActive) : defaultDayActive,
         pagiActive: found.pagiActive !== false,
         siangActive: found.siangActive !== false
       };
@@ -1087,10 +1114,17 @@
         "Januari", "Februari", "Maret", "April", "Mei", "Juni",
         "Juli", "Agustus", "September", "Oktober", "November", "Desember"
       ];
-      const dayName = namaHari[dateObj.getDay()];
+      const dayIndex = dateObj.getDay();
+      const dayName = namaHari[dayIndex];
       const indoDate = `${dayName}, ${dateObj.getDate()} ${namaBulan[dateObj.getMonth()]} ${yyyy}`;
 
-      return { isoDate, indoDate, dayName, isFriday: dateObj.getDay() === 5 };
+      return {
+        isoDate,
+        indoDate,
+        dayName,
+        isFriday: dayIndex === 5,
+        isWeekend: dayIndex === 0 || dayIndex === 6
+      };
     }
 
     function formatMin(m) {
@@ -1165,6 +1199,7 @@
             }
             appState.lastRenderedSlotSignature = "";
             appState.lastRenderedControlSignature = "";
+            appState.lastRenderedTableSignature = "";
             renderUI();
             return;
           }
@@ -1182,13 +1217,14 @@
         }
         appState.lastRenderedSlotSignature = "";
         appState.lastRenderedControlSignature = "";
+        appState.lastRenderedTableSignature = "";
         renderUI();
       }
     }
 
     async function submitQueueData(payload) {
       const now = getEffectiveNow();
-      const { isoDate, isFriday } = getFormattedDates(now);
+      const { isoDate, isFriday, isWeekend } = getFormattedDates(now);
 
       const existingDeviceRec = getDeviceDailyLock(isoDate);
       if (existingDeviceRec) {
@@ -1211,10 +1247,14 @@
         return await res.json();
       }
 
-      // Mode Fallback localStorage
       const ctrl = getControlForDate(isoDate);
       if (!ctrl.dayActive) {
-        return { success: false, message: "Pengambilan antrian hari ini sedang dinonaktifkan oleh Dosen/Admin." };
+        return {
+          success: false,
+          message: isWeekend
+            ? "Tidak ada jadwal pengumpulan pada hari Sabtu & Minggu (jadwal kampus Senin – Jumat)."
+            : "Pengambilan antrian hari ini sedang dinonaktifkan oleh Dosen/Admin."
+        };
       }
 
       const slotInfo = getSlotDefinitions(isFriday);
@@ -1349,16 +1389,19 @@
 
     function renderUI() {
       const now = getEffectiveNow();
-      const { isoDate, indoDate, isFriday } = getFormattedDates(now);
+      const { isoDate, indoDate, isFriday, isWeekend } = getFormattedDates(now);
       const slotInfo = getSlotDefinitions(isFriday);
       const ctrl = getControlForDate(isoDate);
 
-      document.getElementById("displayTanggal").textContent = indoDate + (isFriday ? " (Jadwal Khusus Jumat)" : "");
+      let dateTag = "";
+      if (isWeekend) dateTag = " (Akhir Pekan — Libur Kampus)";
+      else if (isFriday) dateTag = " (Jadwal Khusus Jumat)";
+
+      document.getElementById("displayTanggal").textContent = indoDate + dateTag;
       document.getElementById("adminDateSub").textContent = indoDate;
       document.getElementById("displayJam").textContent =
         `${String(now.getHours()).padStart(2, "0")}:${String(now.getMinutes()).padStart(2, "0")}:${String(now.getSeconds()).padStart(2, "0")} WIB`;
 
-      // Hitung pemakaian kuota berdasarkan sesi yang aktif hari ini
       const pagiUsed = appState.queues.filter(q => q.sesi === "Pagi").length;
       const siangUsed = appState.queues.filter(q => q.sesi === "Siang").length;
 
@@ -1372,7 +1415,7 @@
 
       document.getElementById("boxStatTotal").classList.toggle("off", !ctrl.dayActive);
       document.getElementById("statSisaTotal").textContent = ctrl.dayActive ? `${sisaAktif} / ${activeMaxQuota}` : "Nonaktif";
-      document.getElementById("subTotalInfo").textContent = ctrl.dayActive ? "Kuota sesi aktif hari ini" : "Ditutup oleh Admin";
+      document.getElementById("subTotalInfo").textContent = ctrl.dayActive ? "Kuota sesi aktif hari ini" : (isWeekend ? "Akhir pekan (Tutup)" : "Ditutup oleh Admin");
 
       document.getElementById("boxStatPagi").classList.toggle("off", !ctrl.dayActive || !ctrl.pagiActive);
       document.getElementById("statPagi").textContent = (ctrl.dayActive && ctrl.pagiActive) ? `${pagiUsed} / ${slotInfo.pagiQuota}` : "Nonaktif";
@@ -1385,10 +1428,8 @@
       document.getElementById("lblGroupPagi").textContent = slotInfo.pagiLabel + (!ctrl.pagiActive ? " (Nonaktif)" : "");
       document.getElementById("lblGroupSiang").textContent = slotInfo.siangLabel + (!ctrl.siangActive ? " (Nonaktif)" : "");
 
-      // Render panel kontrol jadwal harian di Admin
       renderAdminScheduleControls(now, isoDate);
 
-      // Evaluasi status penguncian form
       const hour = now.getHours();
       const banner = document.getElementById("statusBanner");
       const bannerTitle = document.getElementById("bannerTitle");
@@ -1402,8 +1443,13 @@
       if (!ctrl.dayActive || (!ctrl.pagiActive && !ctrl.siangActive)) {
         isLocked = true;
         banner.className = "alert alert-danger";
-        bannerTitle.textContent = "🚫 Pendaftaran Antrian Hari Ini Dinonaktifkan";
-        bannerDesc.textContent = "Dosen/Admin menonaktifkan pengambilan nomor antrian untuk hari atau sesi ini.";
+        if (isWeekend && !ctrl.dayActive) {
+          bannerTitle.textContent = "🚫 Tidak Ada Jadwal Kampus (Sabtu & Minggu Libur)";
+          bannerDesc.textContent = "Pengumpulan projek UAS hanya dilaksanakan pada hari kerja (Senin – Jumat) saat dosen berada di kampus.";
+        } else {
+          bannerTitle.textContent = "🚫 Pendaftaran Antrian Hari Ini Dinonaktifkan";
+          bannerDesc.textContent = "Dosen/Admin menonaktifkan pengambilan nomor antrian untuk hari atau sesi ini.";
+        }
       } else if (deviceLockData) {
         isLocked = true;
         banner.className = "alert alert-info";
@@ -1416,12 +1462,12 @@
         isLocked = true;
         banner.className = "alert alert-danger";
         bannerTitle.textContent = "🚫 Kuota Sesi Aktif Hari Ini Sudah Penuh";
-        bannerDesc.textContent = "Seluruh slot jam yang dibuka hari ini telah terisi. Silakan mendaftar pada jadwal hari berikutnya.";
+        bannerDesc.textContent = "Seluruh slot jam yang dibuka hari ini telah terisi. Silakan mendaftar pada jadwal hari kerja berikutnya.";
       } else if (hour < CONFIG.OPEN_HOUR) {
         isLocked = true;
         banner.className = "alert alert-warning";
         bannerTitle.textContent = "⏳ Pendaftaran Belum Dibuka";
-        bannerDesc.textContent = "Formulir pengambilan nomor antrian hanya dibuka pada hari yang sama pukul 05.00 – 09.00 WIB.";
+        bannerDesc.textContent = "Formulir pengambilan nomor antrian hanya dibuka pada hari kerja (Senin – Jumat) pukul 05.00 – 09.00 WIB.";
       } else if (hour >= CONFIG.CLOSE_HOUR) {
         isLocked = true;
         banner.className = "alert alert-danger";
@@ -1531,7 +1577,7 @@
 
     function showReceipt(rec) {
       appState.currentReceipt = rec;
-      const { indoDate } = getFormattedDates(new Date(rec.tanggal + "T00:00:00"));
+      const { indoDate } = getFormattedDates(new Date(rec.tanggal + "T12:00:00"));
       const noAntrianFmt = "#" + String(rec.noAntrian).padStart(2, "0");
 
       document.getElementById("recNoAntrian").textContent = noAntrianFmt;
@@ -1583,7 +1629,7 @@
 
     /**
      * =========================================================================
-     * PANEL ADMIN (KONTROL JADWAL PER TANGGAL & 7 HARI KE DEPAN)
+     * PANEL ADMIN (KONTROL JADWAL PER TANGGAL & TABEL ANTRIAN STABIL)
      * =========================================================================
      */
     function switchTab(tab) {
@@ -1612,6 +1658,7 @@
       }
 
       appState.lastRenderedControlSignature = "";
+      appState.lastRenderedTableSignature = "";
       renderAdminScheduleControls(now, isoDate);
       renderAdminTable();
     }
@@ -1629,10 +1676,11 @@
       if (!dateInput.value) dateInput.value = selectedDateStr;
 
       const targetDate = dateInput.value;
-      const parsedDate = new Date(targetDate + "T00:00:00");
+      const parsedDate = new Date(targetDate + "T12:00:00");
       if (!isNaN(parsedDate.getTime())) {
-        const { indoDate, isFriday } = getFormattedDates(parsedDate);
-        document.getElementById("customDateDayName").textContent = indoDate + (isFriday ? " (Jadwal Jumat)" : "");
+        const { indoDate, isFriday, isWeekend } = getFormattedDates(parsedDate);
+        const tag = isWeekend ? " (Akhir Pekan)" : (isFriday ? " (Jadwal Jumat)" : "");
+        document.getElementById("customDateDayName").textContent = indoDate + tag;
       }
 
       const ctrl = getControlForDate(targetDate);
@@ -1663,29 +1711,32 @@
 
       syncCustomDateBar(todayIso);
 
-      // Bangun baris matriks 7 hari ke depan (Hari Ini s.d. +6 hari)
       const tbody = document.getElementById("weeklyControlBody");
       const rowsHtml = [];
 
       for (let offset = 0; offset < 7; offset++) {
         const d = new Date(nowDateObj);
         d.setDate(d.getDate() + offset);
-        const { isoDate, indoDate, isFriday } = getFormattedDates(d);
+        const { isoDate, indoDate, isFriday, isWeekend } = getFormattedDates(d);
         const ctrl = getControlForDate(isoDate);
 
         const isToday = offset === 0;
         const rowClass = !ctrl.dayActive ? "row-off" : (isToday ? "row-today" : "");
-        const dayBadge = isToday
-          ? `<span class="badge badge-done" style="margin-left:4px;">Hari Ini</span>`
-          : (isFriday ? `<span class="badge badge-siang" style="margin-left:4px;">Jumat</span>` : "");
+
+        let badges = "";
+        if (isToday) badges += `<span class="badge badge-done" style="margin-left:4px;">Hari Ini</span>`;
+        if (isFriday) badges += `<span class="badge badge-siang" style="margin-left:4px;">Jumat</span>`;
+        if (isWeekend) badges += `<span class="badge badge-weekend" style="margin-left:4px;">Akhir Pekan</span>`;
+
+        const subInfo = isWeekend
+          ? "Default tutup (di luar jadwal Senin–Jumat)"
+          : (isFriday ? "Pagi: 10.00–11.30 | Siang: 14.00–17.00" : "Pagi: 10.00–12.00 | Siang: 14.00–17.00");
 
         rowsHtml.push(`
           <tr class="${rowClass}">
             <td>
-              <strong>${indoDate}</strong> ${dayBadge}
-              <div style="font-size:0.74rem;color:var(--muted);">
-                ${isFriday ? "Pagi: 10.00–11.30 | Siang: 14.00–17.00" : "Pagi: 10.00–12.00 | Siang: 14.00–17.00"}
-              </div>
+              <strong>${indoDate}</strong> ${badges}
+              <div style="font-size:0.74rem;color:var(--muted);">${subInfo}</div>
             </td>
             <td>
               <label class="slide-switch">
@@ -1728,7 +1779,6 @@
       const nextCtrl = { ...prevCtrl, [key]: isChecked };
       appState.scheduleControlsMap[targetDate] = nextCtrl;
 
-      // Sinkronkan date picker ke tanggal yang baru diubah
       const dateInput = document.getElementById("adminCustomDateInput");
       if (dateInput) dateInput.value = targetDate;
 
@@ -1778,6 +1828,27 @@
 
     function renderAdminTable() {
       const tbody = document.getElementById("adminTableBody");
+      if (!tbody) return;
+
+      // Hanya render ulang DOM jika data antrian atau status loading tombol berubah
+      const signature = JSON.stringify({
+        queues: appState.queues.map(q => ({
+          id: q.idStruk,
+          no: q.noAntrian,
+          sesi: q.sesi,
+          jam: q.estimasiJam,
+          nim: q.nim,
+          nama: q.nama,
+          judul: q.judulProjek,
+          wa: q.noWa,
+          status: q.status
+        })),
+        updating: appState.updatingStatusMap
+      });
+
+      if (signature === appState.lastRenderedTableSignature) return;
+      appState.lastRenderedTableSignature = signature;
+
       if (!appState.queues.length) {
         tbody.innerHTML = `<tr><td colspan="7" style="text-align:center;color:var(--muted);padding:1.5rem;">Belum ada data antrian hari ini.</td></tr>`;
         return;
@@ -1787,30 +1858,37 @@
 
       tbody.innerHTML = sortedQueues.map(q => {
         const isDone = q.status === "Selesai";
+        const isUpdating = Boolean(appState.updatingStatusMap[q.idStruk]);
         const noAntrianFmt = "#" + String(q.noAntrian).padStart(2, "0");
         const waCallText = encodeURIComponent(
           `Halo ${q.nama} (${q.nim}), giliran presentasi Projek UAS Pemrograman Mobile Lanjut (${noAntrianFmt} - ${q.estimasiJam}) segera dimulai. Silakan bersiap.`
         );
         const cleanMhsWa = q.noWa.replace(/\D/g, "").replace(/^0/, "62");
+        const nextStatus = isDone ? "Menunggu" : "Selesai";
 
         return `
           <tr>
             <td><strong>${noAntrianFmt}</strong></td>
             <td>
               <span class="badge ${q.sesi === "Pagi" ? "badge-pagi" : "badge-siang"}">${q.sesi}</span>
-              <div style="font-size:0.78rem;margin-top:2px;">${q.estimasiJam}</div>
+              <div style="font-size:0.78rem;margin-top:2px;white-space:nowrap;">${q.estimasiJam}</div>
             </td>
             <td><strong>${q.nama}</strong><br><span style="color:var(--muted);font-size:0.78rem;">${q.nim}</span></td>
             <td>${q.judulProjek}</td>
             <td>
-              <a href="https://wa.me/${cleanMhsWa}?text=${waCallText}" target="_blank" rel="noopener noreferrer" style="color:var(--wa-green);font-weight:600;text-decoration:none;">
+              <a href="https://wa.me/${cleanMhsWa}?text=${waCallText}" target="_blank" rel="noopener noreferrer" style="color:var(--wa-green);font-weight:600;text-decoration:none;white-space:nowrap;">
                 💬 ${q.noWa}
               </a>
             </td>
             <td><span class="badge ${isDone ? "badge-done" : "badge-wait"}">${q.status}</span></td>
             <td>
-              <button class="btn btn-outline btn-sm" onclick="toggleQueueStatus('${q.idStruk}', '${isDone ? "Menunggu" : "Selesai"}')">
-                ${isDone ? "Batal Selesai" : "✓ Selesai"}
+              <button
+                type="button"
+                class="btn btn-outline btn-action-status"
+                ${isUpdating ? "disabled" : ""}
+                onclick="toggleQueueStatus('${q.idStruk}', '${nextStatus}')"
+              >
+                ${isUpdating ? "⏳ Menyimpan..." : (isDone ? "Batal Selesai" : "✓ Selesai")}
               </button>
             </td>
           </tr>
@@ -1819,24 +1897,48 @@
     }
 
     async function toggleQueueStatus(idStruk, newStatus) {
+      if (appState.updatingStatusMap[idStruk]) return;
+
+      const prevQueues = appState.queues.map(q => ({ ...q }));
+      appState.updatingStatusMap[idStruk] = true;
+      appState.queues = appState.queues.map(q =>
+        q.idStruk === idStruk ? { ...q, status: newStatus } : q
+      );
+      appState.lastRenderedTableSignature = "";
+      renderAdminTable();
+
       if (isSheetsConfigured()) {
-        const res = await fetch(CONFIG.APPS_SCRIPT_URL, {
-          method: "POST",
-          body: JSON.stringify({
-            action: "updateStatus",
-            pin: appState.adminPinVerified,
-            idStruk,
-            status: newStatus
-          })
-        });
-        const data = await res.json();
-        if (!data.success) return alert(data.message);
-        await fetchQueueData();
+        try {
+          const res = await fetch(CONFIG.APPS_SCRIPT_URL, {
+            method: "POST",
+            body: JSON.stringify({
+              action: "updateStatus",
+              pin: appState.adminPinVerified,
+              idStruk,
+              status: newStatus
+            })
+          });
+          const data = await res.json();
+          if (!data.success) {
+            alert("⚠️ " + data.message);
+            appState.queues = prevQueues;
+          } else {
+            await fetchQueueData();
+          }
+        } catch (err) {
+          alert("Gagal memperbarui status: " + err.message);
+          appState.queues = prevQueues;
+        } finally {
+          delete appState.updatingStatusMap[idStruk];
+          appState.lastRenderedTableSignature = "";
+          renderAdminTable();
+        }
       } else {
         const { isoDate } = getFormattedDates(getEffectiveNow());
-        appState.queues = appState.queues.map(q => q.idStruk === idStruk ? { ...q, status: newStatus } : q);
         localStorage.setItem("uas_antrian_" + isoDate, JSON.stringify(appState.queues));
-        renderUI();
+        delete appState.updatingStatusMap[idStruk];
+        appState.lastRenderedTableSignature = "";
+        renderAdminTable();
       }
     }
 
@@ -1861,6 +1963,7 @@
         clearDeviceDailyLock(isoDate);
         appState.queues = [];
         appState.lastRenderedSlotSignature = "";
+        appState.lastRenderedTableSignature = "";
         renderUI();
         alert("Data antrian lokal hari ini berhasil direset.");
       }
@@ -1870,6 +1973,7 @@
       appState.simTime = document.getElementById("simTimeSelect").value;
       appState.lastRenderedSlotSignature = "";
       appState.lastRenderedControlSignature = "";
+      appState.lastRenderedTableSignature = "";
       renderUI();
     }
 
