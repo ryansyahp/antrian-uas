@@ -85,7 +85,7 @@
 
     /* Container */
     .container {
-      max-width: 820px;
+      max-width: 860px;
       margin: 1.5rem auto 0;
       padding: 0 1rem;
     }
@@ -221,7 +221,7 @@
       display: none;
     }
 
-    /* Pilihan Slot Jam Mandiri dengan Nomor Antrian (#01 - #10) */
+    /* Pilihan Slot Jam Mandiri dengan Nomor Antrian (#01 - #11) */
     .session-group-box {
       background: #f8fafc;
       border: 1px solid var(--border);
@@ -237,6 +237,8 @@
       display: flex;
       justify-content: space-between;
       align-items: center;
+      flex-wrap: wrap;
+      gap: 0.35rem;
       margin-bottom: 0.65rem;
       font-size: 0.86rem;
       font-weight: 700;
@@ -251,6 +253,18 @@
       display: grid;
       grid-template-columns: repeat(2, 1fr);
       gap: 0.55rem;
+    }
+    .slot-break-divider {
+      grid-column: 1 / -1;
+      text-align: center;
+      font-size: 0.76rem;
+      font-weight: 700;
+      color: #92400e;
+      background: #fef3c7;
+      border: 1px dashed #f59e0b;
+      border-radius: 8px;
+      padding: 0.38rem 0.6rem;
+      margin: 0.15rem 0;
     }
     .slot-card {
       position: relative;
@@ -368,15 +382,23 @@
     .btn-outline:disabled { opacity: 0.6; cursor: wait; }
     .btn-danger { background: var(--danger); color: #fff; width: auto; padding: 0.55rem 0.95rem; font-size: 0.84rem; }
     .btn-sm { width: auto; padding: 0.42rem 0.78rem; font-size: 0.8rem; border-radius: 8px; }
-    .btn-action-status {
+
+    /* Dropdown Status di Tabel Admin */
+    .status-select {
       width: auto;
-      min-width: 112px;
-      min-height: 36px;
-      padding: 0.45rem 0.85rem;
+      min-width: 138px;
+      padding: 0.4rem 0.55rem;
       font-size: 0.8rem;
+      font-weight: 700;
       border-radius: 8px;
-      white-space: nowrap;
+      border: 1.5px solid var(--border);
+      cursor: pointer;
+      background-color: #fff;
     }
+    .status-select.st-wait { border-color: #cbd5e1; color: #334155; }
+    .status-select.st-done { border-color: #86efac; background: #f0fdf4; color: #166534; }
+    .status-select.st-revisi { border-color: #fcd34d; background: #fffbeb; color: #92400e; }
+    .status-select.st-absent { border-color: #fca5a5; background: #fef2f2; color: #991b1b; }
 
     /* Slide Toggle Switch untuk Kontrol Harian di Panel Admin */
     .schedule-manager-box {
@@ -582,6 +604,8 @@
     .badge-siang { background: #fef3c7; color: #92400e; }
     .badge-done { background: #dcfce7; color: #166534; }
     .badge-wait { background: #f1f5f9; color: #475569; }
+    .badge-revisi { background: #fef3c7; color: #b45309; }
+    .badge-absent { background: #fee2e2; color: #991b1b; }
 
     .hidden { display: none !important; }
 
@@ -653,18 +677,18 @@
       <div class="stats-grid">
         <div class="stat-box" id="boxStatTotal">
           <div class="label">Sisa Kuota Aktif</div>
-          <div class="value" id="statSisaTotal">10 / 10</div>
+          <div class="value" id="statSisaTotal">11 / 11</div>
           <div class="sub" id="subTotalInfo">Kuota tersedia hari ini</div>
         </div>
         <div class="stat-box" id="boxStatPagi">
           <div class="label">Sesi Pagi</div>
-          <div class="value" id="statPagi">0 / 4</div>
-          <div class="sub" id="subPagiTime">10.00 – 12.00 WIB</div>
+          <div class="value" id="statPagi">0 / 5</div>
+          <div class="sub" id="subPagiTime">09.30 – 12.00 WIB</div>
         </div>
         <div class="stat-box" id="boxStatSiang">
           <div class="label">Sesi Siang</div>
           <div class="value" id="statSiang">0 / 6</div>
-          <div class="sub" id="subSiangTime">14.00 – 17.00 WIB</div>
+          <div class="sub" id="subSiangTime">13.30 – 15.30 &amp; 16.30 – 17.30 WIB</div>
         </div>
       </div>
 
@@ -674,7 +698,7 @@
         <span id="bannerDesc">Mohon tunggu sebentar.</span>
         <div id="existingReceiptAction" class="hidden" style="margin-top: 0.75rem;">
           <button type="button" class="btn btn-primary btn-sm" onclick="openSavedDeviceReceipt()">
-            📄 Lihat Struk & Konfirmasi WhatsApp Saya
+            📄 Lihat Struk &amp; Konfirmasi WhatsApp Saya
           </button>
         </div>
       </div>
@@ -714,13 +738,13 @@
           </div>
 
           <div class="form-group">
-            <label>Pilih Slot Jam Presentasi (Nomor Antrian Sesuai Urutan Jam) <span class="req">*</span></label>
+            <label>Pilih Slot Jam Presentasi (30 Menit / Mahasiswa — Nomor Antrian Sesuai Urutan Jam) <span class="req">*</span></label>
 
             <!-- Grup Slot Sesi Pagi -->
             <div class="session-group-box" id="groupBoxPagi">
               <div class="session-group-header">
                 <span>☀️ Sesi Pagi</span>
-                <span class="time-hint" id="lblGroupPagi">10.00 – 12.00 WIB</span>
+                <span class="time-hint" id="lblGroupPagi">09.30 – 12.00 WIB</span>
               </div>
               <div class="slot-grid" id="slotGridPagi"></div>
             </div>
@@ -729,7 +753,7 @@
             <div class="session-group-box" id="groupBoxSiang">
               <div class="session-group-header">
                 <span>🌤️ Sesi Siang</span>
-                <span class="time-hint" id="lblGroupSiang">14.00 – 17.00 WIB</span>
+                <span class="time-hint" id="lblGroupSiang">13.30 – 15.30 &amp; 16.30 – 17.30 WIB</span>
               </div>
               <div class="slot-grid" id="slotGridSiang"></div>
             </div>
@@ -831,7 +855,7 @@
       <div class="card" id="adminLoginCard">
         <h2 style="font-size: 1.1rem; margin-bottom: 0.5rem;">Login Panel Dosen / Admin</h2>
         <p style="font-size: 0.86rem; color: var(--muted); margin-bottom: 1rem;">
-          Masukkan PIN Admin untuk mengatur jadwal aktif per hari/sesi, melihat daftar antrian, atau mereset data.
+          Masukkan PIN Admin untuk mengatur jadwal aktif per hari/sesi, menetapkan status Selesai/Revisi/Tidak Hadir, atau mereset data.
         </p>
         <div class="form-group">
           <label for="adminPinInput">PIN Admin</label>
@@ -909,6 +933,9 @@
             <div>
               <h2 style="font-size: 1.08rem;">📋 Daftar Antrian Hari Ini</h2>
               <p style="font-size: 0.82rem; color: var(--muted);" id="adminDateSub">-</p>
+              <p style="font-size: 0.76rem; color: var(--muted); margin-top: 0.2rem;">
+                * Mahasiswa dengan status <strong>Revisi</strong> atau <strong>Tidak Hadir</strong> diizinkan mengambil antrian kembali di hari berikutnya.
+              </p>
             </div>
             <div style="display: flex; gap: 0.5rem; flex-wrap: wrap;">
               <button type="button" class="btn btn-outline btn-sm" onclick="fetchQueueData()">🔄 Refresh</button>
@@ -926,7 +953,7 @@
                   <th>Judul Projek</th>
                   <th>WhatsApp</th>
                   <th>Status</th>
-                  <th>Aksi</th>
+                  <th>Ubah Status</th>
                 </tr>
               </thead>
               <tbody id="adminTableBody">
@@ -972,6 +999,7 @@
 
     let appState = {
       queues: [],
+      allQueuesHistory: [],
       scheduleControlsMap: {},
       updatingStatusMap: {},
       simTime: "realtime",
@@ -1088,7 +1116,13 @@
 
     /**
      * =========================================================================
-     * WAKTU & DEFINISI SLOT JAM + NOMOR ANTRIAN SESUAI URUTAN JAM (#01 - #10)
+     * WAKTU & DEFINISI SLOT JAM (30 MENIT/SLOT) — SEMUA HARI MULAI 09.30 WIB
+     * - Senin–Kamis (11 Slot):
+     *   Pagi : 09.30 – 12.00 WIB (5 slot)
+     *   Siang: 13.30 – 15.30 WIB (4 slot) & 16.30 – 17.30 WIB (2 slot) -> 6 slot
+     * - Jumat (9 Slot):
+     *   Pagi : 09.30 – 11.00 WIB (3 slot)
+     *   Siang: 14.30 – 17.30 WIB (6 slot)
      * =========================================================================
      */
     function getEffectiveNow() {
@@ -1132,20 +1166,17 @@
     }
 
     function getSlotDefinitions(isFriday) {
-      const pagiQuota = isFriday ? 3 : 4;
-      const pagiDuration = 30;
-      const pagiStart = 10 * 60;
-
-      const siangQuota = isFriday ? 7 : 6;
-      const siangDuration = isFriday ? 25 : 30;
-      const siangStart = 14 * 60;
-
+      const slotDuration = 30;
       const slots = [];
       let queueCounter = 1;
 
+      // Sesi Pagi: Semua hari dimulai pukul 09.30 WIB
+      const pagiQuota = isFriday ? 3 : 5;
+      const pagiStart = 9 * 60 + 30; // 09.30 WIB
+
       for (let i = 0; i < pagiQuota; i++) {
-        const start = pagiStart + (i * pagiDuration);
-        const end = start + pagiDuration;
+        const start = pagiStart + (i * slotDuration);
+        const end = start + slotDuration;
         slots.push({
           noAntrian: queueCounter++,
           sesi: "Pagi",
@@ -1153,21 +1184,50 @@
         });
       }
 
-      for (let i = 0; i < siangQuota; i++) {
-        const start = siangStart + (i * siangDuration);
-        const end = start + siangDuration;
-        slots.push({
-          noAntrian: queueCounter++,
-          sesi: "Siang",
-          jam: `${formatMin(start)} – ${formatMin(end)} WIB`
-        });
+      // Sesi Siang
+      const siangQuota = 6;
+      if (isFriday) {
+        const friSiangStart = 14 * 60 + 30;
+        for (let i = 0; i < 6; i++) {
+          const start = friSiangStart + (i * slotDuration);
+          const end = start + slotDuration;
+          slots.push({
+            noAntrian: queueCounter++,
+            sesi: "Siang",
+            jam: `${formatMin(start)} – ${formatMin(end)} WIB`
+          });
+        }
+      } else {
+        // Senin - Kamis: 13.30 - 15.30 (4 slot), istirahat sholat Ashar 15.30 - 16.30, lanjut 16.30 - 17.30 (2 slot)
+        const siangBlok1Start = 13 * 60 + 30;
+        for (let i = 0; i < 4; i++) {
+          const start = siangBlok1Start + (i * slotDuration);
+          const end = start + slotDuration;
+          slots.push({
+            noAntrian: queueCounter++,
+            sesi: "Siang",
+            jam: `${formatMin(start)} – ${formatMin(end)} WIB`,
+            breakAfter: i === 3 ? "🕌 Istirahat Sholat Ashar (15.30 – 16.30 WIB)" : ""
+          });
+        }
+
+        const siangBlok2Start = 16 * 60 + 30;
+        for (let i = 0; i < 2; i++) {
+          const start = siangBlok2Start + (i * slotDuration);
+          const end = start + slotDuration;
+          slots.push({
+            noAntrian: queueCounter++,
+            sesi: "Siang",
+            jam: `${formatMin(start)} – ${formatMin(end)} WIB`
+          });
+        }
       }
 
       return {
         pagiQuota,
         siangQuota,
-        pagiLabel: isFriday ? "10.00 – 11.30 WIB" : "10.00 – 12.00 WIB",
-        siangLabel: "14.00 – 17.00 WIB",
+        pagiLabel: isFriday ? "09.30 – 11.00 WIB" : "09.30 – 12.00 WIB",
+        siangLabel: isFriday ? "14.30 – 17.30 WIB" : "13.30 – 15.30 & 16.30 – 17.30 WIB",
         slots
       };
     }
@@ -1181,6 +1241,20 @@
      * KOMUNIKASI DATA (GOOGLE SPREADSHEET + FALLBACK LOCALSTORAGE)
      * =========================================================================
      */
+    function getLocalAllQueuesHistory() {
+      const all = [];
+      for (let i = 0; i < localStorage.length; i++) {
+        const k = localStorage.key(i);
+        if (k && k.startsWith("uas_antrian_")) {
+          try {
+            const arr = JSON.parse(localStorage.getItem(k) || "[]");
+            if (Array.isArray(arr)) all.push(...arr);
+          } catch (_) {}
+        }
+      }
+      return all;
+    }
+
     async function fetchQueueData() {
       const now = getEffectiveNow();
       const { isoDate } = getFormattedDates(now);
@@ -1210,6 +1284,7 @@
         document.getElementById("storageModeBadge").textContent = "Storage: Demo Lokal 🟡";
         const raw = localStorage.getItem("uas_antrian_" + isoDate);
         appState.queues = raw ? JSON.parse(raw) : [];
+        appState.allQueuesHistory = getLocalAllQueuesHistory();
 
         const rawMap = localStorage.getItem("uas_ctrl_map");
         if (rawMap) {
@@ -1261,6 +1336,18 @@
       if (appState.queues.some(q => q.nim === payload.nim)) {
         return { success: false, message: `NIM ${payload.nim} sudah terdaftar dalam antrian hari ini.` };
       }
+
+      // Cek riwayat hari sebelumnya: jika sudah Selesai tidak perlu daftar ulang; jika Revisi/Tidak Hadir boleh daftar ulang
+      const prevCompleted = getLocalAllQueuesHistory().find(
+        q => q.nim === payload.nim && q.tanggal !== isoDate && q.status === "Selesai"
+      );
+      if (prevCompleted) {
+        return {
+          success: false,
+          message: `NIM ${payload.nim} sudah berstatus SELESAI pada tanggal ${prevCompleted.tanggal} dan tidak perlu mengambil antrian lagi.`
+        };
+      }
+
       if (CONFIG.ENABLE_DEVICE_LOCK && appState.queues.some(q => q.deviceId === DEVICE_ID)) {
         return { success: false, message: "Perangkat ini sudah mendaftarkan NIM lain hari ini." };
       }
@@ -1361,7 +1448,7 @@
               badgeText = "Terisi";
             }
 
-            return `
+            const cardHtml = `
               <label class="slot-card ${isSelected ? "selected" : ""} ${isDisabled ? "disabled" : ""}" data-jam="${slot.jam}">
                 <input type="radio" name="estimasiJam" value="${slot.jam}" ${isSelected ? "checked" : ""} ${isDisabled ? "disabled" : ""} />
                 <div class="slot-left">
@@ -1371,6 +1458,12 @@
                 <span class="slot-badge ${badgeClass}">${badgeText}</span>
               </label>
             `;
+
+            const breakHtml = slot.breakAfter
+              ? `<div class="slot-break-divider">${slot.breakAfter}</div>`
+              : "";
+
+            return cardHtml + breakHtml;
           })
           .join("");
       };
@@ -1452,9 +1545,24 @@
         }
       } else if (deviceLockData) {
         isLocked = true;
-        banner.className = "alert alert-info";
-        bannerTitle.textContent = "🔒 Perangkat Ini Sudah Terdaftar Hari Ini";
-        bannerDesc.textContent = `Perangkat ini telah mengambil Nomor Antrian #${String(deviceLockData.noAntrian).padStart(2, "0")} (${deviceLockData.estimasiJam || ""}) untuk NIM ${deviceLockData.nim}. Satu perangkat hanya diperbolehkan mendaftarkan 1 NIM per hari.`;
+        const st = deviceLockData.status || "Menunggu";
+        if (st === "Revisi") {
+          banner.className = "alert alert-warning";
+          bannerTitle.textContent = "🔄 Status Antrian Hari Ini: REVISI";
+          bannerDesc.textContent = `Antrian #${String(deviceLockData.noAntrian).padStart(2, "0")} (${deviceLockData.nim}) berstatus Revisi. Silakan perbaiki projek Anda dan ambil antrian kembali pada jadwal hari kerja berikutnya.`;
+        } else if (st === "Tidak Hadir") {
+          banner.className = "alert alert-danger";
+          bannerTitle.textContent = "❌ Status Antrian Hari Ini: TIDAK HADIR";
+          bannerDesc.textContent = `Antrian #${String(deviceLockData.noAntrian).padStart(2, "0")} (${deviceLockData.nim}) tercatat Tidak Hadir. Anda dapat mengambil nomor antrian kembali pada jadwal hari kerja berikutnya.`;
+        } else if (st === "Selesai") {
+          banner.className = "alert alert-success";
+          bannerTitle.textContent = "✅ Status Antrian Hari Ini: SELESAI";
+          bannerDesc.textContent = `Selamat! Pengumpulan projek UAS untuk NIM ${deviceLockData.nim} telah dinyatakan Selesai.`;
+        } else {
+          banner.className = "alert alert-info";
+          bannerTitle.textContent = "🔒 Perangkat Ini Sudah Terdaftar Hari Ini";
+          bannerDesc.textContent = `Perangkat ini telah mengambil Nomor Antrian #${String(deviceLockData.noAntrian).padStart(2, "0")} (${deviceLockData.estimasiJam || ""}) untuk NIM ${deviceLockData.nim}. Satu perangkat hanya diperbolehkan mendaftarkan 1 NIM per hari.`;
+        }
         if (deviceLockData.idStruk) {
           existingActionBox.classList.remove("hidden");
         }
@@ -1475,9 +1583,10 @@
         bannerDesc.textContent = "Batas waktu pengisian formulir antrian (05.00 – 09.00 WIB) untuk hari ini telah berakhir.";
       } else {
         isLocked = false;
+        const maxNoFmt = "#" + String(activeMaxQuota).padStart(2, "0");
         banner.className = "alert alert-success";
         bannerTitle.textContent = "🟢 Pendaftaran Antrian Sedang Dibuka (05.00 – 09.00 WIB)";
-        bannerDesc.textContent = `Tersedia ${sisaAktif} slot jam lagi hari ini. Nomor antrian (#01–#10) otomatis menyesuaikan urutan slot jam yang Anda pilih.`;
+        bannerDesc.textContent = `Tersedia ${sisaAktif} slot jam lagi hari ini (30 menit/mahasiswa). Nomor antrian (#01–${maxNoFmt}) otomatis menyesuaikan urutan slot jam yang Anda pilih.`;
       }
 
       renderSlotPickers(slotInfo, ctrl, isLocked);
@@ -1629,7 +1738,7 @@
 
     /**
      * =========================================================================
-     * PANEL ADMIN (PILIH TANGGAL + 5 HARI KERJA KE DEPAN + TABEL ANTRIAN STABIL)
+     * PANEL ADMIN (PILIH TANGGAL + 5 HARI KERJA KE DEPAN + STATUS REVISI/ABSEN)
      * =========================================================================
      */
     function switchTab(tab) {
@@ -1748,8 +1857,8 @@
         if (isFriday) badges += `<span class="badge badge-siang" style="margin-left:4px;">Jumat</span>`;
 
         const subInfo = isFriday
-          ? "Pagi: 10.00–11.30 | Siang: 14.00–17.00"
-          : "Pagi: 10.00–12.00 | Siang: 14.00–17.00";
+          ? "Pagi: 09.30–11.00 | Siang: 14.30–17.30"
+          : "Pagi: 09.30–12.00 | Siang: 13.30–15.30 & 16.30–17.30";
 
         rowsHtml.push(`
           <tr class="${rowClass}">
@@ -1845,6 +1954,19 @@
       }
     }
 
+    function getStatusMeta(status) {
+      if (status === "Selesai") {
+        return { badgeClass: "badge-done", selectClass: "st-done", note: "" };
+      }
+      if (status === "Revisi") {
+        return { badgeClass: "badge-revisi", selectClass: "st-revisi", note: "Bisa daftar ulang besok" };
+      }
+      if (status === "Tidak Hadir") {
+        return { badgeClass: "badge-absent", selectClass: "st-absent", note: "Bisa daftar ulang besok" };
+      }
+      return { badgeClass: "badge-wait", selectClass: "st-wait", note: "" };
+    }
+
     function renderAdminTable() {
       const tbody = document.getElementById("adminTableBody");
       if (!tbody) return;
@@ -1875,14 +1997,13 @@
       const sortedQueues = [...appState.queues].sort((a, b) => a.noAntrian - b.noAntrian);
 
       tbody.innerHTML = sortedQueues.map(q => {
-        const isDone = q.status === "Selesai";
         const isUpdating = Boolean(appState.updatingStatusMap[q.idStruk]);
+        const meta = getStatusMeta(q.status);
         const noAntrianFmt = "#" + String(q.noAntrian).padStart(2, "0");
         const waCallText = encodeURIComponent(
           `Halo ${q.nama} (${q.nim}), giliran presentasi Projek UAS Pemrograman Mobile Lanjut (${noAntrianFmt} - ${q.estimasiJam}) segera dimulai. Silakan bersiap.`
         );
         const cleanMhsWa = q.noWa.replace(/\D/g, "").replace(/^0/, "62");
-        const nextStatus = isDone ? "Menunggu" : "Selesai";
 
         return `
           <tr>
@@ -1898,23 +2019,28 @@
                 💬 ${q.noWa}
               </a>
             </td>
-            <td><span class="badge ${isDone ? "badge-done" : "badge-wait"}">${q.status}</span></td>
             <td>
-              <button
-                type="button"
-                class="btn btn-outline btn-action-status"
+              <span class="badge ${meta.badgeClass}">${q.status}</span>
+              ${meta.note ? `<div style="font-size:0.7rem;color:var(--muted);margin-top:2px;">${meta.note}</div>` : ""}
+            </td>
+            <td>
+              <select
+                class="status-select ${meta.selectClass}"
                 ${isUpdating ? "disabled" : ""}
-                onclick="toggleQueueStatus('${q.idStruk}', '${nextStatus}')"
+                onchange="changeQueueStatus('${q.idStruk}', this.value)"
               >
-                ${isUpdating ? "⏳ Menyimpan..." : (isDone ? "Batal Selesai" : "✓ Selesai")}
-              </button>
+                <option value="Menunggu" ${q.status === "Menunggu" ? "selected" : ""}>⏳ Menunggu</option>
+                <option value="Selesai" ${q.status === "Selesai" ? "selected" : ""}>✅ Selesai</option>
+                <option value="Revisi" ${q.status === "Revisi" ? "selected" : ""}>🔄 Revisi</option>
+                <option value="Tidak Hadir" ${q.status === "Tidak Hadir" ? "selected" : ""}>❌ Tidak Hadir</option>
+              </select>
             </td>
           </tr>
         `;
       }).join("");
     }
 
-    async function toggleQueueStatus(idStruk, newStatus) {
+    async function changeQueueStatus(idStruk, newStatus) {
       if (appState.updatingStatusMap[idStruk]) return;
 
       const prevQueues = appState.queues.map(q => ({ ...q }));
