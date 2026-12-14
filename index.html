@@ -1,355 +1,1342 @@
 <!DOCTYPE html>
 <html lang="id">
 <head>
-<meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>Antrian UAS - Pemrograman Mobile Lanjut</title>
-<style>
-  * { box-sizing: border-box; }
-  body {
-    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
-    background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
-    min-height: 100vh;
-    margin: 0;
-    padding: 20px;
-    display: flex;
-    justify-content: center;
-    align-items: flex-start;
-  }
-  .container {
-    background: #fff;
-    border-radius: 16px;
-    padding: 28px 24px;
-    max-width: 480px;
-    width: 100%;
-    box-shadow: 0 20px 50px rgba(0,0,0,.25);
-    margin-top: 20px;
-  }
-  h1 { font-size: 1.35rem; margin: 0 0 6px; color: #333; }
-  .subtitle { font-size: .88rem; color: #777; margin-bottom: 22px; line-height: 1.5; }
-  .info-box {
-    background: #f0f4ff;
-    border-left: 4px solid #667eea;
-    padding: 12px 14px;
-    border-radius: 8px;
-    font-size: .85rem;
-    color: #444;
-    margin-bottom: 20px;
-    line-height: 1.6;
-  }
-  .info-box strong { color: #4a5bd4; }
-  label {
-    display: block;
-    font-size: .85rem;
-    font-weight: 600;
-    color: #555;
-    margin-bottom: 6px;
-    margin-top: 14px;
-  }
-  input, select {
-    width: 100%;
-    padding: 11px 13px;
-    border: 1.5px solid #ddd;
-    border-radius: 9px;
-    font-size: .95rem;
-    transition: border .2s;
-    font-family: inherit;
-  }
-  input:focus, select:focus {
-    outline: none;
-    border-color: #667eea;
-  }
-  button {
-    width: 100%;
-    padding: 13px;
-    background: linear-gradient(135deg, #667eea, #764ba2);
-    color: #fff;
-    border: none;
-    border-radius: 9px;
-    font-size: 1rem;
-    font-weight: 600;
-    margin-top: 22px;
-    cursor: pointer;
-    transition: opacity .2s;
-  }
-  button:hover { opacity: .92; }
-  button:disabled { opacity: .5; cursor: not-allowed; }
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Antrian Projek UAS — Pemrograman Mobile Lanjut</title>
+  <style>
+    :root {
+      --primary: #1d4ed8;
+      --primary-dark: #1e40af;
+      --primary-light: #eff6ff;
+      --wa-green: #16a34a;
+      --wa-green-dark: #15803d;
+      --success: #15803d;
+      --success-bg: #f0fdf4;
+      --warning: #b45309;
+      --warning-bg: #fffbeb;
+      --danger: #b91c1c;
+      --danger-bg: #fef2f2;
+      --text: #0f172a;
+      --muted: #475569;
+      --border: #e2e8f0;
+      --bg: #f8fafc;
+      --card: #ffffff;
+    }
 
-  .status {
-    padding: 14px;
-    border-radius: 10px;
-    font-size: .9rem;
-    line-height: 1.6;
-    margin-bottom: 18px;
-    display: none;
-  }
-  .status.show { display: block; }
-  .status.closed { background: #fff3cd; color: #856404; border: 1px solid #ffeeba; }
-  .status.full   { background: #f8d7da; color: #721c24; border: 1px solid #f5c6cb; }
-  .status.error  { background: #f8d7da; color: #721c24; border: 1px solid #f5c6cb; }
+    * { box-sizing: border-box; margin: 0; padding: 0; }
 
-  /* Struk */
-  .struk {
-    background: #fafafa;
-    border: 2px dashed #bbb;
-    border-radius: 12px;
-    padding: 22px;
-    text-align: center;
-    margin-top: 10px;
-  }
-  .struk h2 {
-    margin: 0 0 4px;
-    font-size: 1rem;
-    color: #555;
-    letter-spacing: 1px;
-    text-transform: uppercase;
-  }
-  .struk .nomor {
-    font-size: 3.5rem;
-    font-weight: 800;
-    color: #4a5bd4;
-    margin: 8px 0;
-    line-height: 1;
-  }
-  .struk .label { font-size: .8rem; color: #888; }
-  .struk hr {
-    border: none;
-    border-top: 1px dashed #ccc;
-    margin: 16px 0;
-  }
-  .struk .row {
-    display: flex;
-    justify-content: space-between;
-    font-size: .88rem;
-    margin: 7px 0;
-    color: #444;
-    text-align: left;
-  }
-  .struk .row span:first-child { color: #888; }
-  .struk .row span:last-child  { font-weight: 600; text-align: right; max-width: 60%; }
-  .struk .jadwal {
-    background: #e8ecff;
-    border-radius: 8px;
-    padding: 12px;
-    margin-top: 14px;
-  }
-  .struk .jadwal .label { color: #4a5bd4; font-weight: 600; }
-  .struk .jadwal .jam {
-    font-size: 1.5rem;
-    font-weight: 800;
-    color: #4a5bd4;
-    margin-top: 2px;
-  }
-  .btn-print {
-    background: #4a5bd4;
-    margin-top: 18px;
-  }
-  .hidden { display: none !important; }
-  .spinner {
-    display: inline-block;
-    width: 14px; height: 14px;
-    border: 2px solid rgba(255,255,255,.4);
-    border-top-color: #fff;
-    border-radius: 50%;
-    animation: spin .7s linear infinite;
-    vertical-align: middle;
-    margin-right: 6px;
-  }
-  @keyframes spin { to { transform: rotate(360deg); } }
-  @media print {
-    body { background: #fff; padding: 0; }
-    .container { box-shadow: none; margin: 0; }
-    .no-print { display: none !important; }
-    .struk { border: 1px solid #000; }
-  }
-</style>
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Inter, sans-serif;
+      background-color: var(--bg);
+      color: var(--text);
+      line-height: 1.5;
+      padding-bottom: 3rem;
+    }
+
+    /* Bar Simulasi Demo */
+    .demo-bar {
+      background: #0f172a;
+      color: #f8fafc;
+      padding: 0.6rem 1rem;
+      font-size: 0.82rem;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: center;
+      gap: 0.75rem;
+    }
+    .demo-bar select {
+      background: #1e293b;
+      color: #fff;
+      border: 1px solid #475569;
+      border-radius: 6px;
+      padding: 0.25rem 0.5rem;
+      font-size: 0.8rem;
+    }
+
+    /* Header */
+    header {
+      background: linear-gradient(135deg, #1e3a8a 0%, #2563eb 100%);
+      color: #fff;
+      padding: 1.75rem 1rem;
+      text-align: center;
+      box-shadow: 0 2px 10px rgba(30, 58, 138, 0.15);
+    }
+    header .badge-prodi {
+      display: inline-block;
+      background: rgba(255, 255, 255, 0.18);
+      padding: 0.25rem 0.75rem;
+      border-radius: 999px;
+      font-size: 0.78rem;
+      font-weight: 600;
+      letter-spacing: 0.03em;
+      margin-bottom: 0.5rem;
+    }
+    header h1 {
+      font-size: 1.45rem;
+      font-weight: 700;
+      margin-bottom: 0.25rem;
+    }
+    header p {
+      font-size: 0.92rem;
+      opacity: 0.92;
+    }
+
+    /* Container */
+    .container {
+      max-width: 760px;
+      margin: 1.5rem auto 0;
+      padding: 0 1rem;
+    }
+
+    /* Navigasi Tab */
+    .nav-tabs {
+      display: flex;
+      gap: 0.5rem;
+      margin-bottom: 1.25rem;
+      background: var(--card);
+      padding: 0.35rem;
+      border-radius: 12px;
+      border: 1px solid var(--border);
+    }
+    .nav-tab {
+      flex: 1;
+      border: none;
+      background: transparent;
+      padding: 0.65rem 1rem;
+      border-radius: 8px;
+      font-weight: 600;
+      font-size: 0.9rem;
+      color: var(--muted);
+      cursor: pointer;
+      transition: all 0.2s;
+    }
+    .nav-tab.active {
+      background: var(--primary);
+      color: #fff;
+    }
+
+    /* Card & Grid */
+    .card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 1.35rem;
+      margin-bottom: 1.25rem;
+      box-shadow: 0 1px 3px rgba(15, 23, 42, 0.04);
+    }
+
+    .stats-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 0.75rem;
+      margin-bottom: 1.25rem;
+    }
+    .stat-box {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 0.9rem;
+      text-align: center;
+    }
+    .stat-box .label {
+      font-size: 0.76rem;
+      color: var(--muted);
+      font-weight: 600;
+      text-transform: uppercase;
+    }
+    .stat-box .value {
+      font-size: 1.35rem;
+      font-weight: 800;
+      color: var(--primary);
+      margin: 0.2rem 0;
+    }
+    .stat-box .sub {
+      font-size: 0.75rem;
+      color: var(--muted);
+    }
+
+    /* Banner Status */
+    .alert {
+      padding: 1rem 1.1rem;
+      border-radius: 12px;
+      margin-bottom: 1.25rem;
+      border-left: 4px solid;
+      font-size: 0.92rem;
+    }
+    .alert-info { background: var(--primary-light); border-color: var(--primary); color: #1e3a8a; }
+    .alert-success { background: var(--success-bg); border-color: var(--success); color: #14532d; }
+    .alert-warning { background: var(--warning-bg); border-color: var(--warning); color: #78350f; }
+    .alert-danger { background: var(--danger-bg); border-color: var(--danger); color: #7f1d1d; }
+    .alert strong { display: block; margin-bottom: 0.2rem; font-size: 0.98rem; }
+
+    /* Form Elements */
+    .form-group { margin-bottom: 1rem; }
+    label {
+      display: block;
+      font-weight: 600;
+      font-size: 0.88rem;
+      margin-bottom: 0.35rem;
+      color: var(--text);
+    }
+    .req { color: var(--danger); }
+
+    input[type="text"],
+    input[type="tel"],
+    input[type="password"],
+    select {
+      width: 100%;
+      padding: 0.72rem 0.9rem;
+      border: 1.5px solid var(--border);
+      border-radius: 10px;
+      font-size: 0.95rem;
+      color: var(--text);
+      background: #fff;
+      transition: border-color 0.2s;
+    }
+    input:focus, select:focus {
+      outline: none;
+      border-color: var(--primary);
+    }
+    input:disabled, select:disabled {
+      background: #f1f5f9;
+      cursor: not-allowed;
+      color: #94a3b8;
+    }
+
+    .error-text {
+      color: var(--danger);
+      font-size: 0.8rem;
+      margin-top: 0.25rem;
+      display: none;
+    }
+
+    /* Pilihan Sesi */
+    .session-options {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 0.75rem;
+    }
+    .session-card {
+      position: relative;
+      border: 1.5px solid var(--border);
+      border-radius: 10px;
+      padding: 0.85rem;
+      cursor: pointer;
+      transition: all 0.2s;
+    }
+    .session-card input {
+      position: absolute;
+      opacity: 0;
+    }
+    .session-card.selected {
+      border-color: var(--primary);
+      background: var(--primary-light);
+    }
+    .session-card.disabled {
+      opacity: 0.55;
+      background: #f1f5f9;
+      cursor: not-allowed;
+    }
+    .session-title { font-weight: 700; font-size: 0.95rem; }
+    .session-time { font-size: 0.8rem; color: var(--muted); margin: 0.15rem 0; }
+    .session-quota {
+      display: inline-block;
+      font-size: 0.75rem;
+      font-weight: 700;
+      padding: 0.15rem 0.5rem;
+      border-radius: 6px;
+      background: #e2e8f0;
+    }
+    .session-card.selected .session-quota {
+      background: var(--primary);
+      color: #fff;
+    }
+
+    /* Buttons */
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 0.45rem;
+      width: 100%;
+      padding: 0.82rem 1.2rem;
+      border: none;
+      border-radius: 10px;
+      font-size: 0.95rem;
+      font-weight: 700;
+      text-decoration: none;
+      cursor: pointer;
+      transition: background 0.2s, opacity 0.2s;
+    }
+    .btn-primary { background: var(--primary); color: #fff; }
+    .btn-primary:hover:not(:disabled) { background: var(--primary-dark); }
+    .btn-primary:disabled { background: #94a3b8; cursor: not-allowed; }
+    .btn-wa { background: var(--wa-green); color: #fff; }
+    .btn-wa:hover { background: var(--wa-green-dark); }
+    .btn-outline {
+      background: #fff;
+      color: var(--text);
+      border: 1.5px solid var(--border);
+    }
+    .btn-outline:hover { background: #f8fafc; }
+    .btn-danger { background: var(--danger); color: #fff; width: auto; padding: 0.55rem 0.95rem; font-size: 0.84rem; }
+    .btn-sm { width: auto; padding: 0.35rem 0.65rem; font-size: 0.78rem; border-radius: 6px; }
+
+    /* Struk Antrian Digital */
+    .receipt-card {
+      background: #fff;
+      border: 2px dashed #94a3b8;
+      border-radius: 16px;
+      padding: 1.5rem;
+      position: relative;
+    }
+    .receipt-header {
+      text-align: center;
+      border-bottom: 1px solid var(--border);
+      padding-bottom: 1rem;
+      margin-bottom: 1rem;
+    }
+    .receipt-number-box {
+      background: var(--primary-light);
+      border: 1.5px solid #bfdbfe;
+      border-radius: 12px;
+      padding: 0.85rem;
+      margin: 0.75rem auto;
+      max-width: 240px;
+    }
+    .receipt-number-box span {
+      display: block;
+      font-size: 0.75rem;
+      font-weight: 700;
+      color: var(--primary);
+      text-transform: uppercase;
+    }
+    .receipt-number-box strong {
+      font-size: 2.35rem;
+      line-height: 1.1;
+      color: var(--primary-dark);
+    }
+    .receipt-table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 0.9rem;
+    }
+    .receipt-table td {
+      padding: 0.48rem 0.25rem;
+      border-bottom: 1px solid #f1f5f9;
+      vertical-align: top;
+    }
+    .receipt-table td:first-child {
+      color: var(--muted);
+      width: 38%;
+      font-weight: 500;
+    }
+    .receipt-table td:last-child {
+      font-weight: 600;
+      text-align: right;
+    }
+    .receipt-actions {
+      display: flex;
+      flex-direction: column;
+      gap: 0.65rem;
+      margin-top: 1.25rem;
+    }
+    .receipt-sub-actions {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 0.65rem;
+    }
+
+    /* Tabel Admin */
+    .table-wrap { overflow-x: auto; }
+    table.admin-table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 0.84rem;
+    }
+    table.admin-table th, table.admin-table td {
+      padding: 0.65rem 0.55rem;
+      border-bottom: 1px solid var(--border);
+      text-align: left;
+    }
+    table.admin-table th {
+      background: #f1f5f9;
+      font-weight: 700;
+      color: var(--muted);
+    }
+    .badge {
+      display: inline-block;
+      padding: 0.2rem 0.55rem;
+      border-radius: 999px;
+      font-size: 0.74rem;
+      font-weight: 700;
+    }
+    .badge-pagi { background: #dbeafe; color: #1e40af; }
+    .badge-siang { background: #fef3c7; color: #92400e; }
+    .badge-done { background: #dcfce7; color: #166534; }
+    .badge-wait { background: #f1f5f9; color: #475569; }
+
+    .hidden { display: none !important; }
+
+    @media (max-width: 600px) {
+      .stats-grid { grid-template-columns: 1fr; }
+      .session-options { grid-template-columns: 1fr; }
+      .receipt-sub-actions { grid-template-columns: 1fr; }
+      header h1 { font-size: 1.2rem; }
+    }
+
+    @media print {
+      body * { visibility: hidden; }
+      #receiptSection, #receiptSection * { visibility: visible; }
+      #receiptSection {
+        position: absolute;
+        left: 0;
+        top: 0;
+        width: 100%;
+      }
+      .receipt-actions { display: none !important; }
+    }
+  </style>
 </head>
 <body>
-<div class="container">
 
-  <!-- ============ HALAMAN FORM ============ -->
-  <div id="halamanForm">
-    <h1>🎫 Antrian Pengumpulan UAS</h1>
-    <div class="subtitle">
-      Pemrograman Mobile Lanjut<br>
-      Program Studi Manajemen Informatika
-    </div>
-
-    <div class="info-box">
-      <strong>Jam pengisian: 05.00 – 09.00</strong> (hari pengambilan)<br>
-      Kuota: 10 orang/hari (Pagi 5 · Siang 5)<br>
-      Sesi Pagi: 10.00–12.00 <em>(Jumat s.d. 11.30)</em><br>
-      Sesi Siang: 14.00–17.00<br>
-      Durasi per orang: ±25 menit
-    </div>
-
-    <div id="statusBox" class="status"></div>
-
-    <form id="formAntrian">
-      <label for="nama">Nama Lengkap</label>
-      <input type="text" id="nama" name="nama" required placeholder="Nama kamu">
-
-      <label for="nim">NIM</label>
-      <input type="text" id="nim" name="nim" required placeholder="Contoh: 202312345" inputmode="numeric">
-
-      <label for="judul">Judul Projekt UAS</label>
-      <input type="text" id="judul" name="judul" required placeholder="Judul projekt kamu">
-
-      <label for="wa">No WhatsApp</label>
-      <input type="tel" id="wa" name="wa" required placeholder="08xxxxxxxxxx" inputmode="numeric">
-
-      <label for="sesi">Pilih Sesi</label>
-      <select id="sesi" name="sesi" required>
-        <option value="">-- Pilih sesi --</option>
-        <option value="pagi">Pagi (10.00–12.00)</option>
-        <option value="siang">Siang (14.00–17.00)</option>
-      </select>
-
-      <button type="submit" id="btnSubmit">Ambil Antrian</button>
-    </form>
+  <!-- Bar Simulasi Waktu -->
+  <div class="demo-bar" id="demoBar">
+    <span>🛠️ <strong>Mode Uji Waktu:</strong></span>
+    <select id="simTimeSelect" onchange="handleSimTimeChange()">
+      <option value="realtime">Waktu Nyata (WIB)</option>
+      <option value="06:30">Simulasi 06:30 WIB (Form Buka)</option>
+      <option value="04:30">Simulasi 04:30 WIB (Belum Buka)</option>
+      <option value="09:30">Simulasi 09:30 WIB (Sudah Tutup)</option>
+    </select>
+    <span id="storageModeBadge" style="opacity:0.85;">Storage: Memeriksa...</span>
   </div>
 
-  <!-- ============ HALAMAN STRUK ============ -->
-  <div id="halamanStruk" class="hidden">
-    <div class="struk" id="strukContent">
-      <h2>Struk Antrian</h2>
-      <div class="label">Nomor Antrian</div>
-      <div class="nomor" id="sNomor">-</div>
+  <header>
+    <div class="badge-prodi">Program Studi Manajemen Informatika</div>
+    <h1>Antrian Pengumpulan Projek UAS</h1>
+    <p>Mata Kuliah: <strong>Pemrograman Mobile Lanjut</strong></p>
+  </header>
 
-      <hr>
+  <div class="container">
+    <!-- Navigasi Utama -->
+    <div class="nav-tabs">
+      <button class="nav-tab active" id="tabMahasiswaBtn" onclick="switchTab('mahasiswa')">
+        📋 Ambil Antrian
+      </button>
+      <button class="nav-tab" id="tabAdminBtn" onclick="switchTab('admin')">
+        🔐 Panel Admin
+      </button>
+    </div>
 
-      <div class="row"><span>Nama</span><span id="sNama">-</span></div>
-      <div class="row"><span>NIM</span><span id="sNim">-</span></div>
-      <div class="row"><span>Judul Projekt</span><span id="sJudul">-</span></div>
-      <div class="row"><span>Sesi</span><span id="sSesi">-</span></div>
-      <div class="row"><span>Tanggal</span><span id="sTanggal">-</span></div>
+    <!-- ==================== VIEW MAHASISWA ==================== -->
+    <div id="viewMahasiswa">
+      <div class="card" style="padding: 0.9rem 1.2rem; display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 0.5rem;">
+        <div>
+          <span style="font-size: 0.8rem; color: var(--muted);">Tanggal Pelaksanaan:</span>
+          <div id="displayTanggal" style="font-weight: 700; font-size: 0.98rem;">-</div>
+        </div>
+        <div style="text-align: right;">
+          <span style="font-size: 0.8rem; color: var(--muted);">Jam Aktif (WIB):</span>
+          <div id="displayJam" style="font-weight: 800; font-size: 1.05rem; color: var(--primary);">--:--:--</div>
+        </div>
+      </div>
 
-      <div class="jadwal">
-        <div class="label">Jadwal Masuk</div>
-        <div class="jam" id="sJadwal">-</div>
+      <!-- Ringkasan Kuota Hari Ini -->
+      <div class="stats-grid">
+        <div class="stat-box">
+          <div class="label">Sisa Kuota Total</div>
+          <div class="value" id="statSisaTotal">10 / 10</div>
+          <div class="sub">Maks. 10 mahasiswa/hari</div>
+        </div>
+        <div class="stat-box">
+          <div class="label">Sesi Pagi</div>
+          <div class="value" id="statPagi">0 / 4</div>
+          <div class="sub" id="subPagiTime">10.00 – 12.00 WIB</div>
+        </div>
+        <div class="stat-box">
+          <div class="label">Sesi Siang</div>
+          <div class="value" id="statSiang">0 / 6</div>
+          <div class="sub" id="subSiangTime">14.00 – 17.00 WIB</div>
+        </div>
+      </div>
+
+      <!-- Banner Status Akses Form -->
+      <div id="statusBanner" class="alert alert-info">
+        <strong id="bannerTitle">Memuat status antrian...</strong>
+        <span id="bannerDesc">Mohon tunggu sebentar.</span>
+        <div id="existingReceiptAction" class="hidden" style="margin-top: 0.75rem;">
+          <button type="button" class="btn btn-primary btn-sm" onclick="openSavedDeviceReceipt()">
+            📄 Lihat Struk & Konfirmasi WhatsApp Saya
+          </button>
+        </div>
+      </div>
+
+      <!-- Form Pendaftaran Antrian -->
+      <div class="card" id="formCard">
+        <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 1rem; flex-wrap: wrap; gap: 0.5rem;">
+          <h2 style="font-size: 1.1rem;">Formulir Pengambilan Nomor Antrian</h2>
+          <span style="font-size: 0.75rem; background: #f1f5f9; color: var(--muted); padding: 0.25rem 0.6rem; border-radius: 6px; font-weight: 600;">
+            🛡️ 1 Perangkat = 1 NIM / Hari
+          </span>
+        </div>
+
+        <form id="queueForm" novalidate>
+          <div class="form-group">
+            <label for="nama">Nama Lengkap Mahasiswa <span class="req">*</span></label>
+            <input type="text" id="nama" placeholder="Contoh: Budi Santoso" required />
+            <div class="error-text" id="errNama">Nama lengkap wajib diisi (minimal 3 huruf).</div>
+          </div>
+
+          <div class="form-group">
+            <label for="nim">Nomor Induk Mahasiswa (NIM) <span class="req">*</span></label>
+            <input type="text" id="nim" inputmode="numeric" placeholder="Contoh: 2305102045" required />
+            <div class="error-text" id="errNim">NIM wajib berupa angka 8–15 digit.</div>
+          </div>
+
+          <div class="form-group">
+            <label for="judulProjek">Judul Projek UAS <span class="req">*</span></label>
+            <input type="text" id="judulProjek" placeholder="Contoh: Aplikasi Monitoring Kas Kelas Berbasis Flutter" required />
+            <div class="error-text" id="errJudul">Judul projek wajib diisi (minimal 5 karakter).</div>
+          </div>
+
+          <div class="form-group">
+            <label for="noWa">Nomor WhatsApp Aktif <span class="req">*</span></label>
+            <input type="tel" id="noWa" inputmode="tel" placeholder="Contoh: 081234567890" required />
+            <div class="error-text" id="errWa">Masukkan nomor WhatsApp yang valid (diawali 08 atau 628, 10–14 digit).</div>
+          </div>
+
+          <div class="form-group">
+            <label>Pilih Sesi Pengumpulan <span class="req">*</span></label>
+            <div class="session-options">
+              <label class="session-card selected" id="cardSesiPagi">
+                <input type="radio" name="sesi" value="Pagi" checked />
+                <div class="session-title">☀️ Sesi Pagi</div>
+                <div class="session-time" id="optPagiTime">10.00 – 12.00 WIB</div>
+                <span class="session-quota" id="optPagiQuota">Tersisa 4 slot</span>
+              </label>
+
+              <label class="session-card" id="cardSesiSiang">
+                <input type="radio" name="sesi" value="Siang" />
+                <div class="session-title">🌤️ Sesi Siang</div>
+                <div class="session-time" id="optSiangTime">14.00 – 17.00 WIB</div>
+                <span class="session-quota" id="optSiangQuota">Tersisa 6 slot</span>
+              </label>
+            </div>
+            <div class="error-text" id="errSesi">Silakan pilih sesi waktu yang masih tersedia.</div>
+          </div>
+
+          <button type="submit" class="btn btn-primary" id="submitBtn">
+            Ambil Nomor Antrian Sekarang
+          </button>
+        </form>
+      </div>
+
+      <!-- Struk Antrian Digital -->
+      <div id="receiptSection" class="hidden">
+        <div class="alert alert-success">
+          <strong>✅ Nomor Antrian Terdaftar!</strong>
+          Kirim konfirmasi ke WhatsApp Dosen/Asisten atau cetak struk ini sebagai bukti jadwal pengumpulan projek UAS Anda.
+        </div>
+
+        <div class="receipt-card">
+          <div class="receipt-header">
+            <div style="font-size: 0.78rem; font-weight: 700; color: var(--muted); text-transform: uppercase;">
+              Bukti Antrian Pengumpulan Projek UAS
+            </div>
+            <div style="font-weight: 800; font-size: 1.05rem; margin-top: 0.15rem;">
+              Pemrograman Mobile Lanjut — Manajemen Informatika
+            </div>
+            <div class="receipt-number-box">
+              <span>Nomor Antrian</span>
+              <strong id="recNoAntrian">#01</strong>
+            </div>
+            <div style="font-size: 0.8rem; color: var(--muted);" id="recIdStruk">ID: UAS-20261214-01</div>
+          </div>
+
+          <table class="receipt-table">
+            <tr>
+              <td>Tanggal Pengambilan</td>
+              <td id="recTanggal">-</td>
+            </tr>
+            <tr>
+              <td>Sesi Waktu</td>
+              <td id="recSesi">-</td>
+            </tr>
+            <tr>
+              <td>Estimasi Jam Masuk</td>
+              <td id="recJam" style="color: var(--primary); font-size: 0.98rem;">-</td>
+            </tr>
+            <tr>
+              <td>Nama Mahasiswa</td>
+              <td id="recNama">-</td>
+            </tr>
+            <tr>
+              <td>NIM</td>
+              <td id="recNim">-</td>
+            </tr>
+            <tr>
+              <td>Judul Projek</td>
+              <td id="recJudul">-</td>
+            </tr>
+            <tr>
+              <td>Nomor WhatsApp</td>
+              <td id="recWa">-</td>
+            </tr>
+            <tr>
+              <td>Waktu Daftar</td>
+              <td id="recTimestamp">-</td>
+            </tr>
+          </table>
+
+          <p style="font-size: 0.78rem; color: var(--muted); margin-top: 1rem; text-align: center;">
+            * Harap hadir 10 menit sebelum estimasi jam masuk dengan perangkat/emulator yang siap dijalankan.
+          </p>
+
+          <div class="receipt-actions">
+            <!-- Link Konfirmasi WhatsApp Otomatis -->
+            <a id="waConfirmLink" href="#" target="_blank" rel="noopener noreferrer" class="btn btn-wa">
+              💬 Kirim Konfirmasi ke Dosen via WhatsApp
+            </a>
+
+            <div class="receipt-sub-actions">
+              <button type="button" class="btn btn-outline" id="copyWaTextBtn" onclick="copyWaConfirmationText()">
+                📋 Salin Teks Konfirmasi
+              </button>
+              <button type="button" class="btn btn-primary" onclick="window.print()">
+                🖨️ Cetak / Simpan PDF
+              </button>
+            </div>
+
+            <button type="button" class="btn btn-outline" onclick="closeReceipt()">
+              ← Kembali ke Halaman Utama
+            </button>
+          </div>
+        </div>
       </div>
     </div>
 
-    <button class="btn-print no-print" onclick="window.print()">🖨️ Cetak / Simpan PDF</button>
-    <button class="btn-print no-print" style="background:#888" onclick="location.reload()">Selesai</button>
+    <!-- ==================== VIEW ADMIN ==================== -->
+    <div id="viewAdmin" class="hidden">
+      <div class="card" id="adminLoginCard">
+        <h2 style="font-size: 1.1rem; margin-bottom: 0.5rem;">Login Panel Dosen / Admin</h2>
+        <p style="font-size: 0.86rem; color: var(--muted); margin-bottom: 1rem;">
+          Masukkan PIN Admin untuk melihat daftar antrian hari ini, memperbarui status, atau mereset data.
+        </p>
+        <div class="form-group">
+          <label for="adminPinInput">PIN Admin</label>
+          <input type="password" id="adminPinInput" placeholder="Default: admin123" />
+        </div>
+        <button type="button" class="btn btn-primary" onclick="loginAdmin()">Masuk ke Panel Admin</button>
+      </div>
+
+      <div id="adminDashboardCard" class="card hidden">
+        <div style="display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 0.75rem; margin-bottom: 1rem;">
+          <div>
+            <h2 style="font-size: 1.12rem;">Daftar Antrian Hari Ini</h2>
+            <p style="font-size: 0.82rem; color: var(--muted);" id="adminDateSub">-</p>
+          </div>
+          <div style="display: flex; gap: 0.5rem;">
+            <button type="button" class="btn btn-outline btn-sm" onclick="fetchQueueData()">🔄 Refresh</button>
+            <button type="button" class="btn btn-danger" onclick="resetTodayData()">🗑️ Reset Data Hari Ini</button>
+          </div>
+        </div>
+
+        <div class="table-wrap">
+          <table class="admin-table">
+            <thead>
+              <tr>
+                <th>No</th>
+                <th>Sesi & Jam</th>
+                <th>Mahasiswa</th>
+                <th>Judul Projek</th>
+                <th>WhatsApp</th>
+                <th>Status</th>
+                <th>Aksi</th>
+              </tr>
+            </thead>
+            <tbody id="adminTableBody">
+              <tr>
+                <td colspan="7" style="text-align: center; color: var(--muted); padding: 1.5rem;">
+                  Belum ada data antrian hari ini.
+                </td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </div>
   </div>
 
-</div>
+  <script>
+    /**
+     * =========================================================================
+     * KONFIGURASI UTAMA APLIKASI
+     * =========================================================================
+     */
+    const CONFIG = {
+      // 1. TEMPELKAN URL WEB APP GOOGLE APPS SCRIPT ANDA DI SINI:
+      APPS_SCRIPT_URL: "https://script.google.com/macros/s/AKfycbyWQ_3-J4MdtPkDFcd6K_ZsPZtxVRCr0gOUKoAoz7W-NxTxXCZbPwzbtebL7C2kYo2t/exec",
 
-<script>
-/* =========================================================
-   GANTI URL DI BAWAH DENGAN URL WEB APP HASIL DEPLOY
-   ========================================================= */
-const WEB_APP_URL = 'https://script.google.com/macros/s/AKfycbzfjd0Y5PfSatHt6bxYE2v0bZ86olg8ILSintz_7u8uX7uwpW4Mrbh3LUugYkFGQzuoXg/exec';
+      // 2. NOMOR WHATSAPP DOSEN / ASISTEN LAB UNTUK KONFIRMASI OTOMATIS (format 628...):
+      ADMIN_WA_NUMBER: "6282274989179",
 
-/* ============ CEK JAM OPERASIONAL ============ */
-function cekJamOperasional() {
-  const now = new Date();
-  const jam = now.getHours() + now.getMinutes() / 60;
-  return jam >= 5 && jam < 9;
-}
+      // 3. AKTIFKAN KUNCI 1 PERANGKAT = 1 NIM PER HARI (ANTI TITIP ABSEN):
+      ENABLE_DEVICE_LOCK: true,
 
-/* ============ TAMPILKAN STATUS ============ */
-function showStatus(type, msg) {
-  const box = document.getElementById('statusBox');
-  box.className = 'status show ' + type;
-  box.innerHTML = msg;
-}
+      // Batas kuota dan jam buka form
+      MAX_DAILY_QUOTA: 10,
+      OPEN_HOUR: 5,   // 05.00 WIB
+      CLOSE_HOUR: 9,  // 09.00 WIB
 
-function hideStatus() {
-  document.getElementById('statusBox').className = 'status';
-}
+      // PIN Default Admin (harus sama dengan ADMIN_PIN di Code.gs)
+      ADMIN_PIN: "admin123",
 
-/* ============ INIT ============ */
-window.addEventListener('DOMContentLoaded', () => {
-  if (!cekJamOperasional()) {
-    showStatus('closed',
-      '⏰ <strong>Form sedang ditutup.</strong><br>' +
-      'Form pengambilan antrian hanya dibuka pukul <strong>05.00 – 09.00</strong> ' +
-      'pada hari pengambilan antrian.');
-    document.getElementById('btnSubmit').disabled = true;
-  }
-});
+      // Ubah ke false jika tidak ingin menampilkan bar simulasi waktu saat live
+      ALLOW_TIME_SIMULATION: true
+    };
 
-/* ============ SUBMIT FORM ============ */
-document.getElementById('formAntrian').addEventListener('submit', async function(e) {
-  e.preventDefault();
+    let appState = {
+      queues: [],
+      simTime: "realtime",
+      adminPinVerified: "",
+      currentReceipt: null,
+      latestWaMessage: ""
+    };
 
-  // Validasi jam di sisi client
-  if (!cekJamOperasional()) {
-    showStatus('closed', '⏰ Form hanya dibuka pukul 05.00 – 09.00.');
-    return;
-  }
+    /**
+     * =========================================================================
+     * MANAJEMEN IDENTITAS PERANGKAT (DEVICE ID & ANTI-TITIP-ABSEN)
+     * =========================================================================
+     */
+    function setCookie(name, value, days) {
+      const expires = new Date(Date.now() + days * 864e5).toUTCString();
+      document.cookie = `${name}=${encodeURIComponent(value)}; expires=${expires}; path=/; SameSite=Lax`;
+    }
 
-  const btn = document.getElementById('btnSubmit');
-  const originalText = btn.innerHTML;
-  btn.disabled = true;
-  btn.innerHTML = '<span class="spinner"></span>Mengirim...';
-  hideStatus();
+    function getCookie(name) {
+      const match = document.cookie.match(new RegExp("(^| )" + name + "=([^;]+)"));
+      return match ? decodeURIComponent(match[2]) : null;
+    }
 
-  const formData = new FormData(this);
-  const params = new URLSearchParams(formData);
+    function getOrCreateDeviceId() {
+      const KEY = "uas_pml_device_id";
+      let devId = localStorage.getItem(KEY) || getCookie(KEY);
 
-  try {
-    const res = await fetch(WEB_APP_URL, {
-      method: 'POST',
-      body: params,
-      // Apps Script menerima text/plain atau application/x-www-form-urlencoded
-      headers: { 'Content-Type': 'application/x-www-form-urlencoded' }
+      if (!devId) {
+        const randomPart = (typeof crypto !== "undefined" && crypto.randomUUID)
+          ? crypto.randomUUID()
+          : `${Date.now().toString(36)}-${Math.random().toString(36).substring(2, 12)}`;
+        devId = `DEV-${randomPart}`;
+      }
+
+      // Sinkronkan ke localStorage dan cookie agar tetap persisten
+      localStorage.setItem(KEY, devId);
+      setCookie(KEY, devId, 365);
+      return devId;
+    }
+
+    const DEVICE_ID = getOrCreateDeviceId();
+
+    function saveDeviceDailyLock(isoDate, receipt) {
+      if (!CONFIG.ENABLE_DEVICE_LOCK) return;
+      const lockKey = "uas_pml_lock_" + isoDate;
+      localStorage.setItem(lockKey, JSON.stringify(receipt));
+      setCookie(lockKey, receipt.nim, 1);
+    }
+
+    function getDeviceDailyLock(isoDate) {
+      if (!CONFIG.ENABLE_DEVICE_LOCK) return null;
+
+      // 1. Cek dari data server/state yang cocok dengan DEVICE_ID hari ini
+      const fromServer = appState.queues.find(q => q.deviceId && q.deviceId === DEVICE_ID);
+      if (fromServer) {
+        saveDeviceDailyLock(isoDate, fromServer);
+        return fromServer;
+      }
+
+      // 2. Cek dari penyimpanan lokal perangkat
+      const lockKey = "uas_pml_lock_" + isoDate;
+      const raw = localStorage.getItem(lockKey);
+      if (raw) {
+        try {
+          const parsed = JSON.parse(raw);
+          // Jika data di server sudah direset admin (queues kosong saat terhubung Sheets), sinkronkan
+          if (isSheetsConfigured() && appState.queues.length === 0) {
+            localStorage.removeItem(lockKey);
+            setCookie(lockKey, "", -1);
+            return null;
+          }
+          return parsed;
+        } catch (_) {
+          return null;
+        }
+      }
+
+      // 3. Cek fallback cookie jika localStorage dibersihkan
+      const cookieNim = getCookie(lockKey);
+      if (cookieNim) {
+        const matched = appState.queues.find(q => q.nim === cookieNim);
+        return matched || { nim: cookieNim, noAntrian: "-", nama: "Terdaftar dari perangkat ini" };
+      }
+
+      return null;
+    }
+
+    function clearDeviceDailyLock(isoDate) {
+      const lockKey = "uas_pml_lock_" + isoDate;
+      localStorage.removeItem(lockKey);
+      setCookie(lockKey, "", -1);
+    }
+
+    /**
+     * =========================================================================
+     * WAKTU & ATURAN SESI
+     * =========================================================================
+     */
+    function getEffectiveNow() {
+      const now = new Date();
+      const jakartaStr = now.toLocaleString("en-US", { timeZone: "Asia/Jakarta" });
+      const wibDate = new Date(jakartaStr);
+
+      if (CONFIG.ALLOW_TIME_SIMULATION && appState.simTime !== "realtime") {
+        const [hh, mm] = appState.simTime.split(":").map(Number);
+        wibDate.setHours(hh, mm, 0, 0);
+      }
+      return wibDate;
+    }
+
+    function getFormattedDates(dateObj) {
+      const yyyy = dateObj.getFullYear();
+      const mm = String(dateObj.getMonth() + 1).padStart(2, "0");
+      const dd = String(dateObj.getDate()).padStart(2, "0");
+      const isoDate = `${yyyy}-${mm}-${dd}`;
+
+      const namaHari = ["Minggu", "Senin", "Selasa", "Rabu", "Kamis", "Jumat", "Sabtu"];
+      const namaBulan = [
+        "Januari", "Februari", "Maret", "April", "Mei", "Juni",
+        "Juli", "Agustus", "September", "Oktober", "November", "Desember"
+      ];
+      const indoDate = `${namaHari[dateObj.getDay()]}, ${dateObj.getDate()} ${namaBulan[dateObj.getMonth()]} ${yyyy}`;
+
+      return { isoDate, indoDate, isFriday: dateObj.getDay() === 5 };
+    }
+
+    function getSessionRules(isFriday) {
+      return {
+        Pagi: {
+          quota: isFriday ? 3 : 4,
+          startMin: 10 * 60,
+          duration: 30,
+          label: isFriday ? "10.00 – 11.30 WIB" : "10.00 – 12.00 WIB"
+        },
+        Siang: {
+          quota: isFriday ? 7 : 6,
+          startMin: 14 * 60,
+          duration: isFriday ? 25 : 30,
+          label: "14.00 – 17.00 WIB"
+        }
+      };
+    }
+
+    function formatMin(m) {
+      return `${String(Math.floor(m / 60)).padStart(2, "0")}.${String(m % 60).padStart(2, "0")}`;
+    }
+
+    function isSheetsConfigured() {
+      return CONFIG.APPS_SCRIPT_URL && CONFIG.APPS_SCRIPT_URL.startsWith("https://script.google.com/");
+    }
+
+    /**
+     * =========================================================================
+     * KOMUNIKASI DATA (GOOGLE SPREADSHEET + FALLBACK LOCALSTORAGE)
+     * =========================================================================
+     */
+    async function fetchQueueData() {
+      const now = getEffectiveNow();
+      const { isoDate } = getFormattedDates(now);
+
+      if (isSheetsConfigured()) {
+        document.getElementById("storageModeBadge").textContent = "Storage: Google Spreadsheet 🟢";
+        try {
+          const res = await fetch(CONFIG.APPS_SCRIPT_URL);
+          const data = await res.json();
+          if (data.success) {
+            appState.queues = data.queues || [];
+            renderUI();
+            return;
+          }
+        } catch (err) {
+          console.error("Gagal memuat dari Google Sheets:", err);
+        }
+      } else {
+        document.getElementById("storageModeBadge").textContent = "Storage: Demo Lokal (URL Sheets belum diisi) 🟡";
+        const raw = localStorage.getItem("uas_antrian_" + isoDate);
+        appState.queues = raw ? JSON.parse(raw) : [];
+        renderUI();
+      }
+    }
+
+    async function submitQueueData(payload) {
+      const now = getEffectiveNow();
+      const { isoDate } = getFormattedDates(now);
+
+      // Cek kunci perangkat sebelum mengirim
+      const existingDeviceRec = getDeviceDailyLock(isoDate);
+      if (existingDeviceRec) {
+        return {
+          success: false,
+          message: `Perangkat ini sudah digunakan hari ini untuk NIM ${existingDeviceRec.nim}. Satu perangkat hanya dapat mendaftarkan 1 NIM per hari.`
+        };
+      }
+
+      if (isSheetsConfigured()) {
+        const res = await fetch(CONFIG.APPS_SCRIPT_URL, {
+          method: "POST",
+          body: JSON.stringify({
+            action: "register",
+            demoBypass: appState.simTime !== "realtime",
+            deviceId: DEVICE_ID,
+            ...payload
+          })
+        });
+        return await res.json();
+      }
+
+      // Mode Fallback localStorage
+      const rules = getSessionRules(now.getDay() === 5);
+      if (appState.queues.length >= CONFIG.MAX_DAILY_QUOTA) {
+        return { success: false, message: "Kuota hari ini sudah penuh (10/10 antrian)." };
+      }
+      if (appState.queues.some(q => q.nim === payload.nim)) {
+        return { success: false, message: `NIM ${payload.nim} sudah terdaftar dalam antrian hari ini.` };
+      }
+      if (CONFIG.ENABLE_DEVICE_LOCK && appState.queues.some(q => q.deviceId === DEVICE_ID)) {
+        return { success: false, message: "Perangkat ini sudah mendaftarkan NIM lain hari ini." };
+      }
+
+      const sesiQueues = appState.queues.filter(q => q.sesi === payload.sesi);
+      const rule = rules[payload.sesi];
+      if (sesiQueues.length >= rule.quota) {
+        return { success: false, message: `Kuota Sesi ${payload.sesi} sudah penuh.` };
+      }
+
+      const noAntrian = appState.queues.length + 1;
+      const start = rule.startMin + (sesiQueues.length * rule.duration);
+      const end = start + rule.duration;
+      const estimasiJam = `${formatMin(start)} – ${formatMin(end)} WIB`;
+      const timestamp = now.toLocaleString("id-ID");
+      const idStruk = `UAS-${isoDate.replace(/-/g, "")}-${String(noAntrian).padStart(2, "0")}`;
+
+      const receipt = {
+        idStruk,
+        timestamp,
+        tanggal: isoDate,
+        noAntrian,
+        sesi: payload.sesi,
+        estimasiJam,
+        nim: payload.nim,
+        nama: payload.nama,
+        judulProjek: payload.judulProjek,
+        noWa: payload.noWa,
+        status: "Menunggu",
+        deviceId: DEVICE_ID
+      };
+
+      appState.queues.push(receipt);
+      localStorage.setItem("uas_antrian_" + isoDate, JSON.stringify(appState.queues));
+      return { success: true, receipt };
+    }
+
+    /**
+     * =========================================================================
+     * RENDER TAMPILAN, VALIDASI WAKTU, KUOTA & PERANGKAT
+     * =========================================================================
+     */
+    function renderUI() {
+      const now = getEffectiveNow();
+      const { isoDate, indoDate, isFriday } = getFormattedDates(now);
+      const rules = getSessionRules(isFriday);
+
+      document.getElementById("displayTanggal").textContent = indoDate + (isFriday ? " (Jadwal Khusus Jumat)" : "");
+      document.getElementById("adminDateSub").textContent = indoDate;
+      document.getElementById("displayJam").textContent =
+        `${String(now.getHours()).padStart(2, "0")}:${String(now.getMinutes()).padStart(2, "0")}:${String(now.getSeconds()).padStart(2, "0")} WIB`;
+
+      // Hitung pemakaian kuota
+      const totalUsed = appState.queues.length;
+      const sisaTotal = Math.max(0, CONFIG.MAX_DAILY_QUOTA - totalUsed);
+      const pagiUsed = appState.queues.filter(q => q.sesi === "Pagi").length;
+      const siangUsed = appState.queues.filter(q => q.sesi === "Siang").length;
+      const pagiLeft = Math.max(0, rules.Pagi.quota - pagiUsed);
+      const siangLeft = Math.max(0, rules.Siang.quota - siangUsed);
+
+      document.getElementById("statSisaTotal").textContent = `${sisaTotal} / ${CONFIG.MAX_DAILY_QUOTA}`;
+      document.getElementById("statPagi").textContent = `${pagiUsed} / ${rules.Pagi.quota}`;
+      document.getElementById("subPagiTime").textContent = rules.Pagi.label;
+      document.getElementById("statSiang").textContent = `${siangUsed} / ${rules.Siang.quota}`;
+      document.getElementById("subSiangTime").textContent = rules.Siang.label;
+
+      document.getElementById("optPagiTime").textContent = rules.Pagi.label;
+      document.getElementById("optPagiQuota").textContent = pagiLeft > 0 ? `Tersisa ${pagiLeft} slot` : "Penuh";
+      document.getElementById("optSiangTime").textContent = rules.Siang.label;
+      document.getElementById("optSiangQuota").textContent = siangLeft > 0 ? `Tersisa ${siangLeft} slot` : "Penuh";
+
+      updateSessionCardState("Pagi", pagiLeft === 0);
+      updateSessionCardState("Siang", siangLeft === 0);
+
+      // Evaluasi status penguncian form
+      const hour = now.getHours();
+      const banner = document.getElementById("statusBanner");
+      const bannerTitle = document.getElementById("bannerTitle");
+      const bannerDesc = document.getElementById("bannerDesc");
+      const existingActionBox = document.getElementById("existingReceiptAction");
+      const deviceLockData = getDeviceDailyLock(isoDate);
+
+      let isLocked = false;
+      existingActionBox.classList.add("hidden");
+
+      if (deviceLockData) {
+        isLocked = true;
+        banner.className = "alert alert-info";
+        bannerTitle.textContent = "🔒 Perangkat Ini Sudah Terdaftar Hari Ini";
+        bannerDesc.textContent = `Perangkat ini telah mengambil Nomor Antrian #${String(deviceLockData.noAntrian).padStart(2, "0")} untuk NIM ${deviceLockData.nim}. Satu perangkat hanya diperbolehkan mendaftarkan 1 NIM per hari.`;
+        if (deviceLockData.idStruk) {
+          existingActionBox.classList.remove("hidden");
+        }
+      } else if (totalUsed >= CONFIG.MAX_DAILY_QUOTA) {
+        isLocked = true;
+        banner.className = "alert alert-danger";
+        bannerTitle.textContent = "🚫 Kuota Antrian Hari Ini Sudah Penuh (10/10)";
+        bannerDesc.textContent = "Seluruh kuota sesi pagi dan siang hari ini telah terisi. Silakan mendaftar pada jadwal hari berikutnya.";
+      } else if (hour < CONFIG.OPEN_HOUR) {
+        isLocked = true;
+        banner.className = "alert alert-warning";
+        bannerTitle.textContent = "⏳ Pendaftaran Belum Dibuka";
+        bannerDesc.textContent = "Formulir pengambilan nomor antrian hanya dibuka pada hari yang sama pukul 05.00 – 09.00 WIB.";
+      } else if (hour >= CONFIG.CLOSE_HOUR) {
+        isLocked = true;
+        banner.className = "alert alert-danger";
+        bannerTitle.textContent = "🔒 Pendaftaran Sudah Ditutup";
+        bannerDesc.textContent = "Batas waktu pengisian formulir antrian (05.00 – 09.00 WIB) untuk hari ini telah berakhir.";
+      } else {
+        isLocked = false;
+        banner.className = "alert alert-success";
+        bannerTitle.textContent = "🟢 Pendaftaran Antrian Sedang Dibuka (05.00 – 09.00 WIB)";
+        bannerDesc.textContent = `Tersedia ${sisaTotal} kuota lagi hari ini. Estimasi durasi presentasi 25–30 menit per mahasiswa.`;
+      }
+
+      setFormDisabled(isLocked);
+      renderAdminTable();
+    }
+
+    function setFormDisabled(disabled) {
+      const formElements = document.querySelectorAll("#queueForm input, #queueForm button");
+      formElements.forEach(el => {
+        if (el.type === "radio") {
+          const isSessionFull = el.closest(".session-card").classList.contains("disabled");
+          el.disabled = disabled || isSessionFull;
+        } else {
+          el.disabled = disabled;
+        }
+      });
+    }
+
+    function updateSessionCardState(sesiName, isFull) {
+      const card = document.getElementById("cardSesi" + sesiName);
+      const radio = card.querySelector("input[type='radio']");
+      if (isFull) {
+        card.classList.add("disabled");
+        card.classList.remove("selected");
+        radio.checked = false;
+        radio.disabled = true;
+      } else {
+        card.classList.remove("disabled");
+        radio.disabled = false;
+      }
+
+      const checkedRadio = document.querySelector("input[name='sesi']:checked");
+      if (!checkedRadio) {
+        const availableRadio = document.querySelector("input[name='sesi']:not(:disabled)");
+        if (availableRadio) {
+          availableRadio.checked = true;
+          availableRadio.closest(".session-card").classList.add("selected");
+        }
+      }
+    }
+
+    document.querySelectorAll(".session-card").forEach(card => {
+      card.addEventListener("click", () => {
+        if (card.classList.contains("disabled")) return;
+        const radio = card.querySelector("input[type='radio']");
+        if (radio.disabled) return;
+        document.querySelectorAll(".session-card").forEach(c => c.classList.remove("selected"));
+        card.classList.add("selected");
+        radio.checked = true;
+      });
     });
 
-    const text = await res.text();
-    let result;
-    try {
-      result = JSON.parse(text);
-    } catch (parseErr) {
-      throw new Error('Respons server tidak valid. Pastikan URL Web App sudah benar dan di-deploy ulang. Isi: ' + text.substring(0, 200));
+    /**
+     * =========================================================================
+     * VALIDASI & SUBMIT FORMULIR
+     * =========================================================================
+     */
+    document.getElementById("queueForm").addEventListener("submit", async (e) => {
+      e.preventDefault();
+
+      const nama = document.getElementById("nama").value.trim();
+      const nim = document.getElementById("nim").value.trim();
+      const judulProjek = document.getElementById("judulProjek").value.trim();
+      const noWa = document.getElementById("noWa").value.trim();
+      const sesiRadio = document.querySelector("input[name='sesi']:checked");
+
+      let valid = true;
+      const showErr = (id, condition) => {
+        document.getElementById(id).style.display = condition ? "block" : "none";
+        if (condition) valid = false;
+      };
+
+      showErr("errNama", nama.length < 3);
+      showErr("errNim", !/^\d{8,15}$/.test(nim));
+      showErr("errJudul", judulProjek.length < 5);
+      showErr("errWa", !/^(08|628)\d{8,12}$/.test(noWa));
+      showErr("errSesi", !sesiRadio);
+
+      if (!valid) return;
+
+      const submitBtn = document.getElementById("submitBtn");
+      submitBtn.disabled = true;
+      submitBtn.textContent = "⏳ Menyimpan ke Google Spreadsheet...";
+
+      try {
+        const result = await submitQueueData({
+          nama,
+          nim,
+          judulProjek,
+          noWa,
+          sesi: sesiRadio.value
+        });
+
+        if (!result.success) {
+          alert("⚠️ " + result.message);
+          await fetchQueueData();
+          return;
+        }
+
+        // Kunci perangkat untuk hari ini & tampilkan struk antrian
+        saveDeviceDailyLock(result.receipt.tanggal, result.receipt);
+        showReceipt(result.receipt);
+        document.getElementById("queueForm").reset();
+        await fetchQueueData();
+      } catch (err) {
+        alert("Gagal terhubung ke server: " + err.message);
+      } finally {
+        submitBtn.textContent = "Ambil Nomor Antrian Sekarang";
+        renderUI();
+      }
+    });
+
+    /**
+     * =========================================================================
+     * STRUK ANTRIAN & LINK KONFIRMASI WHATSAPP OTOMATIS
+     * =========================================================================
+     */
+    function buildWhatsAppConfirmationMessage(rec, indoDate) {
+      const noAntrianFmt = "#" + String(rec.noAntrian).padStart(2, "0");
+      return [
+        "Halo Bapak/Ibu Dosen, saya ingin mengonfirmasi pengambilan nomor antrian pengumpulan Projek UAS:",
+        "",
+        `• *Mata Kuliah:* Pemrograman Mobile Lanjut (MI)`,
+        `• *ID Struk:* ${rec.idStruk}`,
+        `• *Nomor Antrian:* ${noAntrianFmt}`,
+        `• *Tanggal:* ${indoDate}`,
+        `• *Sesi & Jam:* Sesi ${rec.sesi} (${rec.estimasiJam})`,
+        `• *Nama:* ${rec.nama}`,
+        `• *NIM:* ${rec.nim}`,
+        `• *Judul Projek:* ${rec.judulProjek}`,
+        `• *No. WhatsApp:* ${rec.noWa}`,
+        "",
+        "Terima kasih."
+      ].join("\n");
     }
 
-    if (result.status === 'ok') {
-      tampilkanStruk(result);
-    } else if (result.status === 'full') {
-      showStatus('full', '❌ <strong>Kuota penuh.</strong><br>' + result.message);
-      btn.disabled = false;
-      btn.innerHTML = originalText;
-    } else if (result.status === 'closed') {
-      showStatus('closed', '⏰ ' + result.message);
-      btn.disabled = false;
-      btn.innerHTML = originalText;
-    } else {
-      showStatus('error', '⚠️ ' + (result.message || 'Terjadi kesalahan.'));
-      btn.disabled = false;
-      btn.innerHTML = originalText;
+    function showReceipt(rec) {
+      appState.currentReceipt = rec;
+      const { indoDate } = getFormattedDates(new Date(rec.tanggal + "T00:00:00"));
+      const noAntrianFmt = "#" + String(rec.noAntrian).padStart(2, "0");
+
+      document.getElementById("recNoAntrian").textContent = noAntrianFmt;
+      document.getElementById("recIdStruk").textContent = "ID Struk: " + rec.idStruk;
+      document.getElementById("recTanggal").textContent = indoDate;
+      document.getElementById("recSesi").textContent = "Sesi " + rec.sesi;
+      document.getElementById("recJam").textContent = rec.estimasiJam;
+      document.getElementById("recNama").textContent = rec.nama;
+      document.getElementById("recNim").textContent = rec.nim;
+      document.getElementById("recJudul").textContent = rec.judulProjek;
+      document.getElementById("recWa").textContent = rec.noWa;
+      document.getElementById("recTimestamp").textContent = rec.timestamp;
+
+      // Rangkai link WhatsApp otomatis menuju nomor Dosen/Admin
+      const waMessage = buildWhatsAppConfirmationMessage(rec, indoDate);
+      appState.latestWaMessage = waMessage;
+      const cleanAdminWa = CONFIG.ADMIN_WA_NUMBER.replace(/\D/g, "").replace(/^0/, "62");
+      document.getElementById("waConfirmLink").href =
+        `https://wa.me/${cleanAdminWa}?text=${encodeURIComponent(waMessage)}`;
+
+      document.getElementById("formCard").classList.add("hidden");
+      document.getElementById("receiptSection").classList.remove("hidden");
+      window.scrollTo({ top: 0, behavior: "smooth" });
     }
 
-  } catch (err) {
-    showStatus('error', '⚠️ Gagal mengirim: ' + err.message);
-    btn.disabled = false;
-    btn.innerHTML = originalText;
-  }
-});
+    function openSavedDeviceReceipt() {
+      const { isoDate } = getFormattedDates(getEffectiveNow());
+      const saved = getDeviceDailyLock(isoDate);
+      if (saved && saved.idStruk) {
+        showReceipt(saved);
+      }
+    }
 
-/* ============ TAMPILKAN STRUK ============ */
-function tampilkanStruk(data) {
-  document.getElementById('halamanForm').classList.add('hidden');
-  document.getElementById('halamanStruk').classList.remove('hidden');
+    async function copyWaConfirmationText() {
+      if (!appState.latestWaMessage) return;
+      try {
+        await navigator.clipboard.writeText(appState.latestWaMessage);
+        const btn = document.getElementById("copyWaTextBtn");
+        btn.textContent = "✅ Teks Tersalin!";
+        setTimeout(() => { btn.textContent = "📋 Salin Teks Konfirmasi"; }, 2000);
+      } catch (_) {
+        alert("Gagal menyalin otomatis. Silakan gunakan tombol Kirim Konfirmasi via WhatsApp.");
+      }
+    }
 
-  document.getElementById('sNomor').textContent  = data.nomor;
-  document.getElementById('sNama').textContent   = data.nama;
-  document.getElementById('sNim').textContent    = data.nim;
-  document.getElementById('sJudul').textContent  = data.judul;
-  document.getElementById('sSesi').textContent   = data.sesi === 'pagi' ? 'Pagi' : 'Siang';
-  document.getElementById('sTanggal').textContent = formatTanggalIndo(data.tanggal);
-  document.getElementById('sJadwal').textContent = data.jadwal;
-}
+    function closeReceipt() {
+      document.getElementById("receiptSection").classList.add("hidden");
+      document.getElementById("formCard").classList.remove("hidden");
+    }
 
-function formatTanggalIndo(iso) {
-  if (!iso) return '-';
-  const [y, m, d] = iso.split('-');
-  const bulan = ['Januari','Februari','Maret','April','Mei','Juni',
-                 'Juli','Agustus','September','Oktober','November','Desember'];
-  return `${parseInt(d)} ${bulan[parseInt(m)-1]} ${y}`;
-}
-</script>
+    /**
+     * =========================================================================
+     * PANEL ADMIN
+     * =========================================================================
+     */
+    function switchTab(tab) {
+      const isMhs = tab === "mahasiswa";
+      document.getElementById("tabMahasiswaBtn").classList.toggle("active", isMhs);
+      document.getElementById("tabAdminBtn").classList.toggle("active", !isMhs);
+      document.getElementById("viewMahasiswa").classList.toggle("hidden", !isMhs);
+      document.getElementById("viewAdmin").classList.toggle("hidden", isMhs);
+    }
+
+    function loginAdmin() {
+      const pin = document.getElementById("adminPinInput").value.trim();
+      if (pin !== CONFIG.ADMIN_PIN) {
+        alert("PIN Admin salah!");
+        return;
+      }
+      appState.adminPinVerified = pin;
+      document.getElementById("adminLoginCard").classList.add("hidden");
+      document.getElementById("adminDashboardCard").classList.remove("hidden");
+      renderAdminTable();
+    }
+
+    function renderAdminTable() {
+      const tbody = document.getElementById("adminTableBody");
+      if (!appState.queues.length) {
+        tbody.innerHTML = `<tr><td colspan="7" style="text-align:center;color:var(--muted);padding:1.5rem;">Belum ada data antrian hari ini.</td></tr>`;
+        return;
+      }
+
+      tbody.innerHTML = appState.queues.map(q => {
+        const isDone = q.status === "Selesai";
+        const noAntrianFmt = "#" + String(q.noAntrian).padStart(2, "0");
+        const waCallText = encodeURIComponent(
+          `Halo ${q.nama} (${q.nim}), giliran presentasi Projek UAS Pemrograman Mobile Lanjut (${noAntrianFmt} - ${q.estimasiJam}) segera dimulai. Silakan bersiap.`
+        );
+        const cleanMhsWa = q.noWa.replace(/\D/g, "").replace(/^0/, "62");
+
+        return `
+          <tr>
+            <td><strong>${noAntrianFmt}</strong></td>
+            <td>
+              <span class="badge ${q.sesi === "Pagi" ? "badge-pagi" : "badge-siang"}">${q.sesi}</span>
+              <div style="font-size:0.78rem;margin-top:2px;">${q.estimasiJam}</div>
+            </td>
+            <td><strong>${q.nama}</strong><br><span style="color:var(--muted);font-size:0.78rem;">${q.nim}</span></td>
+            <td>${q.judulProjek}</td>
+            <td>
+              <a href="https://wa.me/${cleanMhsWa}?text=${waCallText}" target="_blank" rel="noopener noreferrer" style="color:var(--wa-green);font-weight:600;text-decoration:none;">
+                💬 ${q.noWa}
+              </a>
+            </td>
+            <td><span class="badge ${isDone ? "badge-done" : "badge-wait"}">${q.status}</span></td>
+            <td>
+              <button class="btn btn-outline btn-sm" onclick="toggleQueueStatus('${q.idStruk}', '${isDone ? "Menunggu" : "Selesai"}')">
+                ${isDone ? "Batal Selesai" : "✓ Selesai"}
+              </button>
+            </td>
+          </tr>
+        `;
+      }).join("");
+    }
+
+    async function toggleQueueStatus(idStruk, newStatus) {
+      if (isSheetsConfigured()) {
+        const res = await fetch(CONFIG.APPS_SCRIPT_URL, {
+          method: "POST",
+          body: JSON.stringify({
+            action: "updateStatus",
+            pin: appState.adminPinVerified,
+            idStruk,
+            status: newStatus
+          })
+        });
+        const data = await res.json();
+        if (!data.success) return alert(data.message);
+        await fetchQueueData();
+      } else {
+        const { isoDate } = getFormattedDates(getEffectiveNow());
+        appState.queues = appState.queues.map(q => q.idStruk === idStruk ? { ...q, status: newStatus } : q);
+        localStorage.setItem("uas_antrian_" + isoDate, JSON.stringify(appState.queues));
+        renderUI();
+      }
+    }
+
+    async function resetTodayData() {
+      if (!confirm("Yakin ingin menghapus seluruh data antrian tanggal hari ini?")) return;
+      const { isoDate } = getFormattedDates(getEffectiveNow());
+
+      if (isSheetsConfigured()) {
+        const res = await fetch(CONFIG.APPS_SCRIPT_URL, {
+          method: "POST",
+          body: JSON.stringify({
+            action: "resetToday",
+            pin: appState.adminPinVerified
+          })
+        });
+        const data = await res.json();
+        clearDeviceDailyLock(isoDate);
+        alert(data.message);
+        await fetchQueueData();
+      } else {
+        localStorage.removeItem("uas_antrian_" + isoDate);
+        clearDeviceDailyLock(isoDate);
+        appState.queues = [];
+        renderUI();
+        alert("Data antrian lokal hari ini berhasil direset.");
+      }
+    }
+
+    function handleSimTimeChange() {
+      appState.simTime = document.getElementById("simTimeSelect").value;
+      renderUI();
+    }
+
+    if (!CONFIG.ALLOW_TIME_SIMULATION) {
+      document.getElementById("demoBar").classList.add("hidden");
+    }
+    fetchQueueData();
+    setInterval(renderUI, 1000);
+  </script>
 </body>
 </html>
