@@ -85,7 +85,7 @@
 
     /* Container */
     .container {
-      max-width: 800px;
+      max-width: 820px;
       margin: 1.5rem auto 0;
       padding: 0 1rem;
     }
@@ -193,6 +193,7 @@
     input[type="text"],
     input[type="tel"],
     input[type="password"],
+    input[type="date"],
     select {
       width: 100%;
       padding: 0.72rem 0.9rem;
@@ -362,36 +363,38 @@
     .btn-danger { background: var(--danger); color: #fff; width: auto; padding: 0.55rem 0.95rem; font-size: 0.84rem; }
     .btn-sm { width: auto; padding: 0.38rem 0.7rem; font-size: 0.78rem; border-radius: 7px; }
 
-    /* Slide Toggle Switch untuk Panel Admin */
-    .control-panel-grid {
-      display: grid;
-      grid-template-columns: repeat(3, 1fr);
-      gap: 0.75rem;
+    /* Slide Toggle Switch untuk Kontrol Harian di Panel Admin */
+    .schedule-manager-box {
       background: #f8fafc;
       border: 1px solid var(--border);
       border-radius: 12px;
-      padding: 0.9rem;
-      margin-bottom: 1.15rem;
+      padding: 1rem;
+      margin-bottom: 1.25rem;
     }
-    .control-item {
-      background: #ffffff;
-      border: 1px solid var(--border);
-      border-radius: 10px;
-      padding: 0.75rem 0.85rem;
+    .custom-date-bar {
       display: flex;
       align-items: center;
       justify-content: space-between;
-      gap: 0.5rem;
+      flex-wrap: wrap;
+      gap: 0.75rem;
+      background: #ffffff;
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 0.75rem 0.9rem;
+      margin-bottom: 0.85rem;
     }
-    .control-info .ctrl-title {
-      font-size: 0.84rem;
+    .custom-date-toggles {
+      display: flex;
+      align-items: center;
+      gap: 1rem;
+      flex-wrap: wrap;
+    }
+    .mini-toggle-group {
+      display: flex;
+      align-items: center;
+      gap: 0.45rem;
+      font-size: 0.82rem;
       font-weight: 700;
-      color: var(--text);
-    }
-    .control-info .ctrl-sub {
-      font-size: 0.74rem;
-      font-weight: 600;
-      margin-top: 2px;
     }
     .ctrl-status-on { color: var(--success); }
     .ctrl-status-off { color: var(--danger); }
@@ -399,8 +402,8 @@
     .slide-switch {
       position: relative;
       display: inline-block;
-      width: 46px;
-      height: 26px;
+      width: 42px;
+      height: 24px;
       flex-shrink: 0;
       margin-bottom: 0;
     }
@@ -414,18 +417,18 @@
       cursor: pointer;
       top: 0; left: 0; right: 0; bottom: 0;
       background-color: #cbd5e1;
-      transition: 0.25s;
+      transition: 0.22s;
       border-radius: 999px;
     }
     .slide-slider:before {
       position: absolute;
       content: "";
-      height: 20px;
-      width: 20px;
+      height: 18px;
+      width: 18px;
       left: 3px;
       bottom: 3px;
       background-color: white;
-      transition: 0.25s;
+      transition: 0.22s;
       border-radius: 50%;
       box-shadow: 0 1px 3px rgba(0, 0, 0, 0.2);
     }
@@ -433,11 +436,42 @@
       background-color: var(--success);
     }
     .slide-switch input:disabled + .slide-slider {
-      opacity: 0.5;
+      opacity: 0.45;
       cursor: not-allowed;
     }
     .slide-switch input:checked + .slide-slider:before {
-      transform: translateX(20px);
+      transform: translateX(18px);
+    }
+
+    table.weekly-ctrl-table {
+      width: 100%;
+      border-collapse: collapse;
+      background: #ffffff;
+      border-radius: 10px;
+      overflow: hidden;
+      border: 1px solid var(--border);
+      font-size: 0.83rem;
+    }
+    table.weekly-ctrl-table th,
+    table.weekly-ctrl-table td {
+      padding: 0.58rem 0.65rem;
+      border-bottom: 1px solid var(--border);
+      text-align: center;
+    }
+    table.weekly-ctrl-table th:first-child,
+    table.weekly-ctrl-table td:first-child {
+      text-align: left;
+    }
+    table.weekly-ctrl-table th {
+      background: #eff6ff;
+      color: #1e3a8a;
+      font-weight: 700;
+    }
+    table.weekly-ctrl-table tr.row-today {
+      background: #f0fdf4;
+    }
+    table.weekly-ctrl-table tr.row-off {
+      background: #fef2f2;
     }
 
     /* Struk Antrian Digital */
@@ -538,7 +572,6 @@
 
     @media (max-width: 650px) {
       .stats-grid { grid-template-columns: 1fr; }
-      .control-panel-grid { grid-template-columns: 1fr; }
       .slot-grid { grid-template-columns: 1fr; }
       .receipt-sub-actions { grid-template-columns: 1fr; }
       header h1 { font-size: 1.2rem; }
@@ -783,7 +816,7 @@
       <div class="card" id="adminLoginCard">
         <h2 style="font-size: 1.1rem; margin-bottom: 0.5rem;">Login Panel Dosen / Admin</h2>
         <p style="font-size: 0.86rem; color: var(--muted); margin-bottom: 1rem;">
-          Masukkan PIN Admin untuk mengatur jadwal aktif hari/sesi, melihat daftar antrian, atau mereset data.
+          Masukkan PIN Admin untuk mengatur jadwal aktif per hari/sesi, melihat daftar antrian, atau mereset data.
         </p>
         <div class="form-group">
           <label for="adminPinInput">PIN Admin</label>
@@ -792,75 +825,104 @@
         <button type="button" class="btn btn-primary" onclick="loginAdmin()">Masuk ke Panel Admin</button>
       </div>
 
-      <div id="adminDashboardCard" class="card hidden">
-        <div style="display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 0.75rem; margin-bottom: 1rem;">
-          <div>
-            <h2 style="font-size: 1.12rem;">Kontrol Jadwal & Daftar Antrian</h2>
-            <p style="font-size: 0.82rem; color: var(--muted);" id="adminDateSub">-</p>
+      <div id="adminDashboardCard" class="hidden">
+        <!-- Card 1: Pengaturan Jadwal Harian (Pilih Tanggal & Matriks 7 Hari ke Depan) -->
+        <div class="card">
+          <div style="margin-bottom: 0.85rem;">
+            <h2 style="font-size: 1.08rem;">🗓️ Pengaturan Aktif / Nonaktif Jadwal Harian</h2>
+            <p style="font-size: 0.82rem; color: var(--muted);">
+              Geser tombol untuk mengaktifkan atau mematikan seluruh hari maupun sesi Pagi/Siang pada tanggal yang dipilih.
+            </p>
           </div>
-          <div style="display: flex; gap: 0.5rem; flex-wrap: wrap;">
-            <button type="button" class="btn btn-outline btn-sm" onclick="fetchQueueData()">🔄 Refresh</button>
-            <button type="button" class="btn btn-danger" onclick="resetTodayData()">🗑️ Reset Data Hari Ini</button>
+
+          <div class="schedule-manager-box">
+            <!-- Pemilih Tanggal Spesifik -->
+            <div class="custom-date-bar">
+              <div style="display: flex; align-items: center; gap: 0.6rem; flex-wrap: wrap;">
+                <label for="adminCustomDateInput" style="margin-bottom: 0; font-size: 0.84rem;">Pilih Tanggal:</label>
+                <input type="date" id="adminCustomDateInput" style="width: auto; padding: 0.42rem 0.65rem; font-size: 0.86rem;" onchange="handleCustomDatePickerChange()" />
+                <span id="customDateDayName" style="font-size: 0.82rem; font-weight: 700; color: var(--primary);">-</span>
+              </div>
+
+              <div class="custom-date-toggles">
+                <div class="mini-toggle-group">
+                  <span>📅 Hari:</span>
+                  <label class="slide-switch">
+                    <input type="checkbox" id="customToggleDay" checked onchange="toggleDateSchedule(document.getElementById('adminCustomDateInput').value, 'dayActive', this.checked)" />
+                    <span class="slide-slider"></span>
+                  </label>
+                </div>
+
+                <div class="mini-toggle-group">
+                  <span>☀️ Pagi:</span>
+                  <label class="slide-switch">
+                    <input type="checkbox" id="customTogglePagi" checked onchange="toggleDateSchedule(document.getElementById('adminCustomDateInput').value, 'pagiActive', this.checked)" />
+                    <span class="slide-slider"></span>
+                  </label>
+                </div>
+
+                <div class="mini-toggle-group">
+                  <span>🌤️ Siang:</span>
+                  <label class="slide-switch">
+                    <input type="checkbox" id="customToggleSiang" checked onchange="toggleDateSchedule(document.getElementById('adminCustomDateInput').value, 'siangActive', this.checked)" />
+                    <span class="slide-slider"></span>
+                  </label>
+                </div>
+              </div>
+            </div>
+
+            <!-- Matriks Kontrol Cepat 7 Hari ke Depan -->
+            <div class="table-wrap">
+              <table class="weekly-ctrl-table">
+                <thead>
+                  <tr>
+                    <th>Hari & Tanggal (7 Hari ke Depan)</th>
+                    <th>Status Hari</th>
+                    <th>☀️ Sesi Pagi</th>
+                    <th>🌤️ Sesi Siang</th>
+                  </tr>
+                </thead>
+                <tbody id="weeklyControlBody"></tbody>
+              </table>
+            </div>
           </div>
         </div>
 
-        <!-- Tombol Slide Aktif/Nonaktif Hari & Sesi Pagi/Siang -->
-        <div class="control-panel-grid">
-          <div class="control-item">
-            <div class="control-info">
-              <div class="ctrl-title">📅 Antrian Hari Ini</div>
-              <div class="ctrl-sub ctrl-status-on" id="statusTextDay">Aktif</div>
+        <!-- Card 2: Daftar Antrian Hari Ini -->
+        <div class="card">
+          <div style="display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 0.75rem; margin-bottom: 1rem;">
+            <div>
+              <h2 style="font-size: 1.08rem;">📋 Daftar Antrian Hari Ini</h2>
+              <p style="font-size: 0.82rem; color: var(--muted);" id="adminDateSub">-</p>
             </div>
-            <label class="slide-switch" title="Aktifkan/Nonaktifkan Antrian Hari Ini">
-              <input type="checkbox" id="toggleDayActive" checked onchange="handleScheduleToggle('dayActive', this.checked)" />
-              <span class="slide-slider"></span>
-            </label>
+            <div style="display: flex; gap: 0.5rem; flex-wrap: wrap;">
+              <button type="button" class="btn btn-outline btn-sm" onclick="fetchQueueData()">🔄 Refresh</button>
+              <button type="button" class="btn btn-danger" onclick="resetTodayData()">🗑️ Reset Data Hari Ini</button>
+            </div>
           </div>
 
-          <div class="control-item">
-            <div class="control-info">
-              <div class="ctrl-title">☀️ Sesi Pagi</div>
-              <div class="ctrl-sub ctrl-status-on" id="statusTextPagi">Aktif</div>
-            </div>
-            <label class="slide-switch" title="Aktifkan/Nonaktifkan Sesi Pagi">
-              <input type="checkbox" id="togglePagiActive" checked onchange="handleScheduleToggle('pagiActive', this.checked)" />
-              <span class="slide-slider"></span>
-            </label>
+          <div class="table-wrap">
+            <table class="admin-table">
+              <thead>
+                <tr>
+                  <th>No</th>
+                  <th>Sesi & Jam</th>
+                  <th>Mahasiswa</th>
+                  <th>Judul Projek</th>
+                  <th>WhatsApp</th>
+                  <th>Status</th>
+                  <th>Aksi</th>
+                </tr>
+              </thead>
+              <tbody id="adminTableBody">
+                <tr>
+                  <td colspan="7" style="text-align: center; color: var(--muted); padding: 1.5rem;">
+                    Belum ada data antrian hari ini.
+                  </td>
+                </tr>
+              </tbody>
+            </table>
           </div>
-
-          <div class="control-item">
-            <div class="control-info">
-              <div class="ctrl-title">🌤️ Sesi Siang</div>
-              <div class="ctrl-sub ctrl-status-on" id="statusTextSiang">Aktif</div>
-            </div>
-            <label class="slide-switch" title="Aktifkan/Nonaktifkan Sesi Siang">
-              <input type="checkbox" id="toggleSiangActive" checked onchange="handleScheduleToggle('siangActive', this.checked)" />
-              <span class="slide-slider"></span>
-            </label>
-          </div>
-        </div>
-
-        <div class="table-wrap">
-          <table class="admin-table">
-            <thead>
-              <tr>
-                <th>No</th>
-                <th>Sesi & Jam</th>
-                <th>Mahasiswa</th>
-                <th>Judul Projek</th>
-                <th>WhatsApp</th>
-                <th>Status</th>
-                <th>Aksi</th>
-              </tr>
-            </thead>
-            <tbody id="adminTableBody">
-              <tr>
-                <td colspan="7" style="text-align: center; color: var(--muted); padding: 1.5rem;">
-                  Belum ada data antrian hari ini.
-                </td>
-              </tr>
-            </tbody>
-          </table>
         </div>
       </div>
     </div>
@@ -895,18 +957,27 @@
 
     let appState = {
       queues: [],
-      scheduleControl: {
-        dayActive: true,
-        pagiActive: true,
-        siangActive: true
-      },
+      scheduleControlsMap: {}, // Peta YYYY-MM-DD -> { dayActive, pagiActive, siangActive }
       simTime: "realtime",
       adminPinVerified: "",
       selectedSlotJam: "",
       lastRenderedSlotSignature: "",
+      lastRenderedControlSignature: "",
       currentReceipt: null,
       latestWaMessage: ""
     };
+
+    function getControlForDate(isoDate) {
+      const found = appState.scheduleControlsMap[isoDate];
+      if (!found) {
+        return { dayActive: true, pagiActive: true, siangActive: true };
+      }
+      return {
+        dayActive: found.dayActive !== false,
+        pagiActive: found.pagiActive !== false,
+        siangActive: found.siangActive !== false
+      };
+    }
 
     /**
      * =========================================================================
@@ -1016,9 +1087,10 @@
         "Januari", "Februari", "Maret", "April", "Mei", "Juni",
         "Juli", "Agustus", "September", "Oktober", "November", "Desember"
       ];
-      const indoDate = `${namaHari[dateObj.getDay()]}, ${dateObj.getDate()} ${namaBulan[dateObj.getMonth()]} ${yyyy}`;
+      const dayName = namaHari[dateObj.getDay()];
+      const indoDate = `${dayName}, ${dateObj.getDate()} ${namaBulan[dateObj.getMonth()]} ${yyyy}`;
 
-      return { isoDate, indoDate, isFriday: dateObj.getDay() === 5 };
+      return { isoDate, indoDate, dayName, isFriday: dateObj.getDay() === 5 };
     }
 
     function formatMin(m) {
@@ -1086,10 +1158,13 @@
           const data = await res.json();
           if (data.success) {
             appState.queues = data.queues || [];
-            if (data.scheduleControl) {
-              appState.scheduleControl = data.scheduleControl;
+            if (data.scheduleControlsMap) {
+              appState.scheduleControlsMap = data.scheduleControlsMap;
+            } else if (data.scheduleControl) {
+              appState.scheduleControlsMap[isoDate] = data.scheduleControl;
             }
             appState.lastRenderedSlotSignature = "";
+            appState.lastRenderedControlSignature = "";
             renderUI();
             return;
           }
@@ -1097,15 +1172,16 @@
           console.error("Gagal memuat dari Google Sheets:", err);
         }
       } else {
-        document.getElementById("storageModeBadge").textContent = "Storage: Demo Lokal (URL Sheets belum diisi) 🟡";
+        document.getElementById("storageModeBadge").textContent = "Storage: Demo Lokal 🟡";
         const raw = localStorage.getItem("uas_antrian_" + isoDate);
         appState.queues = raw ? JSON.parse(raw) : [];
 
-        const rawCtrl = localStorage.getItem("uas_ctrl_" + isoDate);
-        if (rawCtrl) {
-          appState.scheduleControl = JSON.parse(rawCtrl);
+        const rawMap = localStorage.getItem("uas_ctrl_map");
+        if (rawMap) {
+          appState.scheduleControlsMap = JSON.parse(rawMap);
         }
         appState.lastRenderedSlotSignature = "";
+        appState.lastRenderedControlSignature = "";
         renderUI();
       }
     }
@@ -1136,7 +1212,7 @@
       }
 
       // Mode Fallback localStorage
-      const ctrl = appState.scheduleControl;
+      const ctrl = getControlForDate(isoDate);
       if (!ctrl.dayActive) {
         return { success: false, message: "Pengambilan antrian hari ini sedang dinonaktifkan oleh Dosen/Admin." };
       }
@@ -1202,10 +1278,8 @@
       return true;
     }
 
-    function renderSlotPickers(slotInfo, isFormLocked) {
+    function renderSlotPickers(slotInfo, ctrl, isFormLocked) {
       const takenSet = new Set(appState.queues.map(q => q.estimasiJam.trim()));
-      const ctrl = appState.scheduleControl;
-
       const selectableSlots = slotInfo.slots.filter(s => isSlotSelectable(s, takenSet, ctrl, isFormLocked));
 
       if (!appState.selectedSlotJam || !selectableSlots.some(s => s.jam === appState.selectedSlotJam)) {
@@ -1268,7 +1342,7 @@
         card.addEventListener("click", () => {
           if (card.classList.contains("disabled")) return;
           appState.selectedSlotJam = card.getAttribute("data-jam");
-          renderSlotPickers(slotInfo, isFormLocked);
+          renderSlotPickers(slotInfo, ctrl, isFormLocked);
         });
       });
     }
@@ -1277,13 +1351,14 @@
       const now = getEffectiveNow();
       const { isoDate, indoDate, isFriday } = getFormattedDates(now);
       const slotInfo = getSlotDefinitions(isFriday);
-      const ctrl = appState.scheduleControl;
+      const ctrl = getControlForDate(isoDate);
 
       document.getElementById("displayTanggal").textContent = indoDate + (isFriday ? " (Jadwal Khusus Jumat)" : "");
       document.getElementById("adminDateSub").textContent = indoDate;
       document.getElementById("displayJam").textContent =
         `${String(now.getHours()).padStart(2, "0")}:${String(now.getMinutes()).padStart(2, "0")}:${String(now.getSeconds()).padStart(2, "0")} WIB`;
 
+      // Hitung pemakaian kuota berdasarkan sesi yang aktif hari ini
       const pagiUsed = appState.queues.filter(q => q.sesi === "Pagi").length;
       const siangUsed = appState.queues.filter(q => q.sesi === "Siang").length;
 
@@ -1310,8 +1385,10 @@
       document.getElementById("lblGroupPagi").textContent = slotInfo.pagiLabel + (!ctrl.pagiActive ? " (Nonaktif)" : "");
       document.getElementById("lblGroupSiang").textContent = slotInfo.siangLabel + (!ctrl.siangActive ? " (Nonaktif)" : "");
 
-      syncAdminControlsUI();
+      // Render panel kontrol jadwal harian di Admin
+      renderAdminScheduleControls(now, isoDate);
 
+      // Evaluasi status penguncian form
       const hour = now.getHours();
       const banner = document.getElementById("statusBanner");
       const bannerTitle = document.getElementById("bannerTitle");
@@ -1357,7 +1434,7 @@
         bannerDesc.textContent = `Tersedia ${sisaAktif} slot jam lagi hari ini. Nomor antrian (#01–#10) otomatis menyesuaikan urutan slot jam yang Anda pilih.`;
       }
 
-      renderSlotPickers(slotInfo, isLocked);
+      renderSlotPickers(slotInfo, ctrl, isLocked);
       setFormDisabled(isLocked);
       renderAdminTable();
     }
@@ -1506,7 +1583,7 @@
 
     /**
      * =========================================================================
-     * PANEL ADMIN (SLIDE TOGGLE HARI/SESI, DAFTAR ANTRIAN, STATUS, RESET)
+     * PANEL ADMIN (KONTROL JADWAL PER TANGGAL & 7 HARI KE DEPAN)
      * =========================================================================
      */
     function switchTab(tab) {
@@ -1526,42 +1603,138 @@
       appState.adminPinVerified = pin;
       document.getElementById("adminLoginCard").classList.add("hidden");
       document.getElementById("adminDashboardCard").classList.remove("hidden");
-      syncAdminControlsUI();
+
+      const now = getEffectiveNow();
+      const { isoDate } = getFormattedDates(now);
+      const dateInput = document.getElementById("adminCustomDateInput");
+      if (!dateInput.value) {
+        dateInput.value = isoDate;
+      }
+
+      appState.lastRenderedControlSignature = "";
+      renderAdminScheduleControls(now, isoDate);
       renderAdminTable();
     }
 
-    function syncAdminControlsUI() {
-      const ctrl = appState.scheduleControl;
-      const elDay = document.getElementById("toggleDayActive");
-      const elPagi = document.getElementById("togglePagiActive");
-      const elSiang = document.getElementById("toggleSiangActive");
+    function handleCustomDatePickerChange() {
+      const now = getEffectiveNow();
+      const { isoDate } = getFormattedDates(now);
+      appState.lastRenderedControlSignature = "";
+      renderAdminScheduleControls(now, isoDate);
+    }
 
-      if (!elDay) return;
+    function syncCustomDateBar(selectedDateStr) {
+      const dateInput = document.getElementById("adminCustomDateInput");
+      if (!dateInput) return;
+      if (!dateInput.value) dateInput.value = selectedDateStr;
+
+      const targetDate = dateInput.value;
+      const parsedDate = new Date(targetDate + "T00:00:00");
+      if (!isNaN(parsedDate.getTime())) {
+        const { indoDate, isFriday } = getFormattedDates(parsedDate);
+        document.getElementById("customDateDayName").textContent = indoDate + (isFriday ? " (Jadwal Jumat)" : "");
+      }
+
+      const ctrl = getControlForDate(targetDate);
+      const elDay = document.getElementById("customToggleDay");
+      const elPagi = document.getElementById("customTogglePagi");
+      const elSiang = document.getElementById("customToggleSiang");
+
       elDay.checked = ctrl.dayActive;
       elPagi.checked = ctrl.pagiActive;
       elSiang.checked = ctrl.siangActive;
-
       elPagi.disabled = !ctrl.dayActive;
       elSiang.disabled = !ctrl.dayActive;
-
-      const setLabel = (id, isOn) => {
-        const el = document.getElementById(id);
-        el.textContent = isOn ? "Aktif" : "Nonaktif";
-        el.className = "ctrl-sub " + (isOn ? "ctrl-status-on" : "ctrl-status-off");
-      };
-
-      setLabel("statusTextDay", ctrl.dayActive);
-      setLabel("statusTextPagi", ctrl.dayActive && ctrl.pagiActive);
-      setLabel("statusTextSiang", ctrl.dayActive && ctrl.siangActive);
     }
 
-    async function handleScheduleToggle(key, isChecked) {
-      const prevControl = { ...appState.scheduleControl };
-      appState.scheduleControl[key] = isChecked;
-      appState.lastRenderedSlotSignature = "";
-      renderUI();
+    function renderAdminScheduleControls(nowDateObj, todayIso) {
+      const dateInput = document.getElementById("adminCustomDateInput");
+      if (!dateInput) return;
+      if (!dateInput.value) dateInput.value = todayIso;
 
-      const { isoDate } = getFormattedDates(getEffectiveNow());
+      const signature = JSON.stringify({
+        todayIso,
+        picked: dateInput.value,
+        map: appState.scheduleControlsMap
+      });
+
+      if (signature === appState.lastRenderedControlSignature) return;
+      appState.lastRenderedControlSignature = signature;
+
+      syncCustomDateBar(todayIso);
+
+      // Bangun baris matriks 7 hari ke depan (Hari Ini s.d. +6 hari)
+      const tbody = document.getElementById("weeklyControlBody");
+      const rowsHtml = [];
+
+      for (let offset = 0; offset < 7; offset++) {
+        const d = new Date(nowDateObj);
+        d.setDate(d.getDate() + offset);
+        const { isoDate, indoDate, isFriday } = getFormattedDates(d);
+        const ctrl = getControlForDate(isoDate);
+
+        const isToday = offset === 0;
+        const rowClass = !ctrl.dayActive ? "row-off" : (isToday ? "row-today" : "");
+        const dayBadge = isToday
+          ? `<span class="badge badge-done" style="margin-left:4px;">Hari Ini</span>`
+          : (isFriday ? `<span class="badge badge-siang" style="margin-left:4px;">Jumat</span>` : "");
+
+        rowsHtml.push(`
+          <tr class="${rowClass}">
+            <td>
+              <strong>${indoDate}</strong> ${dayBadge}
+              <div style="font-size:0.74rem;color:var(--muted);">
+                ${isFriday ? "Pagi: 10.00–11.30 | Siang: 14.00–17.00" : "Pagi: 10.00–12.00 | Siang: 14.00–17.00"}
+              </div>
+            </td>
+            <td>
+              <label class="slide-switch">
+                <input type="checkbox" ${ctrl.dayActive ? "checked" : ""} onchange="toggleDateSchedule('${isoDate}', 'dayActive', this.checked)" />
+                <span class="slide-slider"></span>
+              </label>
+              <div style="font-size:0.72rem;font-weight:700;" class="${ctrl.dayActive ? "ctrl-status-on" : "ctrl-status-off"}">
+                ${ctrl.dayActive ? "Aktif" : "Tutup"}
+              </div>
+            </td>
+            <td>
+              <label class="slide-switch">
+                <input type="checkbox" ${ctrl.pagiActive ? "checked" : ""} ${!ctrl.dayActive ? "disabled" : ""} onchange="toggleDateSchedule('${isoDate}', 'pagiActive', this.checked)" />
+                <span class="slide-slider"></span>
+              </label>
+              <div style="font-size:0.72rem;font-weight:700;" class="${(ctrl.dayActive && ctrl.pagiActive) ? "ctrl-status-on" : "ctrl-status-off"}">
+                ${(ctrl.dayActive && ctrl.pagiActive) ? "Aktif" : "Nonaktif"}
+              </div>
+            </td>
+            <td>
+              <label class="slide-switch">
+                <input type="checkbox" ${ctrl.siangActive ? "checked" : ""} ${!ctrl.dayActive ? "disabled" : ""} onchange="toggleDateSchedule('${isoDate}', 'siangActive', this.checked)" />
+                <span class="slide-slider"></span>
+              </label>
+              <div style="font-size:0.72rem;font-weight:700;" class="${(ctrl.dayActive && ctrl.siangActive) ? "ctrl-status-on" : "ctrl-status-off"}">
+                ${(ctrl.dayActive && ctrl.siangActive) ? "Aktif" : "Nonaktif"}
+              </div>
+            </td>
+          </tr>
+        `);
+      }
+
+      tbody.innerHTML = rowsHtml.join("");
+    }
+
+    async function toggleDateSchedule(targetDate, key, isChecked) {
+      if (!targetDate) return;
+
+      const prevCtrl = getControlForDate(targetDate);
+      const nextCtrl = { ...prevCtrl, [key]: isChecked };
+      appState.scheduleControlsMap[targetDate] = nextCtrl;
+
+      // Sinkronkan date picker ke tanggal yang baru diubah
+      const dateInput = document.getElementById("adminCustomDateInput");
+      if (dateInput) dateInput.value = targetDate;
+
+      appState.lastRenderedSlotSignature = "";
+      appState.lastRenderedControlSignature = "";
+      renderUI();
 
       if (isSheetsConfigured()) {
         try {
@@ -1570,28 +1743,36 @@
             body: JSON.stringify({
               action: "updateScheduleControl",
               pin: appState.adminPinVerified,
-              scheduleControl: appState.scheduleControl
+              targetDate: targetDate,
+              scheduleControl: nextCtrl
             })
           });
           const data = await res.json();
           if (!data.success) {
             alert("⚠️ " + data.message);
-            appState.scheduleControl = prevControl;
+            appState.scheduleControlsMap[targetDate] = prevCtrl;
             appState.lastRenderedSlotSignature = "";
+            appState.lastRenderedControlSignature = "";
             renderUI();
             return;
           }
-          appState.scheduleControl = data.scheduleControl;
+          if (data.scheduleControlsMap) {
+            appState.scheduleControlsMap = data.scheduleControlsMap;
+          } else {
+            appState.scheduleControlsMap[targetDate] = data.scheduleControl;
+          }
           appState.lastRenderedSlotSignature = "";
+          appState.lastRenderedControlSignature = "";
           renderUI();
         } catch (err) {
-          alert("Gagal menyimpan pengaturan jadwal: " + err.message);
-          appState.scheduleControl = prevControl;
+          alert("Gagal menyimpan pengaturan tanggal " + targetDate + ": " + err.message);
+          appState.scheduleControlsMap[targetDate] = prevCtrl;
           appState.lastRenderedSlotSignature = "";
+          appState.lastRenderedControlSignature = "";
           renderUI();
         }
       } else {
-        localStorage.setItem("uas_ctrl_" + isoDate, JSON.stringify(appState.scheduleControl));
+        localStorage.setItem("uas_ctrl_map", JSON.stringify(appState.scheduleControlsMap));
       }
     }
 
@@ -1688,6 +1869,7 @@
     function handleSimTimeChange() {
       appState.simTime = document.getElementById("simTimeSelect").value;
       appState.lastRenderedSlotSignature = "";
+      appState.lastRenderedControlSignature = "";
       renderUI();
     }
 
