@@ -843,12 +843,12 @@
       </div>
 
       <div id="adminDashboardCard" class="hidden">
-        <!-- Card 1: Pengaturan Jadwal Harian (Pilih Tanggal & Matriks 7 Hari ke Depan) -->
+        <!-- Card 1: Pengaturan Jadwal Harian (Senin - Jumat) -->
         <div class="card">
           <div style="margin-bottom: 0.85rem;">
-            <h2 style="font-size: 1.08rem;">🗓️ Pengaturan Aktif / Nonaktif Jadwal Harian</h2>
+            <h2 style="font-size: 1.08rem;">🗓️ Pengaturan Aktif / Nonaktif Jadwal Harian (Senin – Jumat)</h2>
             <p style="font-size: 0.82rem; color: var(--muted);">
-              Jadwal kampus aktif <strong>Senin – Jumat</strong> (Sabtu &amp; Minggu otomatis tutup). Geser tombol untuk mematikan tanggal tertentu atau sesi Pagi/Siang.
+              Geser tombol untuk mengaktifkan atau mematikan seluruh hari maupun sesi Pagi/Siang pada hari kerja.
             </p>
           </div>
 
@@ -888,12 +888,12 @@
               </div>
             </div>
 
-            <!-- Matriks Kontrol Cepat 7 Hari ke Depan -->
+            <!-- Matriks Kontrol Cepat Hari Kerja (Senin - Jumat) -->
             <div class="table-wrap">
               <table class="weekly-ctrl-table">
                 <thead>
                   <tr>
-                    <th>Hari &amp; Tanggal (7 Hari ke Depan)</th>
+                    <th>Hari &amp; Tanggal (Senin – Jumat)</th>
                     <th>Status Hari</th>
                     <th>☀️ Sesi Pagi</th>
                     <th>🌤️ Sesi Siang</th>
@@ -994,13 +994,15 @@
     }
 
     function getControlForDate(isoDate) {
-      const defaultDayActive = !isWeekendIsoDate(isoDate);
+      if (isWeekendIsoDate(isoDate)) {
+        return { dayActive: false, pagiActive: false, siangActive: false };
+      }
       const found = appState.scheduleControlsMap[isoDate];
       if (!found) {
-        return { dayActive: defaultDayActive, pagiActive: true, siangActive: true };
+        return { dayActive: true, pagiActive: true, siangActive: true };
       }
       return {
-        dayActive: found.dayActive !== undefined ? Boolean(found.dayActive) : defaultDayActive,
+        dayActive: found.dayActive !== undefined ? Boolean(found.dayActive) : true,
         pagiActive: found.pagiActive !== false,
         siangActive: found.siangActive !== false
       };
@@ -1629,7 +1631,7 @@
 
     /**
      * =========================================================================
-     * PANEL ADMIN (KONTROL JADWAL PER TANGGAL & TABEL ANTRIAN STABIL)
+     * PANEL ADMIN (KONTROL JADWAL SENIN–JUMAT & TABEL ANTRIAN STABIL)
      * =========================================================================
      */
     function switchTab(tab) {
@@ -1638,6 +1640,14 @@
       document.getElementById("tabAdminBtn").classList.toggle("active", !isMhs);
       document.getElementById("viewMahasiswa").classList.toggle("hidden", !isMhs);
       document.getElementById("viewAdmin").classList.toggle("hidden", isMhs);
+    }
+
+    function getDefaultWeekdayIso(nowDateObj) {
+      const d = new Date(nowDateObj);
+      while (d.getDay() === 0 || d.getDay() === 6) {
+        d.setDate(d.getDate() + 1);
+      }
+      return getFormattedDates(d).isoDate;
     }
 
     function loginAdmin() {
@@ -1654,7 +1664,7 @@
       const { isoDate } = getFormattedDates(now);
       const dateInput = document.getElementById("adminCustomDateInput");
       if (!dateInput.value) {
-        dateInput.value = isoDate;
+        dateInput.value = getDefaultWeekdayIso(now);
       }
 
       appState.lastRenderedControlSignature = "";
@@ -1670,16 +1680,19 @@
       renderAdminScheduleControls(now, isoDate);
     }
 
-    function syncCustomDateBar(selectedDateStr) {
+    function syncCustomDateBar(nowDateObj) {
       const dateInput = document.getElementById("adminCustomDateInput");
       if (!dateInput) return;
-      if (!dateInput.value) dateInput.value = selectedDateStr;
+      if (!dateInput.value) dateInput.value = getDefaultWeekdayIso(nowDateObj);
 
       const targetDate = dateInput.value;
       const parsedDate = new Date(targetDate + "T12:00:00");
+      let isWeekendPicked = false;
+
       if (!isNaN(parsedDate.getTime())) {
         const { indoDate, isFriday, isWeekend } = getFormattedDates(parsedDate);
-        const tag = isWeekend ? " (Akhir Pekan)" : (isFriday ? " (Jadwal Jumat)" : "");
+        isWeekendPicked = isWeekend;
+        const tag = isWeekend ? " (Akhir Pekan — Tidak Ada Jadwal)" : (isFriday ? " (Jadwal Jumat)" : "");
         document.getElementById("customDateDayName").textContent = indoDate + tag;
       }
 
@@ -1688,17 +1701,19 @@
       const elPagi = document.getElementById("customTogglePagi");
       const elSiang = document.getElementById("customToggleSiang");
 
-      elDay.checked = ctrl.dayActive;
-      elPagi.checked = ctrl.pagiActive;
-      elSiang.checked = ctrl.siangActive;
-      elPagi.disabled = !ctrl.dayActive;
-      elSiang.disabled = !ctrl.dayActive;
+      elDay.checked = !isWeekendPicked && ctrl.dayActive;
+      elPagi.checked = !isWeekendPicked && ctrl.pagiActive;
+      elSiang.checked = !isWeekendPicked && ctrl.siangActive;
+
+      elDay.disabled = isWeekendPicked;
+      elPagi.disabled = isWeekendPicked || !ctrl.dayActive;
+      elSiang.disabled = isWeekendPicked || !ctrl.dayActive;
     }
 
     function renderAdminScheduleControls(nowDateObj, todayIso) {
       const dateInput = document.getElementById("adminCustomDateInput");
       if (!dateInput) return;
-      if (!dateInput.value) dateInput.value = todayIso;
+      if (!dateInput.value) dateInput.value = getDefaultWeekdayIso(nowDateObj);
 
       const signature = JSON.stringify({
         todayIso,
@@ -1709,8 +1724,9 @@
       if (signature === appState.lastRenderedControlSignature) return;
       appState.lastRenderedControlSignature = signature;
 
-      syncCustomDateBar(todayIso);
+      syncCustomDateBar(nowDateObj);
 
+      // Hanya tampilkan hari kerja (Senin – Jumat), lewati Sabtu & Minggu
       const tbody = document.getElementById("weeklyControlBody");
       const rowsHtml = [];
 
@@ -1718,19 +1734,19 @@
         const d = new Date(nowDateObj);
         d.setDate(d.getDate() + offset);
         const { isoDate, indoDate, isFriday, isWeekend } = getFormattedDates(d);
-        const ctrl = getControlForDate(isoDate);
+        if (isWeekend) continue;
 
-        const isToday = offset === 0;
+        const ctrl = getControlForDate(isoDate);
+        const isToday = isoDate === todayIso;
         const rowClass = !ctrl.dayActive ? "row-off" : (isToday ? "row-today" : "");
 
         let badges = "";
         if (isToday) badges += `<span class="badge badge-done" style="margin-left:4px;">Hari Ini</span>`;
         if (isFriday) badges += `<span class="badge badge-siang" style="margin-left:4px;">Jumat</span>`;
-        if (isWeekend) badges += `<span class="badge badge-weekend" style="margin-left:4px;">Akhir Pekan</span>`;
 
-        const subInfo = isWeekend
-          ? "Default tutup (di luar jadwal Senin–Jumat)"
-          : (isFriday ? "Pagi: 10.00–11.30 | Siang: 14.00–17.00" : "Pagi: 10.00–12.00 | Siang: 14.00–17.00");
+        const subInfo = isFriday
+          ? "Pagi: 10.00–11.30 | Siang: 14.00–17.00"
+          : "Pagi: 10.00–12.00 | Siang: 14.00–17.00";
 
         rowsHtml.push(`
           <tr class="${rowClass}">
@@ -1773,7 +1789,7 @@
     }
 
     async function toggleDateSchedule(targetDate, key, isChecked) {
-      if (!targetDate) return;
+      if (!targetDate || isWeekendIsoDate(targetDate)) return;
 
       const prevCtrl = getControlForDate(targetDate);
       const nextCtrl = { ...prevCtrl, [key]: isChecked };
@@ -1830,7 +1846,6 @@
       const tbody = document.getElementById("adminTableBody");
       if (!tbody) return;
 
-      // Hanya render ulang DOM jika data antrian atau status loading tombol berubah
       const signature = JSON.stringify({
         queues: appState.queues.map(q => ({
           id: q.idStruk,
