@@ -384,7 +384,6 @@
       border: 1px solid var(--border);
       border-radius: 12px;
       padding: 1rem;
-      margin-bottom: 1.25rem;
     }
     .custom-date-bar {
       display: flex;
@@ -583,7 +582,6 @@
     .badge-siang { background: #fef3c7; color: #92400e; }
     .badge-done { background: #dcfce7; color: #166534; }
     .badge-wait { background: #f1f5f9; color: #475569; }
-    .badge-weekend { background: #fee2e2; color: #991b1b; }
 
     .hidden { display: none !important; }
 
@@ -843,17 +841,17 @@
       </div>
 
       <div id="adminDashboardCard" class="hidden">
-        <!-- Card 1: Pengaturan Jadwal Harian (Senin - Jumat) -->
+        <!-- Card 1: Pengaturan Jadwal Harian (Pilih Tanggal & 5 Hari Kerja ke Depan) -->
         <div class="card">
           <div style="margin-bottom: 0.85rem;">
-            <h2 style="font-size: 1.08rem;">🗓️ Pengaturan Aktif / Nonaktif Jadwal Harian (Senin – Jumat)</h2>
+            <h2 style="font-size: 1.08rem;">🗓️ Pengaturan Aktif / Nonaktif Jadwal Harian</h2>
             <p style="font-size: 0.82rem; color: var(--muted);">
-              Geser tombol untuk mengaktifkan atau mematikan seluruh hari maupun sesi Pagi/Siang pada hari kerja.
+              Geser tombol untuk mengaktifkan atau mematikan seluruh hari maupun sesi Pagi/Siang pada tanggal yang dipilih.
             </p>
           </div>
 
           <div class="schedule-manager-box">
-            <!-- Pemilih Tanggal Spesifik -->
+            <!-- Bar Pemilih Tanggal Spesifik -->
             <div class="custom-date-bar">
               <div style="display: flex; align-items: center; gap: 0.6rem; flex-wrap: wrap;">
                 <label for="adminCustomDateInput" style="margin-bottom: 0; font-size: 0.84rem;">Pilih Tanggal:</label>
@@ -888,12 +886,12 @@
               </div>
             </div>
 
-            <!-- Matriks Kontrol Cepat Hari Kerja (Senin - Jumat) -->
+            <!-- Matriks Kontrol Cepat 5 Hari Kerja ke Depan (Senin - Jumat) -->
             <div class="table-wrap">
               <table class="weekly-ctrl-table">
                 <thead>
                   <tr>
-                    <th>Hari &amp; Tanggal (Senin – Jumat)</th>
+                    <th>Hari &amp; Tanggal (5 Hari Kerja ke Depan)</th>
                     <th>Status Hari</th>
                     <th>☀️ Sesi Pagi</th>
                     <th>🌤️ Sesi Siang</th>
@@ -1631,7 +1629,7 @@
 
     /**
      * =========================================================================
-     * PANEL ADMIN (KONTROL JADWAL SENIN–JUMAT & TABEL ANTRIAN STABIL)
+     * PANEL ADMIN (PILIH TANGGAL + 5 HARI KERJA KE DEPAN + TABEL ANTRIAN STABIL)
      * =========================================================================
      */
     function switchTab(tab) {
@@ -1692,7 +1690,7 @@
       if (!isNaN(parsedDate.getTime())) {
         const { indoDate, isFriday, isWeekend } = getFormattedDates(parsedDate);
         isWeekendPicked = isWeekend;
-        const tag = isWeekend ? " (Akhir Pekan — Tidak Ada Jadwal)" : (isFriday ? " (Jadwal Jumat)" : "");
+        const tag = isWeekend ? " (Akhir Pekan — Libur Kampus)" : (isFriday ? " (Jadwal Jumat)" : "");
         document.getElementById("customDateDayName").textContent = indoDate + tag;
       }
 
@@ -1726,16 +1724,21 @@
 
       syncCustomDateBar(nowDateObj);
 
-      // Hanya tampilkan hari kerja (Senin – Jumat), lewati Sabtu & Minggu
+      // Tampilkan 5 hari kerja ke depan (Senin – Jumat), lewati Sabtu & Minggu
       const tbody = document.getElementById("weeklyControlBody");
       const rowsHtml = [];
+      let workdaysShown = 0;
+      let offset = 0;
 
-      for (let offset = 0; offset < 7; offset++) {
+      while (workdaysShown < 5 && offset < 21) {
         const d = new Date(nowDateObj);
         d.setDate(d.getDate() + offset);
+        offset++;
+
         const { isoDate, indoDate, isFriday, isWeekend } = getFormattedDates(d);
         if (isWeekend) continue;
 
+        workdaysShown++;
         const ctrl = getControlForDate(isoDate);
         const isToday = isoDate === todayIso;
         const rowClass = !ctrl.dayActive ? "row-off" : (isToday ? "row-today" : "");
