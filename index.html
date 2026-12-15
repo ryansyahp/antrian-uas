@@ -677,7 +677,7 @@
       <div class="stats-grid">
         <div class="stat-box" id="boxStatTotal">
           <div class="label">Sisa Kuota Aktif</div>
-          <div class="value" id="statSisaTotal">11 / 11</div>
+          <div class="value" id="statSisaTotal">10 / 10</div>
           <div class="sub" id="subTotalInfo">Kuota tersedia hari ini</div>
         </div>
         <div class="stat-box" id="boxStatPagi">
@@ -687,8 +687,8 @@
         </div>
         <div class="stat-box" id="boxStatSiang">
           <div class="label">Sesi Siang</div>
-          <div class="value" id="statSiang">0 / 6</div>
-          <div class="sub" id="subSiangTime">13.30 – 15.30 &amp; 16.30 – 17.30 WIB</div>
+          <div class="value" id="statSiang">0 / 5</div>
+          <div class="sub" id="subSiangTime">13.30 – 15.30 &amp; 16.30 – 17.00 WIB</div>
         </div>
       </div>
 
@@ -753,7 +753,7 @@
             <div class="session-group-box" id="groupBoxSiang">
               <div class="session-group-header">
                 <span>🌤️ Sesi Siang</span>
-                <span class="time-hint" id="lblGroupSiang">13.30 – 15.30 &amp; 16.30 – 17.30 WIB</span>
+                <span class="time-hint" id="lblGroupSiang">13.30 – 15.30 &amp; 16.30 – 17.00 WIB</span>
               </div>
               <div class="slot-grid" id="slotGridSiang"></div>
             </div>
@@ -1135,12 +1135,12 @@
     /**
      * =========================================================================
      * WAKTU & DEFINISI SLOT JAM (30 MENIT/SLOT) — SEMUA HARI MULAI 09.30 WIB
-     * - Senin–Kamis (11 Slot):
+     * - Senin–Kamis (10 Slot):
      *   Pagi : 09.30 – 12.00 WIB (5 slot)
-     *   Siang: 13.30 – 15.30 WIB (4 slot), istirahat sholat 15.30 – 16.30, lanjut 16.30 – 17.30 WIB (2 slot)
-     * - Jumat (7 Slot):
+     *   Siang: 13.30 – 15.30 WIB (4 slot), istirahat sholat 15.30 – 16.30, lanjut 16.30 – 17.00 WIB (1 slot)
+     * - Jumat (6 Slot):
      *   Pagi : 09.30 – 11.00 WIB (3 slot)
-     *   Siang: 14.30 – 15.30 WIB (2 slot), istirahat sholat 15.30 – 16.30, lanjut 16.30 – 17.30 WIB (2 slot)
+     *   Siang: 14.30 – 15.30 WIB (2 slot), istirahat sholat 15.30 – 16.30, lanjut 16.30 – 17.00 WIB (1 slot)
      * =========================================================================
      */
     function getEffectiveNow() {
@@ -1202,8 +1202,8 @@
         });
       }
 
-      // Sesi Siang (istirahat sholat Ashar 15.30 - 16.30 WIB di semua hari)
-      const siangQuota = isFriday ? 4 : 6;
+      // Sesi Siang (istirahat sholat Ashar 15.30 - 16.30 WIB di semua hari, selesai pukul 17.00 WIB)
+      const siangQuota = isFriday ? 3 : 5;
       const siangBlok1Start = isFriday ? (14 * 60 + 30) : (13 * 60 + 30);
       const siangBlok1Count = isFriday ? 2 : 4;
 
@@ -1219,7 +1219,7 @@
       }
 
       const siangBlok2Start = 16 * 60 + 30;
-      for (let i = 0; i < 2; i++) {
+      for (let i = 0; i < 1; i++) {
         const start = siangBlok2Start + (i * slotDuration);
         const end = start + slotDuration;
         slots.push({
@@ -1233,7 +1233,7 @@
         pagiQuota,
         siangQuota,
         pagiLabel: isFriday ? "09.30 – 11.00 WIB" : "09.30 – 12.00 WIB",
-        siangLabel: isFriday ? "14.30 – 15.30 & 16.30 – 17.30 WIB" : "13.30 – 15.30 & 16.30 – 17.30 WIB",
+        siangLabel: isFriday ? "14.30 – 15.30 & 16.30 – 17.00 WIB" : "13.30 – 15.30 & 16.30 – 17.00 WIB",
         slots
       };
     }
@@ -1863,8 +1863,8 @@
         if (isFriday) badges += `<span class="badge badge-siang" style="margin-left:4px;">Jumat</span>`;
 
         const subInfo = isFriday
-          ? "Pagi: 09.30–11.00 | Siang: 14.30–15.30 & 16.30–17.30"
-          : "Pagi: 09.30–12.00 | Siang: 13.30–15.30 & 16.30–17.30";
+          ? "Pagi: 09.30–11.00 | Siang: 14.30–15.30 & 16.30–17.00"
+          : "Pagi: 09.30–12.00 | Siang: 13.30–15.30 & 16.30–17.00";
 
         rowsHtml.push(`
           <tr class="${rowClass}">
