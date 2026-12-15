@@ -1012,6 +1012,24 @@
       latestWaMessage: ""
     };
 
+    function formatWaForLink(raw) {
+      let digits = String(raw || "").replace(/\D/g, "");
+      if (!digits) return "";
+      if (digits.startsWith("6208")) digits = "628" + digits.slice(4);
+      else if (digits.startsWith("0")) digits = "62" + digits.slice(1);
+      else if (digits.startsWith("8")) digits = "62" + digits;
+      return digits;
+    }
+
+    function formatWaForDisplay(raw) {
+      let digits = String(raw || "").replace(/\D/g, "");
+      if (!digits) return "";
+      if (digits.startsWith("6208")) digits = "08" + digits.slice(4);
+      else if (digits.startsWith("62")) digits = "0" + digits.slice(2);
+      else if (digits.startsWith("8")) digits = "0" + digits;
+      return digits;
+    }
+
     function isWeekendIsoDate(isoDate) {
       const parsed = new Date(isoDate + "T12:00:00");
       if (isNaN(parsed.getTime())) return false;
@@ -1598,7 +1616,9 @@
       const nama = document.getElementById("nama").value.trim();
       const nim = document.getElementById("nim").value.trim();
       const judulProjek = document.getElementById("judulProjek").value.trim();
-      const noWa = document.getElementById("noWa").value.trim();
+      const rawWaInput = document.getElementById("noWa").value.trim();
+      const cleanedWaDigits = rawWaInput.replace(/\D/g, "");
+      const noWa = formatWaForDisplay(cleanedWaDigits);
       const slotRadio = document.querySelector("input[name='estimasiJam']:checked");
 
       let valid = true;
@@ -1610,7 +1630,7 @@
       showErr("errNama", nama.length < 3);
       showErr("errNim", !/^\d{8,15}$/.test(nim));
       showErr("errJudul", judulProjek.length < 5);
-      showErr("errWa", !/^(08|628)\d{8,12}$/.test(noWa));
+      showErr("errWa", !/^(08|628|8)\d{8,12}$/.test(cleanedWaDigits));
       showErr("errSlot", !slotRadio || slotRadio.disabled);
 
       if (!valid) return;
@@ -1664,7 +1684,7 @@
         `• *Nama:* ${rec.nama}`,
         `• *NIM:* ${rec.nim}`,
         `• *Judul Projek:* ${rec.judulProjek}`,
-        `• *No. WhatsApp:* ${rec.noWa}`,
+        `• *No. WhatsApp:* ${formatWaForDisplay(rec.noWa)}`,
         "",
         "Terima kasih."
       ].join("\n");
@@ -1683,12 +1703,12 @@
       document.getElementById("recNama").textContent = rec.nama;
       document.getElementById("recNim").textContent = rec.nim;
       document.getElementById("recJudul").textContent = rec.judulProjek;
-      document.getElementById("recWa").textContent = rec.noWa;
+      document.getElementById("recWa").textContent = formatWaForDisplay(rec.noWa);
       document.getElementById("recTimestamp").textContent = rec.timestamp;
 
       const waMessage = buildWhatsAppConfirmationMessage(rec, indoDate);
       appState.latestWaMessage = waMessage;
-      const cleanAdminWa = CONFIG.ADMIN_WA_NUMBER.replace(/\D/g, "").replace(/^0/, "62");
+      const cleanAdminWa = formatWaForLink(CONFIG.ADMIN_WA_NUMBER);
       document.getElementById("waConfirmLink").href =
         `https://wa.me/${cleanAdminWa}?text=${encodeURIComponent(waMessage)}`;
 
@@ -1999,7 +2019,8 @@
         const waCallText = encodeURIComponent(
           `Halo ${q.nama} (${q.nim}), giliran presentasi Projek UAS Pemrograman Mobile Lanjut (${noAntrianFmt} - ${q.estimasiJam}) segera dimulai. Silakan bersiap.`
         );
-        const cleanMhsWa = q.noWa.replace(/\D/g, "").replace(/^0/, "62");
+        const cleanMhsWa = formatWaForLink(q.noWa);
+        const displayMhsWa = formatWaForDisplay(q.noWa);
 
         return `
           <tr>
@@ -2012,7 +2033,7 @@
             <td>${q.judulProjek}</td>
             <td>
               <a href="https://wa.me/${cleanMhsWa}?text=${waCallText}" target="_blank" rel="noopener noreferrer" style="color:var(--wa-green);font-weight:600;text-decoration:none;white-space:nowrap;">
-                💬 ${q.noWa}
+                💬 ${displayMhsWa}
               </a>
             </td>
             <td>
