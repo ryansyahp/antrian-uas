@@ -6,225 +6,292 @@
   <title>Antrian Pengumpulan Projek UAS — Pemrograman Mobile Lanjut</title>
   <script src="https://cdn.tailwindcss.com"></script>
 </head>
-<body class="bg-slate-100 text-slate-800 min-h-screen font-sans">
+<body class="bg-[#f3f6fb] text-slate-800 min-h-screen font-sans">
 
-  <!-- Header -->
-  <header class="bg-gradient-to-r from-blue-900 via-blue-800 to-indigo-900 text-white py-6 px-4 shadow-md">
+  <!-- Header Biru Utama -->
+  <header class="bg-[#163a9c] text-white py-6 px-4 shadow">
     <div class="max-w-5xl mx-auto text-center">
       <h1 class="text-2xl md:text-3xl font-bold tracking-tight">Antrian Pengumpulan Projek UAS</h1>
-      <p class="text-blue-200 text-sm md:text-base mt-1">
-        Mata Kuliah: <strong class="text-white">Pemrograman Mobile Lanjut</strong> — Prodi Manajemen Informatika
+      <p class="text-blue-100 text-sm md:text-base mt-1">
+        Mata Kuliah: <strong class="text-white">Pemrograman Mobile Lanjut</strong>
       </p>
     </div>
   </header>
 
   <main class="max-w-5xl mx-auto px-4 py-6 space-y-6">
-    <!-- Tab Navigasi -->
-    <div class="bg-white p-1.5 rounded-2xl shadow-sm border border-slate-200 grid grid-cols-2 gap-2">
+    <!-- Tab Switcher -->
+    <div class="bg-white p-2 rounded-2xl shadow-sm border border-slate-200 grid grid-cols-2 gap-2">
       <button id="tabBtnMahasiswa" onclick="switchTab('mahasiswa')"
-        class="py-3 px-4 rounded-xl font-semibold text-sm md:text-base transition flex items-center justify-center gap-2 bg-blue-700 text-white shadow">
+        class="py-3 px-4 rounded-xl font-semibold text-sm md:text-base transition flex items-center justify-center gap-2 bg-[#1649d8] text-white shadow-sm">
         📋 Ambil Antrian
       </button>
       <button id="tabBtnAdmin" onclick="switchTab('admin')"
-        class="py-3 px-4 rounded-xl font-semibold text-sm md:text-base transition flex items-center justify-center gap-2 text-slate-600 hover:bg-slate-100">
+        class="py-3 px-4 rounded-xl font-semibold text-sm md:text-base transition flex items-center justify-center gap-2 text-slate-700 hover:bg-slate-50">
         🔐 Panel Admin
       </button>
     </div>
 
     <!-- ==================== TAB MAHASISWA ==================== -->
     <section id="sectionMahasiswa" class="space-y-6">
-      <div class="bg-white rounded-2xl shadow-sm border border-slate-200 p-5 md:p-6">
+      <div class="bg-white rounded-2xl shadow-sm border border-slate-200 p-6 space-y-5">
         <div class="flex flex-col md:flex-row md:items-center md:justify-between gap-3 pb-4 border-b border-slate-100">
           <div>
-            <h2 class="text-lg font-bold text-slate-800">📝 Formulir Pendaftaran Antrian UAS</h2>
-            <p class="text-xs text-slate-500 mt-0.5">Pilih tanggal kerja dan sesi waktu yang masih aktif serta tersedia.</p>
+            <h2 class="text-lg font-bold text-slate-800">📝 Formulir Ambil Nomor Antrian UAS</h2>
+            <p class="text-xs text-slate-500 mt-0.5">
+              Nomor sesi dan estimasi jam dialokasikan otomatis ke sesi aktif berikutnya yang tersedia.
+            </p>
           </div>
           <div class="flex items-center gap-2">
-            <label for="mhsTanggal" class="text-xs font-semibold text-slate-600">Tanggal:</label>
+            <label for="mhsTanggal" class="text-xs font-semibold text-slate-600">Pilih Tanggal:</label>
             <input type="date" id="mhsTanggal" onchange="loadDataForDate(this.value)"
-              class="border border-slate-300 rounded-lg px-3 py-1.5 text-sm font-medium focus:ring-2 focus:ring-blue-500 outline-none" />
+              class="border border-slate-300 rounded-lg px-3 py-1.5 text-sm font-medium focus:ring-2 focus:ring-blue-600 outline-none" />
           </div>
         </div>
 
-        <div id="mhsDateLabel" class="mt-3 text-sm font-semibold text-blue-700"></div>
-        <div id="mhsDayClosedAlert" class="hidden mt-4 p-4 rounded-xl bg-red-50 border border-red-200 text-red-700 text-sm font-medium">
-          ⛔ Jadwal pada tanggal yang dipilih sedang ditutup / libur. Silakan pilih tanggal hari kerja lainnya.
-        </div>
-
-        <form id="formAntrian" onsubmit="submitAntrian(event)" class="mt-4 space-y-5">
-          <!-- Pilihan Slot Sesi -->
+        <!-- Ringkasan Slot Tersedia Berikutnya -->
+        <div id="mhsSlotInfoBox" class="p-4 rounded-xl bg-blue-50 border border-blue-200 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2">
           <div>
-            <label class="block text-sm font-semibold text-slate-700 mb-2">Pilih Sesi & Slot Waktu</label>
-            <div id="mhsSessionGrid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-2.5"></div>
-            <input type="hidden" id="selectedSesiInput" required />
+            <div id="mhsDateLabel" class="text-sm font-bold text-[#163a9c]"></div>
+            <div id="mhsNextSlotText" class="text-xs text-slate-700 mt-0.5"></div>
           </div>
+          <span id="mhsQuotaBadge" class="self-start sm:self-center text-xs font-bold px-3 py-1 rounded-full bg-blue-700 text-white"></span>
+        </div>
 
+        <!-- Peringatan Jadwal Tutup / Penuh -->
+        <div id="mhsDayClosedAlert" class="hidden p-4 rounded-xl bg-red-50 border border-red-200 text-red-700 text-sm font-medium"></div>
+
+        <!-- Status Sesi Hari Ini -->
+        <div>
+          <div class="text-xs font-semibold text-slate-600 mb-2">Status Sesi Jadwal pada Tanggal Ini:</div>
+          <div id="mhsSessionStatusList" class="flex flex-wrap gap-1.5"></div>
+        </div>
+
+        <!-- Form Input -->
+        <form id="formAntrian" onsubmit="submitAntrian(event)" class="space-y-4 pt-2 border-t border-slate-100">
           <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
             <div>
-              <label class="block text-xs font-semibold text-slate-600 mb-1">NIM</label>
-              <input type="text" id="inputNim" placeholder="Contoh: 2405102093" required
-                class="w-full border border-slate-300 rounded-xl px-3.5 py-2.5 text-sm focus:ring-2 focus:ring-blue-500 outline-none" />
+              <label class="block text-xs font-semibold text-slate-700 mb-1">NIM</label>
+              <input type="text" id="inputNim" placeholder="Masukkan NIM" required
+                class="w-full border border-slate-300 rounded-xl px-3.5 py-2.5 text-sm focus:ring-2 focus:ring-blue-600 outline-none" />
             </div>
             <div>
-              <label class="block text-xs font-semibold text-slate-600 mb-1">Nama Lengkap</label>
-              <input type="text" id="inputNama" placeholder="Nama sesuai absensi" required
-                class="w-full border border-slate-300 rounded-xl px-3.5 py-2.5 text-sm focus:ring-2 focus:ring-blue-500 outline-none" />
+              <label class="block text-xs font-semibold text-slate-700 mb-1">Nama Lengkap</label>
+              <input type="text" id="inputNama" placeholder="Masukkan nama lengkap" required
+                class="w-full border border-slate-300 rounded-xl px-3.5 py-2.5 text-sm focus:ring-2 focus:ring-blue-600 outline-none" />
             </div>
           </div>
 
           <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
             <div class="md:col-span-2">
-              <label class="block text-xs font-semibold text-slate-600 mb-1">Judul Projek Mobile</label>
-              <input type="text" id="inputJudul" placeholder="Judul aplikasi Flutter yang dipresentasikan" required
-                class="w-full border border-slate-300 rounded-xl px-3.5 py-2.5 text-sm focus:ring-2 focus:ring-blue-500 outline-none" />
+              <label class="block text-xs font-semibold text-slate-700 mb-1">Judul Projek UAS</label>
+              <input type="text" id="inputJudul" placeholder="Judul aplikasi mobile yang dikumpulkan" required
+                class="w-full border border-slate-300 rounded-xl px-3.5 py-2.5 text-sm focus:ring-2 focus:ring-blue-600 outline-none" />
             </div>
             <div>
-              <label class="block text-xs font-semibold text-slate-600 mb-1">Nomor WhatsApp Aktif</label>
+              <label class="block text-xs font-semibold text-slate-700 mb-1">Nomor WhatsApp</label>
               <input type="tel" id="inputWa" placeholder="08xxxxxxxxxx" required
-                class="w-full border border-slate-300 rounded-xl px-3.5 py-2.5 text-sm focus:ring-2 focus:ring-blue-500 outline-none" />
+                class="w-full border border-slate-300 rounded-xl px-3.5 py-2.5 text-sm focus:ring-2 focus:ring-blue-600 outline-none" />
             </div>
           </div>
 
           <button type="submit" id="btnSubmitAntrian"
-            class="w-full bg-blue-700 hover:bg-blue-800 text-white font-semibold py-3 rounded-xl shadow transition text-sm md:text-base">
-            ✅ Ambil Nomor Antrian Sekarang
+            class="w-full bg-[#1649d8] hover:bg-blue-800 text-white font-semibold py-3 rounded-xl shadow-sm transition text-sm md:text-base">
+            ✅ Ambil Nomor Antrian
           </button>
         </form>
 
         <!-- Struk Bukti Pendaftaran -->
-        <div id="strukBox" class="hidden mt-6 p-5 rounded-2xl bg-emerald-50 border border-emerald-200 space-y-2">
+        <div id="strukBox" class="hidden p-5 rounded-2xl bg-emerald-50 border border-emerald-200 space-y-2">
           <div class="flex items-center justify-between">
             <span class="text-xs font-bold uppercase tracking-wider text-emerald-700 bg-emerald-100 px-2.5 py-1 rounded-full">
-              Bukti Antrian Terdaftar
+              Struk Antrian Berhasil Dibuat
             </span>
             <span id="strukId" class="font-mono text-xs font-bold text-slate-700"></span>
           </div>
           <h3 id="strukNama" class="text-lg font-bold text-slate-900"></h3>
           <p id="strukDetail" class="text-sm text-slate-700"></p>
           <p class="text-xs text-slate-500 pt-1">
-            * Harap hadir tepat waktu. Keterlambatan lebih dari 10 menit dari jadwal sesi otomatis mengubah status menjadi <strong>Tidak Hadir</strong>.
+            * Jika telat masuk 10 menit dari jadwal, maka hangus antriannya (status menjadi <strong>Tidak Hadir</strong>).
           </p>
         </div>
       </div>
     </section>
 
-    <!-- ==================== TAB ADMIN ==================== -->
+    <!-- ==================== TAB PANEL ADMIN ==================== -->
     <section id="sectionAdmin" class="hidden space-y-6">
-      <!-- Box Login Admin -->
+      <!-- Login Admin -->
       <div id="adminLoginCard" class="bg-white rounded-2xl shadow-sm border border-slate-200 p-6 max-w-md mx-auto">
-        <h2 class="text-lg font-bold text-slate-800">🔐 Autentikasi Panel Dosen / Admin</h2>
-        <p class="text-xs text-slate-500 mt-1">Masukkan PIN Admin untuk mengatur sesi jadwal dan memantau antrian.</p>
+        <h2 class="text-lg font-bold text-slate-800">🔐 Login Panel Admin</h2>
+        <p class="text-xs text-slate-500 mt-1">
+          Masukkan PIN Admin (bawaan awal: <code class="bg-slate-100 px-1.5 py-0.5 rounded font-semibold">admin123</code> jika belum diubah).
+        </p>
         <div class="mt-4 flex gap-2">
           <input type="password" id="adminPinInput" placeholder="Masukkan PIN Admin"
             onkeydown="if(event.key==='Enter') loginAdmin()"
-            class="flex-1 border border-slate-300 rounded-xl px-3.5 py-2 text-sm focus:ring-2 focus:ring-blue-500 outline-none" />
-          <button onclick="loginAdmin()" class="bg-blue-700 hover:bg-blue-800 text-white px-4 py-2 rounded-xl text-sm font-semibold">
+            class="flex-1 border border-slate-300 rounded-xl px-3.5 py-2 text-sm focus:ring-2 focus:ring-blue-600 outline-none" />
+          <button id="btnLoginAdmin" onclick="loginAdmin()"
+            class="bg-[#1649d8] hover:bg-blue-800 text-white px-4 py-2 rounded-xl text-sm font-semibold">
             Masuk
           </button>
         </div>
       </div>
 
-      <!-- Konten Utama Admin -->
+      <!-- Dashboard Admin -->
       <div id="adminDashboard" class="hidden space-y-6">
-        <!-- Kontrol Aktif / Nonaktif Per Sesi -->
-        <div class="bg-white rounded-2xl shadow-sm border border-slate-200 p-5 md:p-6 space-y-5">
-          <div>
-            <h2 class="text-lg font-bold text-slate-800">🗓️ Pengaturan Aktif / Nonaktif Jadwal Per Sesi</h2>
-            <p class="text-xs text-slate-500 mt-0.5">
-              Klik chip sesi (misal <strong>S5</strong> atau <strong>S7</strong>) untuk menonaktifkan atau mengaktifkan slot waktu tertentu tanpa menutup seluruh hari.
-            </p>
+        <!-- Bar Status Sesi & Tombol Ubah PIN -->
+        <div class="bg-white rounded-2xl shadow-sm border border-slate-200 p-4 flex flex-wrap items-center justify-between gap-3">
+          <div class="flex items-center gap-2">
+            <span class="w-2.5 h-2.5 rounded-full bg-emerald-500"></span>
+            <span class="text-xs md:text-sm font-bold text-slate-700">Sesi Admin Aktif</span>
           </div>
-
-          <!-- Editor Tanggal Pilihan -->
-          <div class="bg-slate-50 border border-slate-200 rounded-2xl p-4 space-y-4">
-            <div class="flex flex-wrap items-center justify-between gap-3">
-              <div class="flex flex-wrap items-center gap-3">
-                <label for="adminTanggalPicker" class="text-xs font-semibold text-slate-600">Pilih Tanggal:</label>
-                <input type="date" id="adminTanggalPicker" onchange="loadDataForDate(this.value)"
-                  class="border border-slate-300 bg-white rounded-lg px-3 py-1.5 text-sm font-medium" />
-                <span id="adminSelectedDateText" class="text-sm font-bold text-blue-700"></span>
-              </div>
-
-              <!-- Master Switch Hari -->
-              <label class="inline-flex items-center gap-2 cursor-pointer bg-white px-3 py-1.5 rounded-xl border border-slate-200">
-                <span class="text-xs font-semibold text-slate-700">📅 Status Hari:</span>
-                <input type="checkbox" id="toggleDayActive" onchange="toggleSelectedDayActive(this.checked)" class="sr-only peer" />
-                <div class="w-10 h-5 bg-slate-300 peer-checked:bg-emerald-600 rounded-full relative transition after:content-[''] after:absolute after:top-0.5 after:left-0.5 after:bg-white after:w-4 after:h-4 after:rounded-full after:transition peer-checked:after:translate-x-5"></div>
-                <span id="labelDayActive" class="text-xs font-bold text-emerald-700">Aktif</span>
-              </label>
-            </div>
-
-            <!-- Tombol Pintas Cepat -->
-            <div class="flex flex-wrap items-center justify-between gap-2 pt-1 border-t border-slate-200/70">
-              <span class="text-xs font-semibold text-slate-600">Klik Sesi untuk Mengubah Status:</span>
-              <div class="flex flex-wrap gap-1.5">
-                <button type="button" onclick="bulkSessionAction('enableAll')"
-                  class="px-2.5 py-1 rounded-lg text-xs font-semibold bg-emerald-100 text-emerald-800 hover:bg-emerald-200">
-                  Aktifkan Semua
-                </button>
-                <button type="button" onclick="bulkSessionAction('disablePagi')"
-                  class="px-2.5 py-1 rounded-lg text-xs font-semibold bg-amber-100 text-amber-800 hover:bg-amber-200">
-                  Tutup Semua Pagi
-                </button>
-                <button type="button" onclick="bulkSessionAction('disableSiang')"
-                  class="px-2.5 py-1 rounded-lg text-xs font-semibold bg-amber-100 text-amber-800 hover:bg-amber-200">
-                  Tutup Semua Siang
-                </button>
-              </div>
-            </div>
-
-            <!-- Grid Chip Sesi Detail -->
-            <div id="adminDetailSessionGrid" class="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-5 gap-2"></div>
-          </div>
-
-          <!-- Tabel 5 Hari Kerja ke Depan -->
-          <div class="overflow-x-auto border border-slate-200 rounded-2xl">
-            <table class="w-full text-left border-collapse">
-              <thead>
-                <tr class="bg-blue-50/80 text-blue-900 text-xs font-bold border-b border-slate-200">
-                  <th class="py-3 px-4">Hari & Tanggal (5 Hari Kerja ke Depan)</th>
-                  <th class="py-3 px-3 text-center w-28">Status Hari</th>
-                  <th class="py-3 px-4">Kontrol Per Sesi (Klik S1–S10)</th>
-                </tr>
-              </thead>
-              <tbody id="upcomingTableBody" class="divide-y divide-slate-100 text-sm"></tbody>
-            </table>
+          <div class="flex items-center gap-2">
+            <button type="button" onclick="toggleChangePinPanel()"
+              class="px-3.5 py-1.5 rounded-xl border border-slate-300 bg-slate-50 hover:bg-slate-100 text-xs font-semibold text-slate-700 transition">
+              🔑 Ubah PIN Admin
+            </button>
+            <button type="button" onclick="logoutAdmin()"
+              class="px-3.5 py-1.5 rounded-xl border border-red-200 bg-red-50 hover:bg-red-100 text-xs font-semibold text-red-700 transition">
+              🚪 Keluar
+            </button>
           </div>
         </div>
 
-        <!-- Daftar Antrian Hari Terpilih -->
-        <div class="bg-white rounded-2xl shadow-sm border border-slate-200 p-5 md:p-6 space-y-4">
-          <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3">
+        <!-- Formulir Collapsible Ubah PIN Admin -->
+        <div id="changePinPanel" class="hidden bg-white rounded-2xl shadow-sm border border-blue-200 p-5 space-y-4">
+          <div class="flex items-center justify-between">
             <div>
-              <h2 class="text-lg font-bold text-slate-800">📋 Daftar Antrian — Database Antrian UAS</h2>
-              <p id="adminQueueDateSubtitle" class="text-xs text-slate-500 mt-0.5"></p>
+              <h3 class="text-base font-bold text-slate-800">🔑 Ubah PIN Admin</h3>
+              <p class="text-xs text-slate-500 mt-0.5">PIN baru disimpan permanen di server Google Apps Script (`PropertiesService`).</p>
             </div>
-            <div class="flex flex-wrap gap-2">
-              <button onclick="loadDataForDate(currentDate)"
-                class="px-3.5 py-2 rounded-xl border border-slate-300 bg-white hover:bg-slate-50 text-xs font-semibold text-slate-700">
-                🔄 Refresh
-              </button>
-              <button onclick="resetHariIni()"
-                class="px-3.5 py-2 rounded-xl bg-red-600 hover:bg-red-700 text-white text-xs font-semibold shadow-sm">
-                🗑️ Reset Data Tanggal Ini
-              </button>
-            </div>
+            <button type="button" onclick="toggleChangePinPanel(false)" class="text-xs font-semibold text-slate-400 hover:text-slate-600">
+              ✕ Tutup
+            </button>
           </div>
 
-          <p class="text-xs text-slate-500">
-            * Jika telat masuk 10 menit dari jadwal, ubah status ke <strong>Tidak Hadir</strong>. Mahasiswa dengan status <strong>Revisi</strong> atau <strong>Tidak Hadir</strong> diizinkan mengambil antrian kembali di hari kerja berikutnya.
+          <form id="formChangePin" onsubmit="submitChangePin(event)" class="grid grid-cols-1 sm:grid-cols-4 gap-3 items-end">
+            <div>
+              <label class="block text-xs font-semibold text-slate-600 mb-1">PIN Lama</label>
+              <input type="password" id="oldPinInput" placeholder="Masukkan PIN saat ini" required
+                class="w-full border border-slate-300 rounded-xl px-3 py-2 text-sm focus:ring-2 focus:ring-blue-600 outline-none" />
+            </div>
+            <div>
+              <label class="block text-xs font-semibold text-slate-600 mb-1">PIN Baru (Min. 4 karakter)</label>
+              <input type="password" id="newPinInput" placeholder="PIN baru" minlength="4" required
+                class="w-full border border-slate-300 rounded-xl px-3 py-2 text-sm focus:ring-2 focus:ring-blue-600 outline-none" />
+            </div>
+            <div>
+              <label class="block text-xs font-semibold text-slate-600 mb-1">Konfirmasi PIN Baru</label>
+              <input type="password" id="confirmPinInput" placeholder="Ulangi PIN baru" minlength="4" required
+                class="w-full border border-slate-300 rounded-xl px-3 py-2 text-sm focus:ring-2 focus:ring-blue-600 outline-none" />
+            </div>
+            <div>
+              <button type="submit" id="btnSavePin"
+                class="w-full bg-[#1649d8] hover:bg-blue-800 text-white font-semibold py-2 px-4 rounded-xl text-sm transition">
+                💾 Simpan PIN Baru
+              </button>
+            </div>
+          </form>
+        </div>
+
+        <!-- Kartu Pengaturan Aktif / Nonaktif Jadwal Harian (Per Sesi) -->
+        <div class="bg-white rounded-2xl shadow-sm border border-slate-200 p-6 space-y-5">
+          <div>
+            <h2 class="text-lg font-bold text-slate-800">🗓️ Pengaturan Aktif / Nonaktif Jadwal Harian</h2>
+            <p class="text-xs text-slate-500 mt-1">
+              Geser tombol Hari atau klik tombol <strong>Sesi 1–10</strong> untuk mengaktifkan atau mematikan slot waktu tertentu pada tanggal yang dipilih.
+            </p>
+          </div>
+
+          <!-- Kotak Pilih Tanggal & Kontrol Sesi -->
+          <div class="border border-slate-200 rounded-2xl p-4 bg-[#fafcff] space-y-4">
+            <div class="flex flex-wrap items-center gap-4">
+              <div class="flex items-center gap-2.5">
+                <label for="adminTanggalPicker" class="text-xs font-semibold text-slate-700">Pilih Tanggal:</label>
+                <input type="date" id="adminTanggalPicker" onchange="loadDataForDate(this.value)"
+                  class="border border-slate-300 bg-white rounded-lg px-3 py-1.5 text-sm font-medium" />
+              </div>
+              <span id="adminSelectedDateText" class="text-sm font-bold text-[#1649d8]"></span>
+
+              <!-- Slide Switch Hari -->
+              <label class="inline-flex items-center gap-2 cursor-pointer ml-auto">
+                <span class="text-xs font-semibold text-slate-700">🗓️ Hari:</span>
+                <input type="checkbox" id="toggleDayActive" onchange="toggleSelectedDayActive(this.checked)" class="sr-only peer" />
+                <div class="w-11 h-6 bg-slate-300 peer-checked:bg-[#137333] rounded-full relative transition after:content-[''] after:absolute after:top-0.5 after:left-0.5 after:bg-white after:w-5 after:h-5 after:rounded-full after:transition peer-checked:after:translate-x-5"></div>
+              </label>
+            </div>
+
+            <!-- Kontrol Per Sesi pada Tanggal Terpilih -->
+            <div class="pt-3 border-t border-slate-200/80 space-y-2.5">
+              <div class="flex flex-wrap items-center justify-between gap-2">
+                <span class="text-xs font-semibold text-slate-600">Atur Per Sesi (Hijau = Aktif, Merah = Nonaktif):</span>
+                <div class="flex flex-wrap gap-1.5">
+                  <button type="button" onclick="bulkSessionAction('enableAll')"
+                    class="px-2.5 py-1 rounded-lg text-[11px] font-semibold bg-emerald-100 text-emerald-800 hover:bg-emerald-200">
+                    Aktifkan Semua Sesi
+                  </button>
+                  <button type="button" onclick="bulkSessionAction('disablePagi')"
+                    class="px-2.5 py-1 rounded-lg text-[11px] font-semibold bg-slate-200 text-slate-700 hover:bg-slate-300">
+                    Matikan Pagi
+                  </button>
+                  <button type="button" onclick="bulkSessionAction('disableSiang')"
+                    class="px-2.5 py-1 rounded-lg text-[11px] font-semibold bg-slate-200 text-slate-700 hover:bg-slate-300">
+                    Matikan Siang
+                  </button>
+                </div>
+              </div>
+              <div id="adminDetailSessionGrid" class="grid grid-cols-2 sm:grid-cols-5 gap-2"></div>
+            </div>
+
+            <!-- Tabel 5 Hari Kerja ke Depan -->
+            <div class="overflow-x-auto border border-slate-200 rounded-xl bg-white">
+              <table class="w-full text-left border-collapse">
+                <thead>
+                  <tr class="bg-[#eef3fc] text-[#163a9c] text-xs font-bold border-b border-slate-200">
+                    <th class="py-3 px-4">Hari & Tanggal (5 Hari Kerja ke Depan)</th>
+                    <th class="py-3 px-3 text-center w-28">Status Hari</th>
+                    <th class="py-3 px-4">Pengaturan Per Sesi</th>
+                  </tr>
+                </thead>
+                <tbody id="upcomingTableBody" class="divide-y divide-slate-100 text-sm"></tbody>
+              </table>
+            </div>
+          </div>
+        </div>
+
+        <!-- Kartu Daftar Antrian Hari Ini -->
+        <div class="bg-white rounded-2xl shadow-sm border border-slate-200 p-6 space-y-4">
+          <div>
+            <h2 class="text-lg font-bold text-slate-800">
+              📋 Daftar Antrian Hari Ini — Database Antrian UAS - Pemrograman Mobile Lanjut (MI)
+            </h2>
+            <p id="adminQueueDateSubtitle" class="text-xs text-slate-500 mt-0.5"></p>
+          </div>
+
+          <p class="text-xs text-slate-600 leading-relaxed">
+            * <strong>Jika telat masuk 10 menit dari jadwal, maka hangus antriannya</strong> (ubah status ke <em>Tidak Hadir</em>). Mahasiswa dengan status <strong>Revisi</strong> atau <strong>Tidak Hadir</strong> diizinkan mengambil antrian kembali di hari kerja berikutnya.
           </p>
 
-          <div class="overflow-x-auto border border-slate-200 rounded-2xl">
+          <div class="flex flex-wrap gap-2">
+            <button onclick="loadDataForDate(currentDate)"
+              class="px-4 py-2 rounded-xl border border-slate-300 bg-white hover:bg-slate-50 text-xs font-semibold text-slate-700">
+              🔄 Refresh
+            </button>
+            <button onclick="resetHariIni()"
+              class="px-4 py-2 rounded-xl bg-[#b91c1c] hover:bg-red-800 text-white text-xs font-semibold shadow-sm">
+              🗑️ Reset Data Hari Ini
+            </button>
+          </div>
+
+          <div class="overflow-x-auto border border-slate-200 rounded-xl">
             <table class="w-full text-left border-collapse text-xs md:text-sm">
               <thead>
                 <tr class="bg-slate-50 text-slate-700 font-bold border-b border-slate-200">
                   <th class="py-3 px-3">Sesi</th>
-                  <th class="py-3 px-3">Jam</th>
-                  <th class="py-3 px-3">Mahasiswa</th>
+                  <th class="py-3 px-3">Estimasi Jam</th>
+                  <th class="py-3 px-3">NIM & Nama</th>
                   <th class="py-3 px-3">Judul Projek</th>
                   <th class="py-3 px-3">Status</th>
-                  <th class="py-3 px-3 text-center">Kontak</th>
+                  <th class="py-3 px-3 text-center">WhatsApp</th>
                 </tr>
               </thead>
               <tbody id="queueTableBody" class="divide-y divide-slate-100"></tbody>
@@ -236,10 +303,8 @@
   </main>
 
   <script>
-    // ================= KONFIGURASI UTAMA =================
+    // URL Web App Google Apps Script
     const SCRIPT_URL = 'https://script.google.com/macros/s/AKfycbyWQ_3-J4MdtPkDFcd6K_ZsPZtxVRCr0gOUKoAoz7W-NxTxXCZbPwzbtebL7C2kYo2t/exec';
-    const ADMIN_PIN = '2834syahrialsyah'; // Ganti dengan PIN Admin Anda
-    // ====================================================
 
     let currentDate = getLocalTodayStr();
     let currentSchedule = null;
@@ -280,27 +345,122 @@
       document.getElementById('sectionAdmin').classList.toggle('hidden', !isAdmin);
 
       document.getElementById('tabBtnMahasiswa').className = isAdmin
-        ? 'py-3 px-4 rounded-xl font-semibold text-sm md:text-base transition flex items-center justify-center gap-2 text-slate-600 hover:bg-slate-100'
-        : 'py-3 px-4 rounded-xl font-semibold text-sm md:text-base transition flex items-center justify-center gap-2 bg-blue-700 text-white shadow';
+        ? 'py-3 px-4 rounded-xl font-semibold text-sm md:text-base transition flex items-center justify-center gap-2 text-slate-700 hover:bg-slate-50'
+        : 'py-3 px-4 rounded-xl font-semibold text-sm md:text-base transition flex items-center justify-center gap-2 bg-[#1649d8] text-white shadow-sm';
 
       document.getElementById('tabBtnAdmin').className = isAdmin
-        ? 'py-3 px-4 rounded-xl font-semibold text-sm md:text-base transition flex items-center justify-center gap-2 bg-blue-700 text-white shadow'
-        : 'py-3 px-4 rounded-xl font-semibold text-sm md:text-base transition flex items-center justify-center gap-2 text-slate-600 hover:bg-slate-100';
+        ? 'py-3 px-4 rounded-xl font-semibold text-sm md:text-base transition flex items-center justify-center gap-2 bg-[#1649d8] text-white shadow-sm'
+        : 'py-3 px-4 rounded-xl font-semibold text-sm md:text-base transition flex items-center justify-center gap-2 text-slate-700 hover:bg-slate-50';
 
-      if (isAdmin && sessionStorage.getItem('uas_admin_auth') === 'true') {
+      if (isAdmin && sessionStorage.getItem('uas_admin_pin')) {
         document.getElementById('adminLoginCard').classList.add('hidden');
         document.getElementById('adminDashboard').classList.remove('hidden');
       }
     }
 
-    function loginAdmin() {
-      const pin = document.getElementById('adminPinInput').value.trim();
-      if (pin === ADMIN_PIN) {
-        sessionStorage.setItem('uas_admin_auth', 'true');
-        document.getElementById('adminLoginCard').classList.add('hidden');
-        document.getElementById('adminDashboard').classList.remove('hidden');
+    async function loginAdmin() {
+      const pinInput = document.getElementById('adminPinInput');
+      const btn = document.getElementById('btnLoginAdmin');
+      const pin = pinInput.value.trim();
+
+      if (!pin) {
+        alert('Masukkan PIN Admin terlebih dahulu.');
+        return;
+      }
+
+      btn.disabled = true;
+      btn.textContent = 'Memeriksa...';
+
+      try {
+        const res = await fetch(SCRIPT_URL, {
+          method: 'POST',
+          headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+          body: JSON.stringify({ action: 'verifyAdmin', pin: pin })
+        });
+        const json = await res.json();
+
+        if (json.status === 'success') {
+          sessionStorage.setItem('uas_admin_pin', pin);
+          pinInput.value = '';
+          document.getElementById('adminLoginCard').classList.add('hidden');
+          document.getElementById('adminDashboard').classList.remove('hidden');
+        } else {
+          alert(json.message || 'PIN Admin salah!');
+        }
+      } catch (err) {
+        alert('Gagal terhubung ke server Apps Script.');
+      } finally {
+        btn.disabled = false;
+        btn.textContent = 'Masuk';
+      }
+    }
+
+    function logoutAdmin() {
+      sessionStorage.removeItem('uas_admin_pin');
+      toggleChangePinPanel(false);
+      document.getElementById('adminDashboard').classList.add('hidden');
+      document.getElementById('adminLoginCard').classList.remove('hidden');
+    }
+
+    function toggleChangePinPanel(forceState) {
+      const panel = document.getElementById('changePinPanel');
+      if (typeof forceState === 'boolean') {
+        panel.classList.toggle('hidden', !forceState);
       } else {
-        alert('PIN Admin salah.');
+        panel.classList.toggle('hidden');
+      }
+    }
+
+    async function submitChangePin(e) {
+      e.preventDefault();
+      const oldPin = document.getElementById('oldPinInput').value.trim();
+      const newPin = document.getElementById('newPinInput').value.trim();
+      const confirmPin = document.getElementById('confirmPinInput').value.trim();
+
+      if (newPin.length < 4) {
+        alert('PIN baru minimal 4 karakter.');
+        return;
+      }
+      if (newPin !== confirmPin) {
+        alert('Konfirmasi PIN baru tidak cocok.');
+        return;
+      }
+
+      const btn = document.getElementById('btnSavePin');
+      btn.disabled = true;
+      btn.textContent = 'Menyimpan...';
+
+      try {
+        const res = await fetch(SCRIPT_URL, {
+          method: 'POST',
+          headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+          body: JSON.stringify({
+            action: 'changeAdminPin',
+            oldPin: oldPin,
+            newPin: newPin
+          })
+        });
+        const json = await res.json();
+
+        if (json.status === 'success') {
+          sessionStorage.setItem('uas_admin_pin', newPin);
+          document.getElementById('formChangePin').reset();
+          toggleChangePinPanel(false);
+          alert(json.message);
+        } else {
+          alert(json.message || 'Gagal mengubah PIN Admin.');
+        }
+      } catch (err) {
+        alert('Gagal terhubung ke server Apps Script.');
+      } finally {
+        btn.disabled = false;
+        btn.textContent = '💾 Simpan PIN Baru';
+      }
+    }
+
+    function handleAuthFailure(json) {
+      if (json && json.authError) {
+        logoutAdmin();
       }
     }
 
@@ -326,72 +486,62 @@
 
     function renderMahasiswaView() {
       const indoDate = formatIndoDate(currentDate);
-      document.getElementById('mhsDateLabel').textContent = `Jadwal: ${indoDate}`;
+      document.getElementById('mhsDateLabel').textContent = indoDate;
 
       const [y, m, d] = currentDate.split('-').map(Number);
       const dayOfWeek = new Date(y, m - 1, d).getDay();
       const isWeekend = dayOfWeek === 0 || dayOfWeek === 6;
-      const isClosed = isWeekend || !currentSchedule.dayActive;
+      const alertBox = document.getElementById('mhsDayClosedAlert');
+      const formEl = document.getElementById('formAntrian');
+      const nextSlotText = document.getElementById('mhsNextSlotText');
+      const quotaBadge = document.getElementById('mhsQuotaBadge');
 
-      document.getElementById('mhsDayClosedAlert').classList.toggle('hidden', !isClosed);
-      document.getElementById('formAntrian').classList.toggle('hidden', isClosed);
-      document.getElementById('selectedSesiInput').value = '';
-
-      if (isClosed) return;
-
-      const grid = document.getElementById('mhsSessionGrid');
-      grid.innerHTML = currentSchedule.slots.map(slot => {
-        const unavailable = !slot.active || slot.booked;
-        const badgeText = slot.booked
-          ? 'Terisi'
-          : (!slot.active ? 'Nonaktif' : 'Tersedia');
-        const badgeClass = slot.booked
-          ? 'bg-slate-200 text-slate-600'
-          : (!slot.active ? 'bg-red-100 text-red-700' : 'bg-emerald-100 text-emerald-700');
-
-        return `
-          <button type="button"
-            ${unavailable ? 'disabled' : `onclick="selectMahasiswaSlot(${slot.sesi}, this)"`}
-            class="slot-card text-left p-3 rounded-xl border transition ${
-              unavailable
-                ? 'bg-slate-50 border-slate-200 opacity-60 cursor-not-allowed'
-                : 'bg-white border-slate-300 hover:border-blue-500 hover:bg-blue-50/40'
-            }">
-            <div class="flex items-center justify-between">
-              <span class="font-bold text-xs text-blue-900">Sesi ${slot.sesi} (${slot.label})</span>
-              <span class="text-[11px] font-semibold px-2 py-0.5 rounded-full ${badgeClass}">${badgeText}</span>
-            </div>
-            <div class="text-sm font-semibold text-slate-800 mt-1">${slot.jam}</div>
-          </button>
-        `;
+      const statusList = document.getElementById('mhsSessionStatusList');
+      statusList.innerHTML = currentSchedule.slots.map(slot => {
+        if (!slot.active) {
+          return `<span class="px-2.5 py-1 rounded-lg text-xs font-medium bg-red-50 text-red-600 border border-red-200 line-through">Sesi ${slot.sesi} (${slot.jam.replace(' WIB', '')}) • Nonaktif</span>`;
+        }
+        if (slot.booked) {
+          return `<span class="px-2.5 py-1 rounded-lg text-xs font-medium bg-slate-100 text-slate-500 border border-slate-200">Sesi ${slot.sesi} (${slot.jam.replace(' WIB', '')}) • Terisi</span>`;
+        }
+        return `<span class="px-2.5 py-1 rounded-lg text-xs font-semibold bg-emerald-50 text-emerald-700 border border-emerald-200">Sesi ${slot.sesi} (${slot.jam.replace(' WIB', '')}) • Tersedia</span>`;
       }).join('');
-    }
 
-    function selectMahasiswaSlot(sesi, el) {
-      document.querySelectorAll('.slot-card').forEach(btn => {
-        btn.classList.remove('ring-2', 'ring-blue-600', 'border-blue-600', 'bg-blue-50');
-      });
-      el.classList.add('ring-2', 'ring-blue-600', 'border-blue-600', 'bg-blue-50');
-      document.getElementById('selectedSesiInput').value = sesi;
+      if (isWeekend || !currentSchedule.dayActive) {
+        alertBox.textContent = '⛔ Jadwal pada tanggal yang dipilih sedang ditutup / libur. Silakan pilih tanggal hari kerja lainnya.';
+        alertBox.classList.remove('hidden');
+        formEl.classList.add('hidden');
+        nextSlotText.textContent = 'Pendaftaran ditutup pada tanggal ini.';
+        quotaBadge.textContent = 'Tutup';
+        return;
+      }
+
+      if (!currentSchedule.nextAvailableSlot) {
+        alertBox.textContent = '⚠️ Seluruh sesi aktif pada tanggal ini sudah penuh atau dinonaktifkan. Silakan pilih hari kerja berikutnya.';
+        alertBox.classList.remove('hidden');
+        formEl.classList.add('hidden');
+        nextSlotText.textContent = 'Tidak ada slot aktif tersisa.';
+        quotaBadge.textContent = 'Sisa Kuota: 0';
+        return;
+      }
+
+      alertBox.classList.add('hidden');
+      formEl.classList.remove('hidden');
+      const next = currentSchedule.nextAvailableSlot;
+      nextSlotText.innerHTML = `Slot otomatis berikutnya: <strong>Sesi ${next.sesi} (${next.label}) — ${next.jam}</strong>`;
+      quotaBadge.textContent = `Sisa Kuota Aktif: ${currentSchedule.remainingQuota}`;
     }
 
     async function submitAntrian(e) {
       e.preventDefault();
-      const sesi = document.getElementById('selectedSesiInput').value;
-      if (!sesi) {
-        alert('Silakan pilih salah satu Sesi waktu yang tersedia terlebih dahulu.');
-        return;
-      }
-
       const btn = document.getElementById('btnSubmitAntrian');
       btn.disabled = true;
-      btn.textContent = 'Menyimpan antrian...';
+      btn.textContent = 'Memproses antrian...';
 
       try {
         const payload = {
           action: 'daftarAntrian',
           tanggal: currentDate,
-          sesi: Number(sesi),
           nim: document.getElementById('inputNim').value.trim(),
           nama: document.getElementById('inputNama').value.trim(),
           judul: document.getElementById('inputJudul').value.trim(),
@@ -416,13 +566,13 @@
         document.getElementById('strukId').textContent = json.data.id_struk;
         document.getElementById('strukNama').textContent = `${json.data.nama} (${json.data.nim})`;
         document.getElementById('strukDetail').textContent =
-          `Tanggal ${formatIndoDate(json.data.tanggal)} • Sesi ${json.data.no_antrian} (${json.data.sesi}) • Pukul ${json.data.estimasi_jam}`;
+          `${formatIndoDate(json.data.tanggal)} • Sesi ${json.data.no_antrian} (${json.data.sesi}) • Pukul ${json.data.estimasi_jam}`;
 
         document.getElementById('formAntrian').reset();
         await loadDataForDate(currentDate);
       } finally {
         btn.disabled = false;
-        btn.textContent = '✅ Ambil Nomor Antrian Sekarang';
+        btn.textContent = '✅ Ambil Nomor Antrian';
       }
     }
 
@@ -430,14 +580,8 @@
       const indoDate = formatIndoDate(currentDate);
       document.getElementById('adminSelectedDateText').textContent = indoDate;
       document.getElementById('adminQueueDateSubtitle').textContent = indoDate;
+      document.getElementById('toggleDayActive').checked = currentSchedule.dayActive;
 
-      const toggleDay = document.getElementById('toggleDayActive');
-      toggleDay.checked = currentSchedule.dayActive;
-      const labelDay = document.getElementById('labelDayActive');
-      labelDay.textContent = currentSchedule.dayActive ? 'Aktif' : 'Nonaktif';
-      labelDay.className = currentSchedule.dayActive ? 'text-xs font-bold text-emerald-700' : 'text-xs font-bold text-red-600';
-
-      // Detail chip per sesi untuk tanggal yang dipilih
       const detailGrid = document.getElementById('adminDetailSessionGrid');
       detailGrid.innerHTML = currentSchedule.slots.map(slot => {
         const isOff = !slot.active;
@@ -450,17 +594,18 @@
                 : 'bg-emerald-50 border-emerald-200 text-emerald-800 hover:bg-emerald-100'
             }">
             <div class="flex items-center justify-between text-xs font-bold">
-              <span>S${slot.sesi} (${slot.label})</span>
-              <span>${isOff ? 'OFF' : 'ON'}</span>
+              <span>Sesi ${slot.sesi}</span>
+              <span class="text-[10px] px-1.5 py-0.5 rounded ${isOff ? 'bg-red-200 text-red-800' : 'bg-emerald-200 text-emerald-900'}">
+                ${isOff ? 'Nonaktif' : 'Aktif'}
+              </span>
             </div>
-            <div class="text-[11px] mt-0.5 ${isOff ? 'line-through opacity-75' : ''}">
+            <div class="text-[11px] mt-1 ${isOff ? 'line-through opacity-75' : ''}">
               ${slot.jam.replace(' WIB', '')}
             </div>
           </button>
         `;
       }).join('');
 
-      // Tabel 5 hari kerja ke depan
       const tbody = document.getElementById('upcomingTableBody');
       const todayStr = getLocalTodayStr();
       tbody.innerHTML = upcomingList.map(item => {
@@ -474,7 +619,7 @@
               class="px-2 py-1 rounded-md text-xs font-bold border transition ${
                 isOff
                   ? 'bg-red-50 text-red-600 border-red-200 line-through opacity-75 hover:bg-red-100'
-                  : 'bg-emerald-50 text-emerald-700 border-emerald-200 hover:bg-emerald-100'
+                  : 'bg-[#e6f4ea] text-[#137333] border-emerald-200 hover:bg-emerald-100'
               }">
               S${slot.sesi}
             </button>
@@ -482,48 +627,50 @@
         }).join('');
 
         return `
-          <tr class="hover:bg-slate-50/70">
-            <td class="py-3 px-4">
+          <tr class="${isToday ? 'bg-[#f4fbf6]' : 'hover:bg-slate-50/70'}">
+            <td class="py-3.5 px-4">
               <div class="font-bold text-slate-800 flex items-center gap-2">
                 <span>${formatIndoDate(item.tanggal)}</span>
-                ${isToday ? '<span class="text-[11px] bg-emerald-100 text-emerald-700 px-2 py-0.5 rounded-full">Hari Ini</span>' : ''}
-                ${item.isJumat ? '<span class="text-[11px] bg-amber-100 text-amber-800 px-2 py-0.5 rounded-full">Jumat</span>' : ''}
+                ${isToday ? '<span class="text-[11px] bg-[#e6f4ea] text-[#137333] font-semibold px-2.5 py-0.5 rounded-full">Hari Ini</span>' : ''}
+                ${item.isJumat ? '<span class="text-[11px] bg-[#fef7e0] text-[#b06000] font-semibold px-2.5 py-0.5 rounded-full">Jumat</span>' : ''}
               </div>
-              <div class="text-xs text-slate-500 mt-0.5">
-                ${item.isJumat ? 'Pagi: 09.30–11.00 | Siang: 14.30–15.30 & 16.30–17.00' : 'Pagi: 09.30–12.00 | Siang: 13.30–15.30 & 16.30–17.00'}
+              <div class="text-xs text-slate-500 mt-1">
+                ${item.isJumat
+                  ? 'Pagi: 09.30–11.00 | Siang: 14.30–15.30 & 16.30–17.00'
+                  : 'Pagi: 09.30–12.00 | Siang: 13.30–15.30 & 16.30–17.00'}
               </div>
             </td>
-            <td class="py-3 px-3 text-center">
-              <button type="button"
-                onclick="toggleRowDayActive('${item.tanggal}', ${!item.dayActive})"
-                class="px-3 py-1 rounded-full text-xs font-bold transition ${
-                  item.dayActive ? 'bg-emerald-600 text-white' : 'bg-slate-300 text-slate-700'
-                }">
-                ${item.dayActive ? 'Aktif' : 'Nonaktif'}
-              </button>
+            <td class="py-3.5 px-3 text-center">
+              <label class="inline-flex flex-col items-center cursor-pointer">
+                <input type="checkbox" ${item.dayActive ? 'checked' : ''}
+                  onchange="toggleRowDayActive('${item.tanggal}', this.checked)" class="sr-only peer" />
+                <div class="w-11 h-6 bg-slate-300 peer-checked:bg-[#137333] rounded-full relative transition after:content-[''] after:absolute after:top-0.5 after:left-0.5 after:bg-white after:w-5 after:h-5 after:rounded-full after:transition peer-checked:after:translate-x-5"></div>
+                <span class="text-[11px] font-bold mt-1 ${item.dayActive ? 'text-[#137333]' : 'text-red-600'}">
+                  ${item.dayActive ? 'Aktif' : 'Nonaktif'}
+                </span>
+              </label>
             </td>
-            <td class="py-3 px-4">
+            <td class="py-3.5 px-4">
               <div class="flex flex-wrap gap-1.5">${pillsHtml}</div>
             </td>
           </tr>
         `;
       }).join('');
 
-      // Tabel daftar antrian tanggal terpilih
       const qBody = document.getElementById('queueTableBody');
       if (!currentQueues.length) {
-        qBody.innerHTML = `<tr><td colspan="6" class="py-6 text-center text-slate-400">Belum ada pendaftar pada tanggal ini.</td></tr>`;
+        qBody.innerHTML = `<tr><td colspan="6" class="py-6 text-center text-slate-400">Belum ada antrian pada tanggal ini.</td></tr>`;
         return;
       }
 
       qBody.innerHTML = currentQueues.map(q => {
         const waClean = '62' + String(q.no_wa).replace(/\D/g, '').replace(/^0+/, '');
         const waMsg = encodeURIComponent(
-          `Halo ${q.nama}, giliran presentasi UAS Pemrograman Mobile Lanjut Anda pada Sesi ${q.no_antrian} (${q.estimasi_jam}). Silakan bersiap.`
+          `Halo ${q.nama}, giliran presentasi Projek UAS Pemrograman Mobile Lanjut Anda adalah Sesi ${q.no_antrian} (${q.estimasi_jam}). Silakan bersiap.`
         );
         return `
           <tr class="hover:bg-slate-50">
-            <td class="py-2.5 px-3 font-bold text-blue-900">Sesi ${q.no_antrian}</td>
+            <td class="py-2.5 px-3 font-bold text-[#163a9c]">Sesi ${q.no_antrian}</td>
             <td class="py-2.5 px-3 whitespace-nowrap">${q.estimasi_jam}</td>
             <td class="py-2.5 px-3">
               <div class="font-semibold text-slate-800">${q.nama}</div>
@@ -540,8 +687,8 @@
             </td>
             <td class="py-2.5 px-3 text-center">
               <a href="https://wa.me/${waClean}?text=${waMsg}" target="_blank"
-                class="inline-block px-2.5 py-1 rounded-lg bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-semibold">
-                WA
+                class="inline-block px-2.5 py-1 rounded-lg bg-[#137333] hover:bg-emerald-800 text-white text-xs font-semibold">
+                WhatsApp
               </a>
             </td>
           </tr>
@@ -602,15 +749,16 @@
         headers: { 'Content-Type': 'text/plain;charset=utf-8' },
         body: JSON.stringify({
           action: 'updateSchedule',
+          pin: sessionStorage.getItem('uas_admin_pin') || '',
           tanggal: tanggalStr,
           dayActive: dayActive,
-          disabledSessions: disabledSessions,
-          baseDate: currentDate
+          disabledSessions: disabledSessions
         })
       });
       const json = await res.json();
       if (json.status !== 'success') {
-        alert(json.message || 'Gagal memperbarui jadwal.');
+        handleAuthFailure(json);
+        alert(json.message || 'Gagal menyimpan pengaturan jadwal.');
         return;
       }
       await loadDataForDate(currentDate);
@@ -620,28 +768,40 @@
       const res = await fetch(SCRIPT_URL, {
         method: 'POST',
         headers: { 'Content-Type': 'text/plain;charset=utf-8' },
-        body: JSON.stringify({ action: 'updateStatus', id_struk: idStruk, status: newStatus })
+        body: JSON.stringify({
+          action: 'updateStatus',
+          pin: sessionStorage.getItem('uas_admin_pin') || '',
+          id_struk: idStruk,
+          status: newStatus
+        })
       });
       const json = await res.json();
-      if (json.status !== 'success') alert(json.message);
+      if (json.status !== 'success') {
+        handleAuthFailure(json);
+        alert(json.message);
+      }
       await loadDataForDate(currentDate);
     }
 
     async function resetHariIni() {
-      const ok = confirm(`Yakin ingin menghapus seluruh data antrian pada tanggal ${formatIndoDate(currentDate)}?`);
+      const ok = confirm(`Yakin ingin mereset seluruh data antrian tanggal ${formatIndoDate(currentDate)}?`);
       if (!ok) return;
 
       const res = await fetch(SCRIPT_URL, {
         method: 'POST',
         headers: { 'Content-Type': 'text/plain;charset=utf-8' },
-        body: JSON.stringify({ action: 'resetHariIni', tanggal: currentDate })
+        body: JSON.stringify({
+          action: 'resetHariIni',
+          pin: sessionStorage.getItem('uas_admin_pin') || '',
+          tanggal: currentDate
+        })
       });
       const json = await res.json();
+      handleAuthFailure(json);
       alert(json.message);
       await loadDataForDate(currentDate);
     }
 
-    // Inisialisasi saat halaman dibuka
     loadDataForDate(currentDate);
   </script>
 </body>
