@@ -3,2700 +3,646 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Database Antrian UAS — Pemrograman Mobile Lanjut (MI)</title>
-  <style>
-    :root {
-      --primary: #1d4ed8;
-      --primary-dark: #1e40af;
-      --primary-light: #eff6ff;
-      --wa-green: #16a34a;
-      --wa-green-dark: #15803d;
-      --success: #15803d;
-      --success-bg: #f0fdf4;
-      --warning: #b45309;
-      --warning-bg: #fffbeb;
-      --danger: #b91c1c;
-      --danger-bg: #fef2f2;
-      --text: #0f172a;
-      --muted: #475569;
-      --border: #e2e8f0;
-      --bg: #f8fafc;
-      --card: #ffffff;
-    }
-
-    * { box-sizing: border-box; margin: 0; padding: 0; }
-
-    body {
-      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Inter, sans-serif;
-      background-color: var(--bg);
-      color: var(--text);
-      line-height: 1.5;
-      padding-bottom: 3rem;
-    }
-
-    /* Bar Simulasi Demo */
-    .demo-bar {
-      background: #0f172a;
-      color: #f8fafc;
-      padding: 0.6rem 1rem;
-      font-size: 0.82rem;
-      display: flex;
-      flex-wrap: wrap;
-      align-items: center;
-      justify-content: center;
-      gap: 0.75rem;
-    }
-    .demo-bar select {
-      background: #1e293b;
-      color: #fff;
-      border: 1px solid #475569;
-      border-radius: 6px;
-      padding: 0.25rem 0.5rem;
-      font-size: 0.8rem;
-    }
-
-    /* Header */
-    header {
-      background: linear-gradient(135deg, #1e3a8a 0%, #2563eb 100%);
-      color: #fff;
-      padding: 1.75rem 1rem;
-      text-align: center;
-      box-shadow: 0 2px 10px rgba(30, 58, 138, 0.15);
-    }
-    header .badge-prodi {
-      display: inline-block;
-      background: rgba(255, 255, 255, 0.18);
-      padding: 0.25rem 0.75rem;
-      border-radius: 999px;
-      font-size: 0.78rem;
-      font-weight: 600;
-      letter-spacing: 0.03em;
-      margin-bottom: 0.5rem;
-    }
-    header h1 {
-      font-size: 1.45rem;
-      font-weight: 700;
-      margin-bottom: 0.25rem;
-    }
-    header p {
-      font-size: 0.92rem;
-      opacity: 0.92;
-    }
-
-    /* Container */
-    .container {
-      max-width: 860px;
-      margin: 1.5rem auto 0;
-      padding: 0 1rem;
-    }
-
-    /* Navigasi Tab */
-    .nav-tabs {
-      display: flex;
-      gap: 0.5rem;
-      margin-bottom: 1.25rem;
-      background: var(--card);
-      padding: 0.35rem;
-      border-radius: 12px;
-      border: 1px solid var(--border);
-    }
-    .nav-tab {
-      flex: 1;
-      border: none;
-      background: transparent;
-      padding: 0.65rem 1rem;
-      border-radius: 8px;
-      font-weight: 600;
-      font-size: 0.9rem;
-      color: var(--muted);
-      cursor: pointer;
-      transition: all 0.2s;
-    }
-    .nav-tab.active {
-      background: var(--primary);
-      color: #fff;
-    }
-
-    /* Card & Grid */
-    .card {
-      background: var(--card);
-      border: 1px solid var(--border);
-      border-radius: 14px;
-      padding: 1.35rem;
-      margin-bottom: 1.25rem;
-      box-shadow: 0 1px 3px rgba(15, 23, 42, 0.04);
-    }
-
-    .stats-grid {
-      display: grid;
-      grid-template-columns: repeat(3, 1fr);
-      gap: 0.75rem;
-      margin-bottom: 1.25rem;
-    }
-    .stat-box {
-      background: var(--card);
-      border: 1px solid var(--border);
-      border-radius: 12px;
-      padding: 0.9rem;
-      text-align: center;
-    }
-    .stat-box.off {
-      background: #f1f5f9;
-      opacity: 0.72;
-    }
-    .stat-box .label {
-      font-size: 0.76rem;
-      color: var(--muted);
-      font-weight: 600;
-      text-transform: uppercase;
-    }
-    .stat-box .value {
-      font-size: 1.35rem;
-      font-weight: 800;
-      color: var(--primary);
-      margin: 0.2rem 0;
-    }
-    .stat-box.off .value {
-      color: #64748b;
-      font-size: 1.05rem;
-    }
-    .stat-box .sub {
-      font-size: 0.75rem;
-      color: var(--muted);
-    }
-
-    /* Banner Status */
-    .alert {
-      padding: 1rem 1.1rem;
-      border-radius: 12px;
-      margin-bottom: 1.25rem;
-      border-left: 4px solid;
-      font-size: 0.92rem;
-    }
-    .alert-info { background: var(--primary-light); border-color: var(--primary); color: #1e3a8a; }
-    .alert-success { background: var(--success-bg); border-color: var(--success); color: #14532d; }
-    .alert-warning { background: var(--warning-bg); border-color: var(--warning); color: #78350f; }
-    .alert-danger { background: var(--danger-bg); border-color: var(--danger); color: #7f1d1d; }
-    .alert strong { display: block; margin-bottom: 0.2rem; font-size: 0.98rem; }
-
-    /* Form Elements */
-    .form-group { margin-bottom: 1.1rem; }
-    label {
-      display: block;
-      font-weight: 600;
-      font-size: 0.88rem;
-      margin-bottom: 0.35rem;
-      color: var(--text);
-    }
-    .req { color: var(--danger); }
-
-    input[type="text"],
-    input[type="tel"],
-    input[type="password"],
-    input[type="date"],
-    select {
-      width: 100%;
-      padding: 0.72rem 0.9rem;
-      border: 1.5px solid var(--border);
-      border-radius: 10px;
-      font-size: 0.95rem;
-      color: var(--text);
-      background: #fff;
-      transition: border-color 0.2s;
-    }
-    input:focus, select:focus {
-      outline: none;
-      border-color: var(--primary);
-    }
-    input:disabled, select:disabled {
-      background: #f1f5f9;
-      cursor: not-allowed;
-      color: #94a3b8;
-    }
-
-    .error-text {
-      color: var(--danger);
-      font-size: 0.8rem;
-      margin-top: 0.3rem;
-      display: none;
-    }
-
-    /* Pilihan Slot Jam Mandiri dengan Nomor Antrian (#01 - #11) */
-    .session-group-box {
-      background: #f8fafc;
-      border: 1px solid var(--border);
-      border-radius: 12px;
-      padding: 0.9rem;
-      margin-bottom: 0.85rem;
-    }
-    .session-group-box.session-off {
-      background: #f1f5f9;
-      opacity: 0.75;
-    }
-    .session-group-header {
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      flex-wrap: wrap;
-      gap: 0.35rem;
-      margin-bottom: 0.65rem;
-      font-size: 0.86rem;
-      font-weight: 700;
-      color: var(--text);
-    }
-    .session-group-header span.time-hint {
-      font-size: 0.78rem;
-      font-weight: 600;
-      color: var(--muted);
-    }
-    .slot-grid {
-      display: grid;
-      grid-template-columns: repeat(2, 1fr);
-      gap: 0.55rem;
-    }
-    .slot-break-divider {
-      grid-column: 1 / -1;
-      text-align: center;
-      font-size: 0.76rem;
-      font-weight: 700;
-      color: #92400e;
-      background: #fef3c7;
-      border: 1px dashed #f59e0b;
-      border-radius: 8px;
-      padding: 0.38rem 0.6rem;
-      margin: 0.15rem 0;
-    }
-    .slot-card {
-      position: relative;
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      background: #ffffff;
-      border: 1.5px solid var(--border);
-      border-radius: 9px;
-      padding: 0.65rem 0.8rem;
-      cursor: pointer;
-      transition: all 0.18s;
-      margin-bottom: 0;
-    }
-    .slot-card input {
-      position: absolute;
-      opacity: 0;
-      pointer-events: none;
-    }
-    .slot-card:hover:not(.disabled) {
-      border-color: #93c5fd;
-    }
-    .slot-card.selected {
-      border-color: var(--primary);
-      background: var(--primary-light);
-      box-shadow: 0 0 0 1px var(--primary);
-    }
-    .slot-card.disabled {
-      background: #f1f5f9;
-      border-color: #e2e8f0;
-      opacity: 0.65;
-      cursor: not-allowed;
-    }
-    .slot-left {
-      display: flex;
-      align-items: center;
-      gap: 0.45rem;
-    }
-    .slot-num {
-      font-size: 0.75rem;
-      font-weight: 800;
-      padding: 0.14rem 0.42rem;
-      border-radius: 5px;
-      background: #e2e8f0;
-      color: #1e293b;
-    }
-    .slot-card.selected .slot-num {
-      background: var(--primary);
-      color: #fff;
-    }
-    .slot-time {
-      font-size: 0.85rem;
-      font-weight: 700;
-      color: var(--text);
-    }
-    .slot-card.disabled .slot-time {
-      text-decoration: line-through;
-      color: #64748b;
-    }
-    .slot-badge {
-      font-size: 0.7rem;
-      font-weight: 700;
-      padding: 0.16rem 0.48rem;
-      border-radius: 6px;
-    }
-    .slot-badge.open {
-      background: #dcfce7;
-      color: #166534;
-    }
-    .slot-card.selected .slot-badge.open {
-      background: var(--primary);
-      color: #fff;
-    }
-    .slot-badge.booked {
-      background: #fee2e2;
-      color: #991b1b;
-    }
-    .slot-badge.off {
-      background: #e2e8f0;
-      color: #475569;
-    }
-
-    /* Buttons */
-    .btn {
-      display: inline-flex;
-      align-items: center;
-      justify-content: center;
-      gap: 0.45rem;
-      width: 100%;
-      padding: 0.82rem 1.2rem;
-      border: none;
-      border-radius: 10px;
-      font-size: 0.95rem;
-      font-weight: 700;
-      text-decoration: none;
-      cursor: pointer;
-      touch-action: manipulation;
-      user-select: none;
-      transition: background 0.2s, opacity 0.2s, transform 0.08s;
-    }
-    .btn:active:not(:disabled) {
-      transform: scale(0.98);
-    }
-    .btn-primary { background: var(--primary); color: #fff; }
-    .btn-primary:hover:not(:disabled) { background: var(--primary-dark); }
-    .btn-primary:disabled { background: #94a3b8; cursor: not-allowed; }
-    .btn-wa { background: var(--wa-green); color: #fff; }
-    .btn-wa:hover { background: var(--wa-green-dark); }
-    .btn-outline {
-      background: #fff;
-      color: var(--text);
-      border: 1.5px solid var(--border);
-    }
-    .btn-outline:hover:not(:disabled) { background: #f8fafc; border-color: #cbd5e1; }
-    .btn-outline:disabled { opacity: 0.6; cursor: wait; }
-    .btn-danger { background: var(--danger); color: #fff; width: auto; padding: 0.55rem 0.95rem; font-size: 0.84rem; }
-    .btn-sm { width: auto; padding: 0.42rem 0.78rem; font-size: 0.8rem; border-radius: 8px; }
-
-    /* Dropdown Status di Tabel Admin */
-    .status-select {
-      width: auto;
-      min-width: 142px;
-      padding: 0.4rem 0.55rem;
-      font-size: 0.8rem;
-      font-weight: 700;
-      border-radius: 8px;
-      border: 1.5px solid var(--border);
-      cursor: pointer;
-      background-color: #fff;
-    }
-    .status-select.st-wait { border-color: #cbd5e1; color: #334155; }
-    .status-select.st-done { border-color: #86efac; background: #f0fdf4; color: #166534; }
-    .status-select.st-revisi { border-color: #fcd34d; background: #fffbeb; color: #92400e; }
-    .status-select.st-absent { border-color: #fca5a5; background: #fef2f2; color: #991b1b; }
-
-    /* Slide Toggle Switch untuk Kontrol Harian di Panel Admin */
-    .schedule-manager-box {
-      background: #f8fafc;
-      border: 1px solid var(--border);
-      border-radius: 12px;
-      padding: 1rem;
-    }
-    .custom-date-bar {
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      flex-wrap: wrap;
-      gap: 0.75rem;
-      background: #ffffff;
-      border: 1px solid var(--border);
-      border-radius: 10px;
-      padding: 0.75rem 0.9rem;
-      margin-bottom: 0.85rem;
-    }
-    .custom-date-toggles {
-      display: flex;
-      align-items: center;
-      gap: 1rem;
-      flex-wrap: wrap;
-    }
-    .mini-toggle-group {
-      display: flex;
-      align-items: center;
-      gap: 0.45rem;
-      font-size: 0.82rem;
-      font-weight: 700;
-    }
-    .ctrl-status-on { color: var(--success); }
-    .ctrl-status-off { color: var(--danger); }
-
-    .slide-switch {
-      position: relative;
-      display: inline-block;
-      width: 42px;
-      height: 24px;
-      flex-shrink: 0;
-      margin-bottom: 0;
-    }
-    .slide-switch input {
-      opacity: 0;
-      width: 0;
-      height: 0;
-    }
-    .slide-slider {
-      position: absolute;
-      cursor: pointer;
-      top: 0; left: 0; right: 0; bottom: 0;
-      background-color: #cbd5e1;
-      transition: 0.22s;
-      border-radius: 999px;
-    }
-    .slide-slider:before {
-      position: absolute;
-      content: "";
-      height: 18px;
-      width: 18px;
-      left: 3px;
-      bottom: 3px;
-      background-color: white;
-      transition: 0.22s;
-      border-radius: 50%;
-      box-shadow: 0 1px 3px rgba(0, 0, 0, 0.2);
-    }
-    .slide-switch input:checked + .slide-slider {
-      background-color: var(--success);
-    }
-    .slide-switch input:disabled + .slide-slider {
-      opacity: 0.45;
-      cursor: not-allowed;
-    }
-    .slide-switch input:checked + .slide-slider:before {
-      transform: translateX(18px);
-    }
-
-    table.weekly-ctrl-table {
-      width: 100%;
-      border-collapse: collapse;
-      background: #ffffff;
-      border-radius: 10px;
-      overflow: hidden;
-      border: 1px solid var(--border);
-      font-size: 0.83rem;
-    }
-    table.weekly-ctrl-table th,
-    table.weekly-ctrl-table td {
-      padding: 0.58rem 0.65rem;
-      border-bottom: 1px solid var(--border);
-      text-align: center;
-    }
-    table.weekly-ctrl-table th:first-child,
-    table.weekly-ctrl-table td:first-child {
-      text-align: left;
-    }
-    table.weekly-ctrl-table th {
-      background: #eff6ff;
-      color: #1e3a8a;
-      font-weight: 700;
-    }
-    table.weekly-ctrl-table tr.row-today {
-      background: #f0fdf4;
-    }
-    table.weekly-ctrl-table tr.row-off {
-      background: #fef2f2;
-    }
-
-
-    /* Panel WA Blast Admin */
-    .wa-blast-box {
-      background: #f0fdf4;
-      border: 1.5px solid #bbf7d0;
-      border-radius: 12px;
-      padding: 1rem;
-      margin-top: 1.15rem;
-    }
-    .wa-blast-header {
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      flex-wrap: wrap;
-      gap: 0.5rem;
-      margin-bottom: 0.75rem;
-    }
-    .wa-quick-select {
-      display: flex;
-      flex-wrap: wrap;
-      gap: 0.4rem;
-      margin-bottom: 0.85rem;
-    }
-    .chip-btn {
-      background: #ffffff;
-      border: 1px solid #cbd5e1;
-      color: var(--text);
-      border-radius: 999px;
-      padding: 0.28rem 0.68rem;
-      font-size: 0.76rem;
-      font-weight: 600;
-      cursor: pointer;
-      transition: all 0.15s;
-    }
-    .chip-btn:hover {
-      border-color: var(--primary);
-      background: var(--primary-light);
-      color: var(--primary-dark);
-    }
-    .chip-var {
-      background: #eff6ff;
-      border: 1px solid #bfdbfe;
-      color: #1e40af;
-      border-radius: 6px;
-      padding: 0.22rem 0.52rem;
-      font-size: 0.74rem;
-      font-weight: 700;
-      font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
-      cursor: pointer;
-    }
-    .chip-var:hover {
-      background: #dbeafe;
-    }
-    textarea.wa-textarea {
-      width: 100%;
-      min-height: 118px;
-      padding: 0.75rem 0.9rem;
-      border: 1.5px solid #86efac;
-      border-radius: 10px;
-      font-family: inherit;
-      font-size: 0.9rem;
-      line-height: 1.5;
-      color: var(--text);
-      background: #ffffff;
-      resize: vertical;
-    }
-    textarea.wa-textarea:focus {
-      outline: none;
-      border-color: var(--wa-green);
-    }
-    .wa-preview-box {
-      background: #ffffff;
-      border: 1px dashed #86efac;
-      border-radius: 9px;
-      padding: 0.7rem 0.85rem;
-      font-size: 0.82rem;
-      color: #1e293b;
-      white-space: pre-wrap;
-      margin-top: 0.65rem;
-    }
-    .wa-runner-panel {
-      background: #ffffff;
-      border: 1.5px solid #86efac;
-      border-radius: 10px;
-      padding: 0.9rem;
-      margin-top: 0.85rem;
-    }
-    .wa-runner-list {
-      max-height: 240px;
-      overflow-y: auto;
-      border: 1px solid var(--border);
-      border-radius: 8px;
-      margin-top: 0.65rem;
-    }
-    .wa-runner-item {
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      gap: 0.5rem;
-      padding: 0.5rem 0.7rem;
-      border-bottom: 1px solid #f1f5f9;
-      font-size: 0.82rem;
-    }
-    .wa-runner-item:last-child {
-      border-bottom: none;
-    }
-    .wa-runner-item.active-target {
-      background: #f0fdf4;
-      border-left: 3px solid var(--wa-green);
-    }
-    .wa-check-cell {
-      width: 34px;
-      text-align: center !important;
-    }
-    .wa-check-cell input[type="checkbox"] {
-      width: 16px;
-      height: 16px;
-      cursor: pointer;
-      accent-color: var(--wa-green);
-    }
-    tr.row-wa-selected {
-      background-color: #f0fdf4;
-    }
-
-    /* Struk Antrian Digital */
-    .receipt-card {
-      background: #fff;
-      border: 2px dashed #94a3b8;
-      border-radius: 16px;
-      padding: 1.5rem;
-      position: relative;
-    }
-    .receipt-header {
-      text-align: center;
-      border-bottom: 1px solid var(--border);
-      padding-bottom: 1rem;
-      margin-bottom: 1rem;
-    }
-    .receipt-number-box {
-      background: var(--primary-light);
-      border: 1.5px solid #bfdbfe;
-      border-radius: 12px;
-      padding: 0.85rem;
-      margin: 0.75rem auto;
-      max-width: 240px;
-    }
-    .receipt-number-box span {
-      display: block;
-      font-size: 0.75rem;
-      font-weight: 700;
-      color: var(--primary);
-      text-transform: uppercase;
-    }
-    .receipt-number-box strong {
-      font-size: 2.35rem;
-      line-height: 1.1;
-      color: var(--primary-dark);
-    }
-    .receipt-table {
-      width: 100%;
-      border-collapse: collapse;
-      font-size: 0.9rem;
-    }
-    .receipt-table td {
-      padding: 0.48rem 0.25rem;
-      border-bottom: 1px solid #f1f5f9;
-      vertical-align: top;
-    }
-    .receipt-table td:first-child {
-      color: var(--muted);
-      width: 38%;
-      font-weight: 500;
-    }
-    .receipt-table td:last-child {
-      font-weight: 600;
-      text-align: right;
-    }
-    .receipt-actions {
-      display: flex;
-      flex-direction: column;
-      gap: 0.65rem;
-      margin-top: 1.25rem;
-    }
-    .receipt-sub-actions {
-      display: grid;
-      grid-template-columns: 1fr 1fr;
-      gap: 0.65rem;
-    }
-
-    /* Tabel Admin */
-    .table-wrap { overflow-x: auto; }
-    table.admin-table {
-      width: 100%;
-      border-collapse: collapse;
-      font-size: 0.84rem;
-    }
-    table.admin-table th, table.admin-table td {
-      padding: 0.65rem 0.55rem;
-      border-bottom: 1px solid var(--border);
-      text-align: left;
-    }
-    table.admin-table th {
-      background: #f1f5f9;
-      font-weight: 700;
-      color: var(--muted);
-    }
-    .badge {
-      display: inline-block;
-      padding: 0.2rem 0.55rem;
-      border-radius: 999px;
-      font-size: 0.74rem;
-      font-weight: 700;
-      white-space: nowrap;
-    }
-    .badge-pagi { background: #dbeafe; color: #1e40af; }
-    .badge-siang { background: #fef3c7; color: #92400e; }
-    .badge-done { background: #dcfce7; color: #166534; }
-    .badge-wait { background: #f1f5f9; color: #475569; }
-    .badge-revisi { background: #fef3c7; color: #b45309; }
-    .badge-absent { background: #fee2e2; color: #991b1b; }
-
-    .hidden { display: none !important; }
-
-    @media (max-width: 650px) {
-      .stats-grid { grid-template-columns: 1fr; }
-      .slot-grid { grid-template-columns: 1fr; }
-      .receipt-sub-actions { grid-template-columns: 1fr; }
-      header h1 { font-size: 1.2rem; }
-    }
-
-    @media print {
-      body * { visibility: hidden; }
-      #receiptSection, #receiptSection * { visibility: visible; }
-      #receiptSection {
-        position: absolute;
-        left: 0;
-        top: 0;
-        width: 100%;
-      }
-      .receipt-actions { display: none !important; }
-    }
-  </style>
+  <title>Antrian Pengumpulan Projek UAS — Pemrograman Mobile Lanjut</title>
+  <script src="https://cdn.tailwindcss.com"></script>
 </head>
-<body>
+<body class="bg-slate-100 text-slate-800 min-h-screen font-sans">
 
-  <!-- Bar Simulasi Waktu (Otomatis sembunyi jika ALLOW_TIME_SIMULATION: false) -->
-  <div class="demo-bar" id="demoBar">
-    <span>🛠️ <strong>Mode Uji Waktu:</strong></span>
-    <select id="simTimeSelect" onchange="handleSimTimeChange()">
-      <option value="realtime">Waktu Nyata (WIB)</option>
-      <option value="06:30">Simulasi 06:30 WIB (Form Buka)</option>
-      <option value="04:30">Simulasi 04:30 WIB (Belum Buka)</option>
-      <option value="09:30">Simulasi 09:30 WIB (Sudah Tutup)</option>
-    </select>
-    <span id="storageModeBadge" style="opacity:0.85;">Storage: Memeriksa...</span>
-  </div>
-
-  <header>
-    <div class="badge-prodi">Program Studi Manajemen Informatika</div>
-    <h1>Antrian Pengumpulan Projek UAS</h1>
-    <p>Mata Kuliah: <strong>Pemrograman Mobile Lanjut</strong></p>
+  <!-- Header -->
+  <header class="bg-gradient-to-r from-blue-900 via-blue-800 to-indigo-900 text-white py-6 px-4 shadow-md">
+    <div class="max-w-5xl mx-auto text-center">
+      <h1 class="text-2xl md:text-3xl font-bold tracking-tight">Antrian Pengumpulan Projek UAS</h1>
+      <p class="text-blue-200 text-sm md:text-base mt-1">
+        Mata Kuliah: <strong class="text-white">Pemrograman Mobile Lanjut</strong> — Prodi Manajemen Informatika
+      </p>
+    </div>
   </header>
 
-  <div class="container">
-    <!-- Navigasi Utama -->
-    <div class="nav-tabs">
-      <button class="nav-tab active" id="tabMahasiswaBtn" onclick="switchTab('mahasiswa')">
+  <main class="max-w-5xl mx-auto px-4 py-6 space-y-6">
+    <!-- Tab Navigasi -->
+    <div class="bg-white p-1.5 rounded-2xl shadow-sm border border-slate-200 grid grid-cols-2 gap-2">
+      <button id="tabBtnMahasiswa" onclick="switchTab('mahasiswa')"
+        class="py-3 px-4 rounded-xl font-semibold text-sm md:text-base transition flex items-center justify-center gap-2 bg-blue-700 text-white shadow">
         📋 Ambil Antrian
       </button>
-      <button class="nav-tab" id="tabAdminBtn" onclick="switchTab('admin')">
+      <button id="tabBtnAdmin" onclick="switchTab('admin')"
+        class="py-3 px-4 rounded-xl font-semibold text-sm md:text-base transition flex items-center justify-center gap-2 text-slate-600 hover:bg-slate-100">
         🔐 Panel Admin
       </button>
     </div>
 
-    <!-- ==================== VIEW MAHASISWA ==================== -->
-    <div id="viewMahasiswa">
-      <div class="card" style="padding: 0.9rem 1.2rem; display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 0.5rem;">
-        <div>
-          <span style="font-size: 0.8rem; color: var(--muted);">Tanggal Pelaksanaan (Senin – Jumat):</span>
-          <div id="displayTanggal" style="font-weight: 700; font-size: 0.98rem;">-</div>
-        </div>
-        <div style="text-align: right;">
-          <span style="font-size: 0.8rem; color: var(--muted);">Jam Aktif (WIB):</span>
-          <div id="displayJam" style="font-weight: 800; font-size: 1.05rem; color: var(--primary);">--:--:--</div>
-        </div>
-      </div>
-
-      <!-- Ringkasan Kuota Hari Ini -->
-      <div class="stats-grid">
-        <div class="stat-box" id="boxStatTotal">
-          <div class="label">Sisa Kuota Aktif</div>
-          <div class="value" id="statSisaTotal">10 / 10</div>
-          <div class="sub" id="subTotalInfo">Kuota tersedia hari ini</div>
-        </div>
-        <div class="stat-box" id="boxStatPagi">
-          <div class="label">Sesi Pagi</div>
-          <div class="value" id="statPagi">0 / 5</div>
-          <div class="sub" id="subPagiTime">09.30 – 12.00 WIB</div>
-        </div>
-        <div class="stat-box" id="boxStatSiang">
-          <div class="label">Sesi Siang</div>
-          <div class="value" id="statSiang">0 / 5</div>
-          <div class="sub" id="subSiangTime">13.30 – 15.30 &amp; 16.30 – 17.00 WIB</div>
-        </div>
-      </div>
-
-      <!-- Banner Status Akses Form -->
-      <div id="statusBanner" class="alert alert-info">
-        <strong id="bannerTitle">Memuat status antrian...</strong>
-        <span id="bannerDesc">Mohon tunggu sebentar.</span>
-        <div id="existingReceiptAction" class="hidden" style="margin-top: 0.75rem;">
-          <button type="button" class="btn btn-primary btn-sm" onclick="openSavedDeviceReceipt()">
-            📄 Lihat Struk &amp; Konfirmasi WhatsApp Saya
-          </button>
-        </div>
-      </div>
-
-      <!-- Form Pendaftaran Antrian -->
-      <div class="card" id="formCard">
-        <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 0.85rem; flex-wrap: wrap; gap: 0.5rem;">
-          <h2 style="font-size: 1.1rem;">Formulir Pengambilan Nomor Antrian</h2>
-          <span style="font-size: 0.75rem; background: #f1f5f9; color: var(--muted); padding: 0.25rem 0.6rem; border-radius: 6px; font-weight: 600;">
-            🛡️ 1 Perangkat = 1 NIM / Hari
-          </span>
+    <!-- ==================== TAB MAHASISWA ==================== -->
+    <section id="sectionMahasiswa" class="space-y-6">
+      <div class="bg-white rounded-2xl shadow-sm border border-slate-200 p-5 md:p-6">
+        <div class="flex flex-col md:flex-row md:items-center md:justify-between gap-3 pb-4 border-b border-slate-100">
+          <div>
+            <h2 class="text-lg font-bold text-slate-800">📝 Formulir Pendaftaran Antrian UAS</h2>
+            <p class="text-xs text-slate-500 mt-0.5">Pilih tanggal kerja dan sesi waktu yang masih aktif serta tersedia.</p>
+          </div>
+          <div class="flex items-center gap-2">
+            <label for="mhsTanggal" class="text-xs font-semibold text-slate-600">Tanggal:</label>
+            <input type="date" id="mhsTanggal" onchange="loadDataForDate(this.value)"
+              class="border border-slate-300 rounded-lg px-3 py-1.5 text-sm font-medium focus:ring-2 focus:ring-blue-500 outline-none" />
+          </div>
         </div>
 
-        <div style="background: #fef2f2; border: 1px solid #fecaca; border-left: 4px solid var(--danger); border-radius: 10px; padding: 0.7rem 0.9rem; margin-bottom: 1.1rem; font-size: 0.82rem; color: #7f1d1d;">
-          <strong>⚠️ Ketentuan Kehadiran:</strong> Harap hadir 10 menit sebelum jadwal. <strong>Jika telat masuk 10 menit dari jadwal, maka hangus antriannya</strong> (status dicatat <em>Tidak Hadir</em>).
+        <div id="mhsDateLabel" class="mt-3 text-sm font-semibold text-blue-700"></div>
+        <div id="mhsDayClosedAlert" class="hidden mt-4 p-4 rounded-xl bg-red-50 border border-red-200 text-red-700 text-sm font-medium">
+          ⛔ Jadwal pada tanggal yang dipilih sedang ditutup / libur. Silakan pilih tanggal hari kerja lainnya.
         </div>
 
-        <form id="queueForm" novalidate>
-          <div class="form-group">
-            <label for="nama">Nama Lengkap Mahasiswa <span class="req">*</span></label>
-            <input type="text" id="nama" placeholder="Contoh: Budi Santoso" required />
-            <div class="error-text" id="errNama">Nama lengkap wajib diisi (minimal 3 huruf).</div>
+        <form id="formAntrian" onsubmit="submitAntrian(event)" class="mt-4 space-y-5">
+          <!-- Pilihan Slot Sesi -->
+          <div>
+            <label class="block text-sm font-semibold text-slate-700 mb-2">Pilih Sesi & Slot Waktu</label>
+            <div id="mhsSessionGrid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-2.5"></div>
+            <input type="hidden" id="selectedSesiInput" required />
           </div>
 
-          <div class="form-group">
-            <label for="nim">Nomor Induk Mahasiswa (NIM) <span class="req">*</span></label>
-            <input type="text" id="nim" inputmode="numeric" placeholder="Contoh: 2405102045" required />
-            <div class="error-text" id="errNim">NIM wajib berupa angka 8–15 digit.</div>
-          </div>
-
-          <div class="form-group">
-            <label for="judulProjek">Judul Projek UAS <span class="req">*</span></label>
-            <input type="text" id="judulProjek" placeholder="Contoh: Aplikasi Monitoring Kas Kelas Berbasis Flutter" required />
-            <div class="error-text" id="errJudul">Judul projek wajib diisi (minimal 5 karakter).</div>
-          </div>
-
-          <div class="form-group">
-            <label for="noWa">Nomor WhatsApp Aktif <span class="req">*</span></label>
-            <input type="tel" id="noWa" inputmode="tel" placeholder="Contoh: 081234567890" required />
-            <div class="error-text" id="errWa">Masukkan nomor WhatsApp yang valid (diawali 08 atau 628, 10–14 digit).</div>
-          </div>
-
-          <div class="form-group">
-            <label>Pilih Slot Jam Presentasi (30 Menit / Mahasiswa — Nomor Antrian Sesuai Urutan Jam) <span class="req">*</span></label>
-
-            <!-- Grup Slot Sesi Pagi -->
-            <div class="session-group-box" id="groupBoxPagi">
-              <div class="session-group-header">
-                <span>☀️ Sesi Pagi</span>
-                <span class="time-hint" id="lblGroupPagi">09.30 – 12.00 WIB</span>
-              </div>
-              <div class="slot-grid" id="slotGridPagi"></div>
+          <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+            <div>
+              <label class="block text-xs font-semibold text-slate-600 mb-1">NIM</label>
+              <input type="text" id="inputNim" placeholder="Contoh: 2405102093" required
+                class="w-full border border-slate-300 rounded-xl px-3.5 py-2.5 text-sm focus:ring-2 focus:ring-blue-500 outline-none" />
             </div>
-
-            <!-- Grup Slot Sesi Siang -->
-            <div class="session-group-box" id="groupBoxSiang">
-              <div class="session-group-header">
-                <span>🌤️ Sesi Siang</span>
-                <span class="time-hint" id="lblGroupSiang">13.30 – 15.30 &amp; 16.30 – 17.00 WIB</span>
-              </div>
-              <div class="slot-grid" id="slotGridSiang"></div>
+            <div>
+              <label class="block text-xs font-semibold text-slate-600 mb-1">Nama Lengkap</label>
+              <input type="text" id="inputNama" placeholder="Nama sesuai absensi" required
+                class="w-full border border-slate-300 rounded-xl px-3.5 py-2.5 text-sm focus:ring-2 focus:ring-blue-500 outline-none" />
             </div>
-
-            <div class="error-text" id="errSlot">Silakan pilih salah satu slot jam yang masih tersedia.</div>
           </div>
 
-          <button type="submit" class="btn btn-primary" id="submitBtn">
-            Ambil Nomor Antrian Sekarang
+          <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
+            <div class="md:col-span-2">
+              <label class="block text-xs font-semibold text-slate-600 mb-1">Judul Projek Mobile</label>
+              <input type="text" id="inputJudul" placeholder="Judul aplikasi Flutter yang dipresentasikan" required
+                class="w-full border border-slate-300 rounded-xl px-3.5 py-2.5 text-sm focus:ring-2 focus:ring-blue-500 outline-none" />
+            </div>
+            <div>
+              <label class="block text-xs font-semibold text-slate-600 mb-1">Nomor WhatsApp Aktif</label>
+              <input type="tel" id="inputWa" placeholder="08xxxxxxxxxx" required
+                class="w-full border border-slate-300 rounded-xl px-3.5 py-2.5 text-sm focus:ring-2 focus:ring-blue-500 outline-none" />
+            </div>
+          </div>
+
+          <button type="submit" id="btnSubmitAntrian"
+            class="w-full bg-blue-700 hover:bg-blue-800 text-white font-semibold py-3 rounded-xl shadow transition text-sm md:text-base">
+            ✅ Ambil Nomor Antrian Sekarang
           </button>
         </form>
-      </div>
 
-      <!-- Struk Antrian Digital -->
-      <div id="receiptSection" class="hidden">
-        <div class="alert alert-success">
-          <strong>✅ Nomor Antrian Terdaftar!</strong>
-          Kirim konfirmasi ke WhatsApp Dosen/Asisten atau cetak struk ini sebagai bukti jadwal pengumpulan projek UAS Anda.
-        </div>
-
-        <div class="receipt-card">
-          <div class="receipt-header">
-            <div style="font-size: 0.78rem; font-weight: 700; color: var(--muted); text-transform: uppercase;">
-              Bukti Antrian Pengumpulan Projek UAS
-            </div>
-            <div style="font-weight: 800; font-size: 1.05rem; margin-top: 0.15rem;">
-              Pemrograman Mobile Lanjut — Manajemen Informatika
-            </div>
-            <div class="receipt-number-box">
-              <span>Nomor Antrian</span>
-              <strong id="recNoAntrian">#01</strong>
-            </div>
-            <div style="font-size: 0.8rem; color: var(--muted);" id="recIdStruk">ID: UAS-20261215-01</div>
+        <!-- Struk Bukti Pendaftaran -->
+        <div id="strukBox" class="hidden mt-6 p-5 rounded-2xl bg-emerald-50 border border-emerald-200 space-y-2">
+          <div class="flex items-center justify-between">
+            <span class="text-xs font-bold uppercase tracking-wider text-emerald-700 bg-emerald-100 px-2.5 py-1 rounded-full">
+              Bukti Antrian Terdaftar
+            </span>
+            <span id="strukId" class="font-mono text-xs font-bold text-slate-700"></span>
           </div>
-
-          <table class="receipt-table">
-            <tr>
-              <td>Tanggal Pengambilan</td>
-              <td id="recTanggal">-</td>
-            </tr>
-            <tr>
-              <td>Sesi Waktu</td>
-              <td id="recSesi">-</td>
-            </tr>
-            <tr>
-              <td>Jadwal Jam Masuk</td>
-              <td id="recJam" style="color: var(--primary); font-size: 0.98rem;">-</td>
-            </tr>
-            <tr>
-              <td>Nama Mahasiswa</td>
-              <td id="recNama">-</td>
-            </tr>
-            <tr>
-              <td>NIM</td>
-              <td id="recNim">-</td>
-            </tr>
-            <tr>
-              <td>Judul Projek</td>
-              <td id="recJudul">-</td>
-            </tr>
-            <tr>
-              <td>Nomor WhatsApp</td>
-              <td id="recWa">-</td>
-            </tr>
-            <tr>
-              <td>Waktu Daftar</td>
-              <td id="recTimestamp">-</td>
-            </tr>
-          </table>
-
-          <div style="background: #fef2f2; border: 1px dashed #fca5a5; border-radius: 10px; padding: 0.65rem 0.85rem; margin-top: 1rem; text-align: center; font-size: 0.8rem; color: #991b1b;">
-            <strong>⚠️ Perhatian:</strong> Harap hadir 10 menit sebelum jadwal jam masuk dengan perangkat/emulator yang siap dijalankan. <strong>Jika telat masuk 10 menit dari jadwal, maka hangus antriannya.</strong>
-          </div>
-
-          <div class="receipt-actions">
-            <a id="waConfirmLink" href="#" target="_blank" rel="noopener noreferrer" class="btn btn-wa">
-              💬 Kirim Konfirmasi ke Dosen via WhatsApp
-            </a>
-
-            <div class="receipt-sub-actions">
-              <button type="button" class="btn btn-outline" id="copyWaTextBtn" onclick="copyWaConfirmationText()">
-                📋 Salin Teks Konfirmasi
-              </button>
-              <button type="button" class="btn btn-primary" onclick="window.print()">
-                🖨️ Cetak / Simpan PDF
-              </button>
-            </div>
-
-            <button type="button" class="btn btn-outline" onclick="closeReceipt()">
-              ← Kembali ke Halaman Utama
-            </button>
-          </div>
+          <h3 id="strukNama" class="text-lg font-bold text-slate-900"></h3>
+          <p id="strukDetail" class="text-sm text-slate-700"></p>
+          <p class="text-xs text-slate-500 pt-1">
+            * Harap hadir tepat waktu. Keterlambatan lebih dari 10 menit dari jadwal sesi otomatis mengubah status menjadi <strong>Tidak Hadir</strong>.
+          </p>
         </div>
       </div>
-    </div>
+    </section>
 
-    <!-- ==================== VIEW ADMIN ==================== -->
-    <div id="viewAdmin" class="hidden">
-      <div class="card" id="adminLoginCard">
-        <h2 style="font-size: 1.1rem; margin-bottom: 0.5rem;">Login Panel Dosen / Admin</h2>
-        <p style="font-size: 0.86rem; color: var(--muted); margin-bottom: 1rem;">
-          Masukkan PIN Admin untuk mengatur jadwal aktif per hari/sesi, menetapkan status Selesai/Revisi/Tidak Hadir, atau mereset data.
-        </p>
-        <div class="form-group">
-          <label for="adminPinInput">PIN Admin</label>
-          <input type="password" id="adminPinInput" placeholder="Masukkan PIN Admin" />
+    <!-- ==================== TAB ADMIN ==================== -->
+    <section id="sectionAdmin" class="hidden space-y-6">
+      <!-- Box Login Admin -->
+      <div id="adminLoginCard" class="bg-white rounded-2xl shadow-sm border border-slate-200 p-6 max-w-md mx-auto">
+        <h2 class="text-lg font-bold text-slate-800">🔐 Autentikasi Panel Dosen / Admin</h2>
+        <p class="text-xs text-slate-500 mt-1">Masukkan PIN Admin untuk mengatur sesi jadwal dan memantau antrian.</p>
+        <div class="mt-4 flex gap-2">
+          <input type="password" id="adminPinInput" placeholder="Masukkan PIN Admin"
+            onkeydown="if(event.key==='Enter') loginAdmin()"
+            class="flex-1 border border-slate-300 rounded-xl px-3.5 py-2 text-sm focus:ring-2 focus:ring-blue-500 outline-none" />
+          <button onclick="loginAdmin()" class="bg-blue-700 hover:bg-blue-800 text-white px-4 py-2 rounded-xl text-sm font-semibold">
+            Masuk
+          </button>
         </div>
-        <button type="button" class="btn btn-primary" onclick="loginAdmin()">Masuk ke Panel Admin</button>
       </div>
 
-      <div id="adminDashboardCard" class="hidden">
-        <!-- Card 1: Pengaturan Jadwal Harian (Pilih Tanggal & 5 Hari Kerja ke Depan) -->
-        <div class="card">
-          <div style="margin-bottom: 0.85rem;">
-            <h2 style="font-size: 1.08rem;">🗓️ Pengaturan Aktif / Nonaktif Jadwal Harian</h2>
-            <p style="font-size: 0.82rem; color: var(--muted);">
-              Geser tombol untuk mengaktifkan atau mematikan seluruh hari maupun sesi Pagi/Siang pada tanggal yang dipilih.
+      <!-- Konten Utama Admin -->
+      <div id="adminDashboard" class="hidden space-y-6">
+        <!-- Kontrol Aktif / Nonaktif Per Sesi -->
+        <div class="bg-white rounded-2xl shadow-sm border border-slate-200 p-5 md:p-6 space-y-5">
+          <div>
+            <h2 class="text-lg font-bold text-slate-800">🗓️ Pengaturan Aktif / Nonaktif Jadwal Per Sesi</h2>
+            <p class="text-xs text-slate-500 mt-0.5">
+              Klik chip sesi (misal <strong>S5</strong> atau <strong>S7</strong>) untuk menonaktifkan atau mengaktifkan slot waktu tertentu tanpa menutup seluruh hari.
             </p>
           </div>
 
-          <div class="schedule-manager-box">
-            <!-- Bar Pemilih Tanggal Spesifik -->
-            <div class="custom-date-bar">
-              <div style="display: flex; align-items: center; gap: 0.6rem; flex-wrap: wrap;">
-                <label for="adminCustomDateInput" style="margin-bottom: 0; font-size: 0.84rem;">Pilih Tanggal:</label>
-                <input type="date" id="adminCustomDateInput" style="width: auto; padding: 0.42rem 0.65rem; font-size: 0.86rem;" onchange="handleCustomDatePickerChange()" />
-                <span id="customDateDayName" style="font-size: 0.82rem; font-weight: 700; color: var(--primary);">-</span>
+          <!-- Editor Tanggal Pilihan -->
+          <div class="bg-slate-50 border border-slate-200 rounded-2xl p-4 space-y-4">
+            <div class="flex flex-wrap items-center justify-between gap-3">
+              <div class="flex flex-wrap items-center gap-3">
+                <label for="adminTanggalPicker" class="text-xs font-semibold text-slate-600">Pilih Tanggal:</label>
+                <input type="date" id="adminTanggalPicker" onchange="loadDataForDate(this.value)"
+                  class="border border-slate-300 bg-white rounded-lg px-3 py-1.5 text-sm font-medium" />
+                <span id="adminSelectedDateText" class="text-sm font-bold text-blue-700"></span>
               </div>
 
-              <div class="custom-date-toggles">
-                <div class="mini-toggle-group">
-                  <span>📅 Hari:</span>
-                  <label class="slide-switch">
-                    <input type="checkbox" id="customToggleDay" checked onchange="toggleDateSchedule(document.getElementById('adminCustomDateInput').value, 'dayActive', this.checked)" />
-                    <span class="slide-slider"></span>
-                  </label>
-                </div>
-
-                <div class="mini-toggle-group">
-                  <span>☀️ Pagi:</span>
-                  <label class="slide-switch">
-                    <input type="checkbox" id="customTogglePagi" checked onchange="toggleDateSchedule(document.getElementById('adminCustomDateInput').value, 'pagiActive', this.checked)" />
-                    <span class="slide-slider"></span>
-                  </label>
-                </div>
-
-                <div class="mini-toggle-group">
-                  <span>🌤️ Siang:</span>
-                  <label class="slide-switch">
-                    <input type="checkbox" id="customToggleSiang" checked onchange="toggleDateSchedule(document.getElementById('adminCustomDateInput').value, 'siangActive', this.checked)" />
-                    <span class="slide-slider"></span>
-                  </label>
-                </div>
-              </div>
-            </div>
-
-            <!-- Matriks Kontrol Cepat 5 Hari Kerja ke Depan (Senin - Jumat) -->
-            <div class="table-wrap">
-              <table class="weekly-ctrl-table">
-                <thead>
-                  <tr>
-                    <th>Hari &amp; Tanggal (5 Hari Kerja ke Depan)</th>
-                    <th>Status Hari</th>
-                    <th>☀️ Sesi Pagi</th>
-                    <th>🌤️ Sesi Siang</th>
-                  </tr>
-                </thead>
-                <tbody id="weeklyControlBody"></tbody>
-              </table>
-            </div>
-          </div>
-        </div>
-
-        <!-- Card 2: Daftar Antrian Hari Ini -->
-        <div class="card">
-          <div style="display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 0.75rem; margin-bottom: 1rem;">
-            <div>
-              <h2 style="font-size: 1.08rem;">📋 Daftar Antrian Hari Ini — Database Antrian UAS - Pemrograman Mobile Lanjut (MI)</h2>
-              <p style="font-size: 0.82rem; color: var(--muted);" id="adminDateSub">-</p>
-              <p style="font-size: 0.76rem; color: var(--muted); margin-top: 0.2rem;">
-                * <strong>Jika telat masuk 10 menit dari jadwal, maka hangus antriannya</strong> (ubah status ke <em>Tidak Hadir</em>). Mahasiswa dengan status <strong>Revisi</strong> atau <strong>Tidak Hadir</strong> diizinkan mengambil antrian kembali di hari kerja berikutnya.
-              </p>
-            </div>
-            <div style="display: flex; gap: 0.5rem; flex-wrap: wrap;">
-              <button type="button" class="btn btn-outline btn-sm" onclick="fetchQueueData()">🔄 Refresh</button>
-              <button type="button" class="btn btn-danger" onclick="resetTodayData()">🗑️ Reset Data Hari Ini</button>
-            </div>
-          </div>
-
-          <div class="table-wrap">
-            <table class="admin-table">
-              <thead>
-                <tr>
-                  <th class="wa-check-cell">
-                    <input type="checkbox" id="selectAllWaCheckbox" title="Pilih / Batalkan Semua Nomor WA" onchange="toggleSelectAllWa(this.checked)" />
-                  </th>
-                  <th>No</th>
-                  <th>Sesi &amp; Jam</th>
-                  <th>Mahasiswa</th>
-                  <th>Judul Projek</th>
-                  <th>WhatsApp</th>
-                  <th>Status</th>
-                  <th>Ubah Status</th>
-                </tr>
-              </thead>
-              <tbody id="adminTableBody">
-                <tr>
-                  <td colspan="8" style="text-align: center; color: var(--muted); padding: 1.5rem;">
-                    Belum ada data antrian hari ini.
-                  </td>
-                </tr>
-              </tbody>
-            </table>
-          </div>
-
-          <!-- Panel WA Blast Kustom ke Nomor Terpilih -->
-          <div class="wa-blast-box" id="waBlastBox">
-            <div class="wa-blast-header">
-              <div>
-                <h3 style="font-size: 1rem; color: #14532d;">📣 WA Blast Info Pengumpulan Projek</h3>
-                <p style="font-size: 0.8rem; color: #166534;">
-                  Centang mahasiswa pada tabel di atas, ketik kalimat pengumuman Anda sendiri, lalu kirim beruntun ke WhatsApp.
-                </p>
-              </div>
-              <span class="badge badge-done" id="waSelectedCountBadge" style="font-size: 0.82rem; padding: 0.3rem 0.7rem;">
-                Terpilih: 0 nomor WA
-              </span>
-            </div>
-
-            <!-- Pilihan Cepat Penerima -->
-            <div class="wa-quick-select">
-              <button type="button" class="chip-btn" onclick="selectWaRecipientsByFilter('all')">☑️ Pilih Semua</button>
-              <button type="button" class="chip-btn" onclick="selectWaRecipientsByFilter('Menunggu')">⏳ Hanya Menunggu</button>
-              <button type="button" class="chip-btn" onclick="selectWaRecipientsByFilter('Revisi')">🔄 Hanya Revisi</button>
-              <button type="button" class="chip-btn" onclick="selectWaRecipientsByFilter('Tidak Hadir')">❌ Hanya Tidak Hadir</button>
-              <button type="button" class="chip-btn" onclick="selectWaRecipientsByFilter('Pagi')">☀️ Sesi Pagi</button>
-              <button type="button" class="chip-btn" onclick="selectWaRecipientsByFilter('Siang')">🌤️ Sesi Siang</button>
-              <button type="button" class="chip-btn" onclick="selectWaRecipientsByFilter('none')">🧹 Bersihkan</button>
-            </div>
-
-            <!-- Nomor WA Tambahan Opsional -->
-            <div class="form-group" style="margin-bottom: 0.75rem;">
-              <label for="waExtraNumbersInput" style="font-size: 0.8rem; color: #14532d;">
-                Nomor WA Tambahan (Opsional — mis. Komisaris Tingkat, pisahkan dengan koma):
+              <!-- Master Switch Hari -->
+              <label class="inline-flex items-center gap-2 cursor-pointer bg-white px-3 py-1.5 rounded-xl border border-slate-200">
+                <span class="text-xs font-semibold text-slate-700">📅 Status Hari:</span>
+                <input type="checkbox" id="toggleDayActive" onchange="toggleSelectedDayActive(this.checked)" class="sr-only peer" />
+                <div class="w-10 h-5 bg-slate-300 peer-checked:bg-emerald-600 rounded-full relative transition after:content-[''] after:absolute after:top-0.5 after:left-0.5 after:bg-white after:w-4 after:h-4 after:rounded-full after:transition peer-checked:after:translate-x-5"></div>
+                <span id="labelDayActive" class="text-xs font-bold text-emerald-700">Aktif</span>
               </label>
-              <input
-                type="text"
-                id="waExtraNumbersInput"
-                placeholder="Contoh: 081234567890, 082198765432"
-                style="padding: 0.5rem 0.75rem; font-size: 0.84rem; border-color: #86efac;"
-                oninput="updateWaBlastSummaryAndPreview()"
-              />
             </div>
 
-            <!-- Editor Kalimat Sendiri + Sisipan Variabel Otomatis -->
-            <div class="form-group" style="margin-bottom: 0.5rem;">
-              <div style="display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 0.4rem; margin-bottom: 0.35rem;">
-                <label for="waBlastMessage" style="margin-bottom: 0; font-size: 0.84rem; color: #14532d;">
-                  Isi Kalimat Pengumuman WhatsApp:
-                </label>
-                <div style="display: flex; gap: 0.35rem; flex-wrap: wrap;">
-                  <button type="button" class="chip-btn" onclick="applyWaPreset('info')">📝 Contoh Info UAS</button>
-                  <button type="button" class="chip-btn" onclick="applyWaPreset('revisi')">🔄 Contoh Info Revisi</button>
-                  <button type="button" class="chip-btn" onclick="clearWaMessageText()">🗑️ Kosongkan</button>
-                </div>
-              </div>
-
-              <textarea
-                id="waBlastMessage"
-                class="wa-textarea"
-                placeholder="Ketik kalimat info pengumpulan projek Anda di sini... Anda juga bisa klik variabel di bawah agar nama, nomor antrian, atau jam terisi otomatis."
-                oninput="updateWaBlastSummaryAndPreview()"
-              >Halo {nama} ({nim}), informasi terkait pengumpulan Projek UAS Pemrograman Mobile Lanjut ({judul_projek}): jadwal antrian Anda adalah Nomor {no_antrian} pada Sesi {sesi} ({jam}). Harap hadir 10 menit sebelum jadwal dengan aplikasi/emulator siap dijalankan. Perhatian: jika telat masuk 10 menit dari jadwal, maka hangus antriannya. Terima kasih.</textarea>
-
-              <div style="display: flex; align-items: center; flex-wrap: wrap; gap: 0.35rem; margin-top: 0.45rem;">
-                <span style="font-size: 0.74rem; font-weight: 700; color: #166534;">Sisipkan variabel otomatis:</span>
-                <button type="button" class="chip-var" onclick="insertWaVariable('{nama}')">{nama}</button>
-                <button type="button" class="chip-var" onclick="insertWaVariable('{nim}')">{nim}</button>
-                <button type="button" class="chip-var" onclick="insertWaVariable('{no_antrian}')">{no_antrian}</button>
-                <button type="button" class="chip-var" onclick="insertWaVariable('{sesi}')">{sesi}</button>
-                <button type="button" class="chip-var" onclick="insertWaVariable('{jam}')">{jam}</button>
-                <button type="button" class="chip-var" onclick="insertWaVariable('{judul_projek}')">{judul_projek}</button>
-                <button type="button" class="chip-var" onclick="insertWaVariable('{tanggal}')">{tanggal}</button>
-                <button type="button" class="chip-var" onclick="insertWaVariable('{status}')">{status}</button>
-              </div>
-            </div>
-
-            <!-- Live Preview Pesan -->
-            <div class="wa-preview-box">
-              <div style="font-size: 0.72rem; font-weight: 700; color: #15803d; margin-bottom: 0.25rem;">
-                👁️ Pratinjau Pesan (Contoh pada Penerima Pertama):
-              </div>
-              <div id="waBlastPreviewText">-</div>
-            </div>
-
-            <!-- Tombol Aksi Utama WA Blast -->
-            <div style="display: grid; grid-template-columns: 2fr 1fr; gap: 0.6rem; margin-top: 0.85rem;">
-              <button type="button" class="btn btn-wa" id="startWaBlastBtn" onclick="prepareWaBlastQueue()">
-                🚀 Siapkan &amp; Mulai WA Blast (0 Nomor)
-              </button>
-              <button type="button" class="btn btn-outline" id="copyWaNumbersBtn" onclick="copySelectedWaNumbers()">
-                📋 Salin Nomor WA
-              </button>
-            </div>
-
-            <!-- Panel Eksekusi Antrian Kirim WA Blast (Anti-Popup-Blocker) -->
-            <div id="waBlastRunnerPanel" class="wa-runner-panel hidden">
-              <div style="display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 0.5rem;">
-                <div>
-                  <strong style="font-size: 0.92rem; color: #14532d;">📤 Antrian Pengiriman WhatsApp</strong>
-                  <div id="waBlastProgressLabel" style="font-size: 0.78rem; color: var(--muted);">Terkirim: 0 / 0</div>
-                </div>
-                <button type="button" class="btn btn-outline btn-sm" onclick="closeWaBlastRunner()">✕ Tutup Antrian</button>
-              </div>
-
-              <div id="waBlastCurrentAction" style="margin-top: 0.75rem;"></div>
-              <div id="waBlastRunnerList" class="wa-runner-list"></div>
-            </div>
-          </div>
-        </div>
-      </div>
-    </div>
-  </div>
-
-  <script>
-    /**
-     * =========================================================================
-     * KONFIGURASI UTAMA APLIKASI (FINAL)
-     * Terhubung ke Spreadsheet: "Database Antrian UAS - Pemrograman Mobile Lanjut (MI)"
-     * =========================================================================
-     */
-    const CONFIG = {
-      // 1. URL WEB APP GOOGLE APPS SCRIPT:
-      APPS_SCRIPT_URL: "https://script.google.com/macros/s/AKfycbyWQ_3-J4MdtPkDFcd6K_ZsPZtxVRCr0gOUKoAoz7W-NxTxXCZbPwzbtebL7C2kYo2t/exec",
-
-      // 2. NOMOR WHATSAPP DOSEN / ASISTEN LAB UNTUK KONFIRMASI OTOMATIS (format 628...):
-      ADMIN_WA_NUMBER: "6282274989179",
-
-      // 3. KUNCI 1 PERANGKAT = 1 NIM PER HARI (ANTI TITIP ABSEN):
-      ENABLE_DEVICE_LOCK: true,
-
-      // Jam buka dan tutup form setiap hari kerja (Senin-Jumat)
-      OPEN_HOUR: 5,   // 05.00 WIB
-      CLOSE_HOUR: 9,  // 09.00 WIB
-
-      // 4. PIN ADMIN (samakan dengan ADMIN_PIN di Code.gs):
-      ADMIN_PIN: "2834syahrialsyah",
-
-      // Nonaktif di mode produksi agar bar simulasi waktu tersembunyi
-      ALLOW_TIME_SIMULATION: false
-    };
-
-    let appState = {
-      queues: [],
-      scheduleControlsMap: {},
-      updatingStatusMap: {},
-      selectedWaIds: [],
-      waBlastItems: [],
-      simTime: "realtime",
-      adminPinVerified: "",
-      selectedSlotJam: "",
-      lastRenderedSlotSignature: "",
-      lastRenderedControlSignature: "",
-      lastRenderedTableSignature: "",
-      currentReceipt: null,
-      latestWaMessage: ""
-    };
-
-    function formatWaForLink(raw) {
-      let digits = String(raw || "").replace(/\D/g, "");
-      if (!digits) return "";
-      if (digits.startsWith("6208")) digits = "628" + digits.slice(4);
-      else if (digits.startsWith("0")) digits = "62" + digits.slice(1);
-      else if (digits.startsWith("8")) digits = "62" + digits;
-      return digits;
-    }
-
-    function formatWaForDisplay(raw) {
-      let digits = String(raw || "").replace(/\D/g, "");
-      if (!digits) return "";
-      if (digits.startsWith("6208")) digits = "08" + digits.slice(4);
-      else if (digits.startsWith("62")) digits = "0" + digits.slice(2);
-      else if (digits.startsWith("8")) digits = "0" + digits;
-      return digits;
-    }
-
-    function isWeekendIsoDate(isoDate) {
-      const parsed = new Date(isoDate + "T12:00:00");
-      if (isNaN(parsed.getTime())) return false;
-      const day = parsed.getDay();
-      return day === 0 || day === 6;
-    }
-
-    function getControlForDate(isoDate) {
-      if (isWeekendIsoDate(isoDate)) {
-        return { dayActive: false, pagiActive: false, siangActive: false };
-      }
-      const found = appState.scheduleControlsMap[isoDate];
-      if (!found) {
-        return { dayActive: true, pagiActive: true, siangActive: true };
-      }
-      return {
-        dayActive: found.dayActive !== undefined ? Boolean(found.dayActive) : true,
-        pagiActive: found.pagiActive !== false,
-        siangActive: found.siangActive !== false
-      };
-    }
-
-    /**
-     * =========================================================================
-     * MANAJEMEN IDENTITAS PERANGKAT (DEVICE ID & ANTI-TITIP-ABSEN)
-     * =========================================================================
-     */
-    function setCookie(name, value, days) {
-      const expires = new Date(Date.now() + days * 864e5).toUTCString();
-      document.cookie = `${name}=${encodeURIComponent(value)}; expires=${expires}; path=/; SameSite=Lax`;
-    }
-
-    function getCookie(name) {
-      const match = document.cookie.match(new RegExp("(^| )" + name + "=([^;]+)"));
-      return match ? decodeURIComponent(match[2]) : null;
-    }
-
-    function getOrCreateDeviceId() {
-      const KEY = "uas_pml_device_id";
-      let devId = localStorage.getItem(KEY) || getCookie(KEY);
-
-      if (!devId) {
-        const randomPart = (typeof crypto !== "undefined" && crypto.randomUUID)
-          ? crypto.randomUUID()
-          : `${Date.now().toString(36)}-${Math.random().toString(36).substring(2, 12)}`;
-        devId = `DEV-${randomPart}`;
-      }
-
-      localStorage.setItem(KEY, devId);
-      setCookie(KEY, devId, 365);
-      return devId;
-    }
-
-    const DEVICE_ID = getOrCreateDeviceId();
-
-    function saveDeviceDailyLock(isoDate, receipt) {
-      if (!CONFIG.ENABLE_DEVICE_LOCK) return;
-      const lockKey = "uas_pml_lock_" + isoDate;
-      localStorage.setItem(lockKey, JSON.stringify(receipt));
-      setCookie(lockKey, receipt.nim, 1);
-    }
-
-    function getDeviceDailyLock(isoDate) {
-      if (!CONFIG.ENABLE_DEVICE_LOCK) return null;
-
-      const fromServer = appState.queues.find(q => q.deviceId && q.deviceId === DEVICE_ID);
-      if (fromServer) {
-        saveDeviceDailyLock(isoDate, fromServer);
-        return fromServer;
-      }
-
-      const lockKey = "uas_pml_lock_" + isoDate;
-      const raw = localStorage.getItem(lockKey);
-      if (raw) {
-        try {
-          const parsed = JSON.parse(raw);
-          if (isSheetsConfigured() && appState.queues.length === 0) {
-            localStorage.removeItem(lockKey);
-            setCookie(lockKey, "", -1);
-            return null;
-          }
-          return parsed;
-        } catch (_) {
-          return null;
-        }
-      }
-
-      const cookieNim = getCookie(lockKey);
-      if (cookieNim) {
-        const matched = appState.queues.find(q => q.nim === cookieNim);
-        return matched || { nim: cookieNim, noAntrian: "-", nama: "Terdaftar dari perangkat ini" };
-      }
-
-      return null;
-    }
-
-    function clearDeviceDailyLock(isoDate) {
-      const lockKey = "uas_pml_lock_" + isoDate;
-      localStorage.removeItem(lockKey);
-      setCookie(lockKey, "", -1);
-    }
-
-    /**
-     * =========================================================================
-     * WAKTU & DEFINISI SLOT JAM (30 MENIT/SLOT) — SEMUA HARI MULAI 09.30 WIB
-     * - Senin–Kamis (10 Slot):
-     *   Pagi : 09.30 – 12.00 WIB (5 slot)
-     *   Siang: 13.30 – 15.30 WIB (4 slot), istirahat sholat 15.30 – 16.30, lanjut 16.30 – 17.00 WIB (1 slot)
-     * - Jumat (6 Slot):
-     *   Pagi : 09.30 – 11.00 WIB (3 slot)
-     *   Siang: 14.30 – 15.30 WIB (2 slot), istirahat sholat 15.30 – 16.30, lanjut 16.30 – 17.00 WIB (1 slot)
-     * =========================================================================
-     */
-    function getEffectiveNow() {
-      const now = new Date();
-      const jakartaStr = now.toLocaleString("en-US", { timeZone: "Asia/Jakarta" });
-      const wibDate = new Date(jakartaStr);
-
-      if (CONFIG.ALLOW_TIME_SIMULATION && appState.simTime !== "realtime") {
-        const [hh, mm] = appState.simTime.split(":").map(Number);
-        wibDate.setHours(hh, mm, 0, 0);
-      }
-      return wibDate;
-    }
-
-    function getFormattedDates(dateObj) {
-      const yyyy = dateObj.getFullYear();
-      const mm = String(dateObj.getMonth() + 1).padStart(2, "0");
-      const dd = String(dateObj.getDate()).padStart(2, "0");
-      const isoDate = `${yyyy}-${mm}-${dd}`;
-
-      const namaHari = ["Minggu", "Senin", "Selasa", "Rabu", "Kamis", "Jumat", "Sabtu"];
-      const namaBulan = [
-        "Januari", "Februari", "Maret", "April", "Mei", "Juni",
-        "Juli", "Agustus", "September", "Oktober", "November", "Desember"
-      ];
-      const dayIndex = dateObj.getDay();
-      const dayName = namaHari[dayIndex];
-      const indoDate = `${dayName}, ${dateObj.getDate()} ${namaBulan[dateObj.getMonth()]} ${yyyy}`;
-
-      return {
-        isoDate,
-        indoDate,
-        dayName,
-        isFriday: dayIndex === 5,
-        isWeekend: dayIndex === 0 || dayIndex === 6
-      };
-    }
-
-    function formatMin(m) {
-      return `${String(Math.floor(m / 60)).padStart(2, "0")}.${String(m % 60).padStart(2, "0")}`;
-    }
-
-    function getSlotDefinitions(isFriday) {
-      const slotDuration = 30;
-      const slots = [];
-      let queueCounter = 1;
-
-      // Sesi Pagi: Semua hari dimulai pukul 09.30 WIB
-      const pagiQuota = isFriday ? 3 : 5;
-      const pagiStart = 9 * 60 + 30; // 09.30 WIB
-
-      for (let i = 0; i < pagiQuota; i++) {
-        const start = pagiStart + (i * slotDuration);
-        const end = start + slotDuration;
-        slots.push({
-          noAntrian: queueCounter++,
-          sesi: "Pagi",
-          jam: `${formatMin(start)} – ${formatMin(end)} WIB`
-        });
-      }
-
-      // Sesi Siang (istirahat sholat Ashar 15.30 - 16.30 WIB di semua hari, selesai pukul 17.00 WIB)
-      const siangQuota = isFriday ? 3 : 5;
-      const siangBlok1Start = isFriday ? (14 * 60 + 30) : (13 * 60 + 30);
-      const siangBlok1Count = isFriday ? 2 : 4;
-
-      for (let i = 0; i < siangBlok1Count; i++) {
-        const start = siangBlok1Start + (i * slotDuration);
-        const end = start + slotDuration;
-        slots.push({
-          noAntrian: queueCounter++,
-          sesi: "Siang",
-          jam: `${formatMin(start)} – ${formatMin(end)} WIB`,
-          breakAfter: i === (siangBlok1Count - 1) ? "🕌 Istirahat Sholat Ashar (15.30 – 16.30 WIB)" : ""
-        });
-      }
-
-      const siangBlok2Start = 16 * 60 + 30;
-      for (let i = 0; i < 1; i++) {
-        const start = siangBlok2Start + (i * slotDuration);
-        const end = start + slotDuration;
-        slots.push({
-          noAntrian: queueCounter++,
-          sesi: "Siang",
-          jam: `${formatMin(start)} – ${formatMin(end)} WIB`
-        });
-      }
-
-      return {
-        pagiQuota,
-        siangQuota,
-        pagiLabel: isFriday ? "09.30 – 11.00 WIB" : "09.30 – 12.00 WIB",
-        siangLabel: isFriday ? "14.30 – 15.30 & 16.30 – 17.00 WIB" : "13.30 – 15.30 & 16.30 – 17.00 WIB",
-        slots
-      };
-    }
-
-    function isSheetsConfigured() {
-      return CONFIG.APPS_SCRIPT_URL && CONFIG.APPS_SCRIPT_URL.startsWith("https://script.google.com/");
-    }
-
-    /**
-     * =========================================================================
-     * KOMUNIKASI DATA (GOOGLE SPREADSHEET + FALLBACK LOCALSTORAGE)
-     * =========================================================================
-     */
-    function getLocalAllQueuesHistory() {
-      const all = [];
-      for (let i = 0; i < localStorage.length; i++) {
-        const k = localStorage.key(i);
-        if (k && k.startsWith("uas_antrian_")) {
-          try {
-            const arr = JSON.parse(localStorage.getItem(k) || "[]");
-            if (Array.isArray(arr)) all.push(...arr);
-          } catch (_) {}
-        }
-      }
-      return all;
-    }
-
-    async function fetchQueueData() {
-      const now = getEffectiveNow();
-      const { isoDate } = getFormattedDates(now);
-
-      if (isSheetsConfigured()) {
-        document.getElementById("storageModeBadge").textContent = "Storage: Google Spreadsheet 🟢";
-        try {
-          const res = await fetch(CONFIG.APPS_SCRIPT_URL);
-          const data = await res.json();
-          if (data.success) {
-            appState.queues = data.queues || [];
-            if (data.scheduleControlsMap) {
-              appState.scheduleControlsMap = data.scheduleControlsMap;
-            } else if (data.scheduleControl) {
-              appState.scheduleControlsMap[isoDate] = data.scheduleControl;
-            }
-            appState.lastRenderedSlotSignature = "";
-            appState.lastRenderedControlSignature = "";
-            appState.lastRenderedTableSignature = "";
-            renderUI();
-            return;
-          }
-        } catch (err) {
-          console.error("Gagal memuat dari Google Sheets:", err);
-        }
-      } else {
-        document.getElementById("storageModeBadge").textContent = "Storage: Demo Lokal 🟡";
-        const raw = localStorage.getItem("uas_antrian_" + isoDate);
-        appState.queues = raw ? JSON.parse(raw) : [];
-
-        const rawMap = localStorage.getItem("uas_ctrl_map");
-        if (rawMap) {
-          appState.scheduleControlsMap = JSON.parse(rawMap);
-        }
-        appState.lastRenderedSlotSignature = "";
-        appState.lastRenderedControlSignature = "";
-        appState.lastRenderedTableSignature = "";
-        renderUI();
-      }
-    }
-
-    async function submitQueueData(payload) {
-      const now = getEffectiveNow();
-      const { isoDate, isFriday, isWeekend } = getFormattedDates(now);
-
-      const existingDeviceRec = getDeviceDailyLock(isoDate);
-      if (existingDeviceRec) {
-        return {
-          success: false,
-          message: `Perangkat ini sudah digunakan hari ini untuk NIM ${existingDeviceRec.nim}. Satu perangkat hanya dapat mendaftarkan 1 NIM per hari.`
-        };
-      }
-
-      if (isSheetsConfigured()) {
-        const res = await fetch(CONFIG.APPS_SCRIPT_URL, {
-          method: "POST",
-          body: JSON.stringify({
-            action: "register",
-            demoBypass: appState.simTime !== "realtime",
-            deviceId: DEVICE_ID,
-            ...payload
-          })
-        });
-        return await res.json();
-      }
-
-      const ctrl = getControlForDate(isoDate);
-      if (!ctrl.dayActive) {
-        return {
-          success: false,
-          message: isWeekend
-            ? "Tidak ada jadwal pengumpulan pada hari Sabtu & Minggu (jadwal kampus Senin – Jumat)."
-            : "Pengambilan antrian hari ini sedang dinonaktifkan oleh Dosen/Admin."
-        };
-      }
-
-      const slotInfo = getSlotDefinitions(isFriday);
-      if (appState.queues.some(q => q.nim === payload.nim)) {
-        return { success: false, message: `NIM ${payload.nim} sudah terdaftar dalam antrian hari ini.` };
-      }
-
-      const prevCompleted = getLocalAllQueuesHistory().find(
-        q => q.nim === payload.nim && q.tanggal !== isoDate && q.status === "Selesai"
-      );
-      if (prevCompleted) {
-        return {
-          success: false,
-          message: `NIM ${payload.nim} sudah berstatus SELESAI pada tanggal ${prevCompleted.tanggal} dan tidak perlu mengambil antrian lagi.`
-        };
-      }
-
-      if (CONFIG.ENABLE_DEVICE_LOCK && appState.queues.some(q => q.deviceId === DEVICE_ID)) {
-        return { success: false, message: "Perangkat ini sudah mendaftarkan NIM lain hari ini." };
-      }
-
-      const chosenSlot = slotInfo.slots.find(s => s.jam === payload.estimasiJam);
-      if (!chosenSlot) {
-        return { success: false, message: "Slot jam tidak valid." };
-      }
-      if (chosenSlot.sesi === "Pagi" && !ctrl.pagiActive) {
-        return { success: false, message: "Sesi Pagi sedang dinonaktifkan oleh Dosen/Admin." };
-      }
-      if (chosenSlot.sesi === "Siang" && !ctrl.siangActive) {
-        return { success: false, message: "Sesi Siang sedang dinonaktifkan oleh Dosen/Admin." };
-      }
-      if (appState.queues.some(q => q.estimasiJam === chosenSlot.jam)) {
-        return { success: false, message: `Slot jam ${chosenSlot.jam} sudah terisi. Pilih slot lain.` };
-      }
-
-      const noAntrian = chosenSlot.noAntrian;
-      const timestamp = now.toLocaleString("id-ID");
-      const idStruk = `UAS-${isoDate.replace(/-/g, "")}-${String(noAntrian).padStart(2, "0")}`;
-
-      const receipt = {
-        idStruk,
-        timestamp,
-        tanggal: isoDate,
-        noAntrian,
-        sesi: chosenSlot.sesi,
-        estimasiJam: chosenSlot.jam,
-        nim: payload.nim,
-        nama: payload.nama,
-        judulProjek: payload.judulProjek,
-        noWa: payload.noWa,
-        status: "Menunggu",
-        deviceId: DEVICE_ID
-      };
-
-      appState.queues.push(receipt);
-      appState.queues.sort((a, b) => a.noAntrian - b.noAntrian);
-      localStorage.setItem("uas_antrian_" + isoDate, JSON.stringify(appState.queues));
-      return { success: true, receipt };
-    }
-
-    /**
-     * =========================================================================
-     * RENDER SLOT JAM MANDIRI & STATUS FORM
-     * =========================================================================
-     */
-    function isSlotSelectable(slot, takenSet, ctrl, isFormLocked) {
-      if (isFormLocked) return false;
-      if (!ctrl.dayActive) return false;
-      if (slot.sesi === "Pagi" && !ctrl.pagiActive) return false;
-      if (slot.sesi === "Siang" && !ctrl.siangActive) return false;
-      if (takenSet.has(slot.jam)) return false;
-      return true;
-    }
-
-    function renderSlotPickers(slotInfo, ctrl, isFormLocked) {
-      const takenSet = new Set(appState.queues.map(q => q.estimasiJam.trim()));
-      const selectableSlots = slotInfo.slots.filter(s => isSlotSelectable(s, takenSet, ctrl, isFormLocked));
-
-      if (!appState.selectedSlotJam || !selectableSlots.some(s => s.jam === appState.selectedSlotJam)) {
-        appState.selectedSlotJam = selectableSlots.length > 0 ? selectableSlots[0].jam : "";
-      }
-
-      const signature = JSON.stringify({
-        slots: slotInfo.slots.map(s => s.jam),
-        taken: Array.from(takenSet),
-        ctrl,
-        selected: appState.selectedSlotJam,
-        locked: isFormLocked
-      });
-
-      if (signature === appState.lastRenderedSlotSignature) return;
-      appState.lastRenderedSlotSignature = signature;
-
-      document.getElementById("groupBoxPagi").classList.toggle("session-off", !ctrl.dayActive || !ctrl.pagiActive);
-      document.getElementById("groupBoxSiang").classList.toggle("session-off", !ctrl.dayActive || !ctrl.siangActive);
-
-      const buildGridHtml = (sesiName) => {
-        const isSessionActive = ctrl.dayActive && (sesiName === "Pagi" ? ctrl.pagiActive : ctrl.siangActive);
-
-        return slotInfo.slots
-          .filter(s => s.sesi === sesiName)
-          .map(slot => {
-            const isBooked = takenSet.has(slot.jam);
-            const isDisabled = !isSessionActive || isBooked || isFormLocked;
-            const isSelected = !isDisabled && appState.selectedSlotJam === slot.jam;
-            const noFmt = "#" + String(slot.noAntrian).padStart(2, "0");
-
-            let badgeClass = "open";
-            let badgeText = "Tersedia";
-            if (!isSessionActive) {
-              badgeClass = "off";
-              badgeText = "Nonaktif";
-            } else if (isBooked) {
-              badgeClass = "booked";
-              badgeText = "Terisi";
-            }
-
-            const cardHtml = `
-              <label class="slot-card ${isSelected ? "selected" : ""} ${isDisabled ? "disabled" : ""}" data-jam="${slot.jam}">
-                <input type="radio" name="estimasiJam" value="${slot.jam}" ${isSelected ? "checked" : ""} ${isDisabled ? "disabled" : ""} />
-                <div class="slot-left">
-                  <span class="slot-num">${noFmt}</span>
-                  <span class="slot-time">${slot.jam.replace(" WIB", "")}</span>
-                </div>
-                <span class="slot-badge ${badgeClass}">${badgeText}</span>
-              </label>
-            `;
-
-            const breakHtml = slot.breakAfter
-              ? `<div class="slot-break-divider">${slot.breakAfter}</div>`
-              : "";
-
-            return cardHtml + breakHtml;
-          })
-          .join("");
-      };
-
-      document.getElementById("slotGridPagi").innerHTML = buildGridHtml("Pagi");
-      document.getElementById("slotGridSiang").innerHTML = buildGridHtml("Siang");
-
-      document.querySelectorAll(".slot-card").forEach(card => {
-        card.addEventListener("click", () => {
-          if (card.classList.contains("disabled")) return;
-          appState.selectedSlotJam = card.getAttribute("data-jam");
-          renderSlotPickers(slotInfo, ctrl, isFormLocked);
-        });
-      });
-    }
-
-    function renderUI() {
-      const now = getEffectiveNow();
-      const { isoDate, indoDate, isFriday, isWeekend } = getFormattedDates(now);
-      const slotInfo = getSlotDefinitions(isFriday);
-      const ctrl = getControlForDate(isoDate);
-
-      let dateTag = "";
-      if (isWeekend) dateTag = " (Akhir Pekan — Libur Kampus)";
-      else if (isFriday) dateTag = " (Jadwal Khusus Jumat)";
-
-      document.getElementById("displayTanggal").textContent = indoDate + dateTag;
-      document.getElementById("adminDateSub").textContent = indoDate;
-      document.getElementById("displayJam").textContent =
-        `${String(now.getHours()).padStart(2, "0")}:${String(now.getMinutes()).padStart(2, "0")}:${String(now.getSeconds()).padStart(2, "0")} WIB`;
-
-      const pagiUsed = appState.queues.filter(q => q.sesi === "Pagi").length;
-      const siangUsed = appState.queues.filter(q => q.sesi === "Siang").length;
-
-      const activeMaxQuota = !ctrl.dayActive
-        ? 0
-        : (ctrl.pagiActive ? slotInfo.pagiQuota : 0) + (ctrl.siangActive ? slotInfo.siangQuota : 0);
-
-      const pagiRemaining = (ctrl.dayActive && ctrl.pagiActive) ? Math.max(0, slotInfo.pagiQuota - pagiUsed) : 0;
-      const siangRemaining = (ctrl.dayActive && ctrl.siangActive) ? Math.max(0, slotInfo.siangQuota - siangUsed) : 0;
-      const sisaAktif = pagiRemaining + siangRemaining;
-
-      document.getElementById("boxStatTotal").classList.toggle("off", !ctrl.dayActive);
-      document.getElementById("statSisaTotal").textContent = ctrl.dayActive ? `${sisaAktif} / ${activeMaxQuota}` : "Nonaktif";
-      document.getElementById("subTotalInfo").textContent = ctrl.dayActive ? "Kuota sesi aktif hari ini" : (isWeekend ? "Akhir pekan (Tutup)" : "Ditutup oleh Admin");
-
-      document.getElementById("boxStatPagi").classList.toggle("off", !ctrl.dayActive || !ctrl.pagiActive);
-      document.getElementById("statPagi").textContent = (ctrl.dayActive && ctrl.pagiActive) ? `${pagiUsed} / ${slotInfo.pagiQuota}` : "Nonaktif";
-      document.getElementById("subPagiTime").textContent = slotInfo.pagiLabel;
-
-      document.getElementById("boxStatSiang").classList.toggle("off", !ctrl.dayActive || !ctrl.siangActive);
-      document.getElementById("statSiang").textContent = (ctrl.dayActive && ctrl.siangActive) ? `${siangUsed} / ${slotInfo.siangQuota}` : "Nonaktif";
-      document.getElementById("subSiangTime").textContent = slotInfo.siangLabel;
-
-      document.getElementById("lblGroupPagi").textContent = slotInfo.pagiLabel + (!ctrl.pagiActive ? " (Nonaktif)" : "");
-      document.getElementById("lblGroupSiang").textContent = slotInfo.siangLabel + (!ctrl.siangActive ? " (Nonaktif)" : "");
-
-      renderAdminScheduleControls(now, isoDate);
-
-      const hour = now.getHours();
-      const banner = document.getElementById("statusBanner");
-      const bannerTitle = document.getElementById("bannerTitle");
-      const bannerDesc = document.getElementById("bannerDesc");
-      const existingActionBox = document.getElementById("existingReceiptAction");
-      const deviceLockData = getDeviceDailyLock(isoDate);
-
-      let isLocked = false;
-      existingActionBox.classList.add("hidden");
-
-      if (!ctrl.dayActive || (!ctrl.pagiActive && !ctrl.siangActive)) {
-        isLocked = true;
-        banner.className = "alert alert-danger";
-        if (isWeekend && !ctrl.dayActive) {
-          bannerTitle.textContent = "🚫 Tidak Ada Jadwal Kampus (Sabtu & Minggu Libur)";
-          bannerDesc.textContent = "Pengumpulan projek UAS hanya dilaksanakan pada hari kerja (Senin – Jumat) saat dosen berada di kampus.";
-        } else {
-          bannerTitle.textContent = "🚫 Pendaftaran Antrian Hari Ini Dinonaktifkan";
-          bannerDesc.textContent = "Dosen/Admin menonaktifkan pengambilan nomor antrian untuk hari atau sesi ini.";
-        }
-      } else if (deviceLockData) {
-        isLocked = true;
-        const st = deviceLockData.status || "Menunggu";
-        if (st === "Revisi") {
-          banner.className = "alert alert-warning";
-          bannerTitle.textContent = "🔄 Status Antrian Hari Ini: REVISI";
-          bannerDesc.textContent = `Antrian #${String(deviceLockData.noAntrian).padStart(2, "0")} (${deviceLockData.nim}) berstatus Revisi. Silakan perbaiki projek Anda dan ambil antrian kembali pada jadwal hari kerja berikutnya.`;
-        } else if (st === "Tidak Hadir") {
-          banner.className = "alert alert-danger";
-          bannerTitle.textContent = "❌ Status Antrian Hari Ini: TIDAK HADIR";
-          bannerDesc.textContent = `Antrian #${String(deviceLockData.noAntrian).padStart(2, "0")} (${deviceLockData.nim}) tercatat Tidak Hadir. Anda dapat mengambil nomor antrian kembali pada jadwal hari kerja berikutnya.`;
-        } else if (st === "Selesai") {
-          banner.className = "alert alert-success";
-          bannerTitle.textContent = "✅ Status Antrian Hari Ini: SELESAI";
-          bannerDesc.textContent = `Selamat! Pengumpulan projek UAS untuk NIM ${deviceLockData.nim} telah dinyatakan Selesai.`;
-        } else {
-          banner.className = "alert alert-info";
-          bannerTitle.textContent = "🔒 Perangkat Ini Sudah Terdaftar Hari Ini";
-          bannerDesc.textContent = `Perangkat ini telah mengambil Nomor Antrian #${String(deviceLockData.noAntrian).padStart(2, "0")} (${deviceLockData.estimasiJam || ""}) untuk NIM ${deviceLockData.nim}. Satu perangkat hanya diperbolehkan mendaftarkan 1 NIM per hari.`;
-        }
-        if (deviceLockData.idStruk) {
-          existingActionBox.classList.remove("hidden");
-        }
-      } else if (sisaAktif <= 0) {
-        isLocked = true;
-        banner.className = "alert alert-danger";
-        bannerTitle.textContent = "🚫 Kuota Sesi Aktif Hari Ini Sudah Penuh";
-        bannerDesc.textContent = "Seluruh slot jam yang dibuka hari ini telah terisi. Silakan mendaftar pada jadwal hari kerja berikutnya.";
-      } else if (hour < CONFIG.OPEN_HOUR) {
-        isLocked = true;
-        banner.className = "alert alert-warning";
-        bannerTitle.textContent = "⏳ Pendaftaran Belum Dibuka";
-        bannerDesc.textContent = "Formulir pengambilan nomor antrian hanya dibuka pada hari kerja (Senin – Jumat) pukul 05.00 – 09.00 WIB.";
-      } else if (hour >= CONFIG.CLOSE_HOUR) {
-        isLocked = true;
-        banner.className = "alert alert-danger";
-        bannerTitle.textContent = "🔒 Pendaftaran Sudah Ditutup";
-        bannerDesc.textContent = "Batas waktu pengisian formulir antrian (05.00 – 09.00 WIB) untuk hari ini telah berakhir.";
-      } else {
-        isLocked = false;
-        const maxNoFmt = "#" + String(activeMaxQuota).padStart(2, "0");
-        banner.className = "alert alert-success";
-        bannerTitle.textContent = "🟢 Pendaftaran Antrian Sedang Dibuka (05.00 – 09.00 WIB)";
-        bannerDesc.textContent = `Tersedia ${sisaAktif} slot jam lagi hari ini (30 menit/mahasiswa). Nomor antrian (#01–${maxNoFmt}) otomatis menyesuaikan urutan slot jam yang Anda pilih.`;
-      }
-
-      renderSlotPickers(slotInfo, ctrl, isLocked);
-      setFormDisabled(isLocked);
-      renderAdminTable();
-    }
-
-    function setFormDisabled(disabled) {
-      const formElements = document.querySelectorAll("#queueForm input:not([type='radio']), #queueForm button");
-      formElements.forEach(el => {
-        el.disabled = disabled;
-      });
-    }
-
-    /**
-     * =========================================================================
-     * VALIDASI & SUBMIT FORMULIR
-     * =========================================================================
-     */
-    document.getElementById("queueForm").addEventListener("submit", async (e) => {
-      e.preventDefault();
-
-      const nama = document.getElementById("nama").value.trim();
-      const nim = document.getElementById("nim").value.trim();
-      const judulProjek = document.getElementById("judulProjek").value.trim();
-      const rawWaInput = document.getElementById("noWa").value.trim();
-      const cleanedWaDigits = rawWaInput.replace(/\D/g, "");
-      const noWa = formatWaForDisplay(cleanedWaDigits);
-      const slotRadio = document.querySelector("input[name='estimasiJam']:checked");
-
-      let valid = true;
-      const showErr = (id, condition) => {
-        document.getElementById(id).style.display = condition ? "block" : "none";
-        if (condition) valid = false;
-      };
-
-      showErr("errNama", nama.length < 3);
-      showErr("errNim", !/^\d{8,15}$/.test(nim));
-      showErr("errJudul", judulProjek.length < 5);
-      showErr("errWa", !/^(08|628|8)\d{8,12}$/.test(cleanedWaDigits));
-      showErr("errSlot", !slotRadio || slotRadio.disabled);
-
-      if (!valid) return;
-
-      const submitBtn = document.getElementById("submitBtn");
-      submitBtn.disabled = true;
-      submitBtn.textContent = "⏳ Menyimpan ke Google Spreadsheet...";
-
-      try {
-        const result = await submitQueueData({
-          nama,
-          nim,
-          judulProjek,
-          noWa,
-          estimasiJam: slotRadio.value
-        });
-
-        if (!result.success) {
-          alert("⚠️ " + result.message);
-          await fetchQueueData();
-          return;
-        }
-
-        saveDeviceDailyLock(result.receipt.tanggal, result.receipt);
-        showReceipt(result.receipt);
-        document.getElementById("queueForm").reset();
-        await fetchQueueData();
-      } catch (err) {
-        alert("Gagal terhubung ke server: " + err.message);
-      } finally {
-        submitBtn.textContent = "Ambil Nomor Antrian Sekarang";
-        renderUI();
-      }
-    });
-
-    /**
-     * =========================================================================
-     * STRUK ANTRIAN & LINK KONFIRMASI WHATSAPP OTOMATIS
-     * =========================================================================
-     */
-    function buildWhatsAppConfirmationMessage(rec, indoDate) {
-      const noAntrianFmt = "#" + String(rec.noAntrian).padStart(2, "0");
-      return [
-        "Halo Bapak/Ibu Dosen, saya ingin mengonfirmasi pengambilan nomor antrian pengumpulan Projek UAS:",
-        "",
-        `• *Mata Kuliah:* Pemrograman Mobile Lanjut (MI)`,
-        `• *ID Struk:* ${rec.idStruk}`,
-        `• *Nomor Antrian:* ${noAntrianFmt}`,
-        `• *Tanggal:* ${indoDate}`,
-        `• *Sesi & Jam:* Sesi ${rec.sesi} (${rec.estimasiJam})`,
-        `• *Nama:* ${rec.nama}`,
-        `• *NIM:* ${rec.nim}`,
-        `• *Judul Projek:* ${rec.judulProjek}`,
-        `• *No. WhatsApp:* ${formatWaForDisplay(rec.noWa)}`,
-        "",
-        "_Catatan: Siap hadir 10 menit sebelum jadwal (jika telat masuk 10 menit dari jadwal, maka hangus antriannya)._",
-        "Terima kasih."
-      ].join("\n");
-    }
-
-    function showReceipt(rec) {
-      appState.currentReceipt = rec;
-      const { indoDate } = getFormattedDates(new Date(rec.tanggal + "T12:00:00"));
-      const noAntrianFmt = "#" + String(rec.noAntrian).padStart(2, "0");
-
-      document.getElementById("recNoAntrian").textContent = noAntrianFmt;
-      document.getElementById("recIdStruk").textContent = "ID Struk: " + rec.idStruk;
-      document.getElementById("recTanggal").textContent = indoDate;
-      document.getElementById("recSesi").textContent = "Sesi " + rec.sesi;
-      document.getElementById("recJam").textContent = rec.estimasiJam;
-      document.getElementById("recNama").textContent = rec.nama;
-      document.getElementById("recNim").textContent = rec.nim;
-      document.getElementById("recJudul").textContent = rec.judulProjek;
-      document.getElementById("recWa").textContent = formatWaForDisplay(rec.noWa);
-      document.getElementById("recTimestamp").textContent = rec.timestamp;
-
-      const waMessage = buildWhatsAppConfirmationMessage(rec, indoDate);
-      appState.latestWaMessage = waMessage;
-      const cleanAdminWa = formatWaForLink(CONFIG.ADMIN_WA_NUMBER);
-      document.getElementById("waConfirmLink").href =
-        `https://wa.me/${cleanAdminWa}?text=${encodeURIComponent(waMessage)}`;
-
-      document.getElementById("formCard").classList.add("hidden");
-      document.getElementById("receiptSection").classList.remove("hidden");
-      window.scrollTo({ top: 0, behavior: "smooth" });
-    }
-
-    function openSavedDeviceReceipt() {
-      const { isoDate } = getFormattedDates(getEffectiveNow());
-      const saved = getDeviceDailyLock(isoDate);
-      if (saved && saved.idStruk) {
-        showReceipt(saved);
-      }
-    }
-
-    async function copyWaConfirmationText() {
-      if (!appState.latestWaMessage) return;
-      try {
-        await navigator.clipboard.writeText(appState.latestWaMessage);
-        const btn = document.getElementById("copyWaTextBtn");
-        btn.textContent = "✅ Teks Tersalin!";
-        setTimeout(() => { btn.textContent = "📋 Salin Teks Konfirmasi"; }, 2000);
-      } catch (_) {
-        alert("Gagal menyalin otomatis. Silakan gunakan tombol Kirim Konfirmasi via WhatsApp.");
-      }
-    }
-
-    function closeReceipt() {
-      document.getElementById("receiptSection").classList.add("hidden");
-      document.getElementById("formCard").classList.remove("hidden");
-    }
-
-    /**
-     * =========================================================================
-     * PANEL ADMIN (PILIH TANGGAL + 5 HARI KERJA KE DEPAN + STATUS REVISI/TIDAK HADIR)
-     * =========================================================================
-     */
-    function switchTab(tab) {
-      const isMhs = tab === "mahasiswa";
-      document.getElementById("tabMahasiswaBtn").classList.toggle("active", isMhs);
-      document.getElementById("tabAdminBtn").classList.toggle("active", !isMhs);
-      document.getElementById("viewMahasiswa").classList.toggle("hidden", !isMhs);
-      document.getElementById("viewAdmin").classList.toggle("hidden", isMhs);
-    }
-
-    function getDefaultWeekdayIso(nowDateObj) {
-      const d = new Date(nowDateObj);
-      while (d.getDay() === 0 || d.getDay() === 6) {
-        d.setDate(d.getDate() + 1);
-      }
-      return getFormattedDates(d).isoDate;
-    }
-
-    function loginAdmin() {
-      const pin = document.getElementById("adminPinInput").value.trim();
-      if (pin !== CONFIG.ADMIN_PIN) {
-        alert("PIN Admin salah!");
-        return;
-      }
-      appState.adminPinVerified = pin;
-      document.getElementById("adminLoginCard").classList.add("hidden");
-      document.getElementById("adminDashboardCard").classList.remove("hidden");
-
-      const now = getEffectiveNow();
-      const { isoDate } = getFormattedDates(now);
-      const dateInput = document.getElementById("adminCustomDateInput");
-      if (!dateInput.value) {
-        dateInput.value = getDefaultWeekdayIso(now);
-      }
-
-      appState.lastRenderedControlSignature = "";
-      appState.lastRenderedTableSignature = "";
-      renderAdminScheduleControls(now, isoDate);
-      renderAdminTable();
-    }
-
-    function handleCustomDatePickerChange() {
-      const now = getEffectiveNow();
-      const { isoDate } = getFormattedDates(now);
-      appState.lastRenderedControlSignature = "";
-      renderAdminScheduleControls(now, isoDate);
-    }
-
-    function syncCustomDateBar(nowDateObj) {
-      const dateInput = document.getElementById("adminCustomDateInput");
-      if (!dateInput) return;
-      if (!dateInput.value) dateInput.value = getDefaultWeekdayIso(nowDateObj);
-
-      const targetDate = dateInput.value;
-      const parsedDate = new Date(targetDate + "T12:00:00");
-      let isWeekendPicked = false;
-
-      if (!isNaN(parsedDate.getTime())) {
-        const { indoDate, isFriday, isWeekend } = getFormattedDates(parsedDate);
-        isWeekendPicked = isWeekend;
-        const tag = isWeekend ? " (Akhir Pekan — Libur Kampus)" : (isFriday ? " (Jadwal Jumat)" : "");
-        document.getElementById("customDateDayName").textContent = indoDate + tag;
-      }
-
-      const ctrl = getControlForDate(targetDate);
-      const elDay = document.getElementById("customToggleDay");
-      const elPagi = document.getElementById("customTogglePagi");
-      const elSiang = document.getElementById("customToggleSiang");
-
-      elDay.checked = !isWeekendPicked && ctrl.dayActive;
-      elPagi.checked = !isWeekendPicked && ctrl.pagiActive;
-      elSiang.checked = !isWeekendPicked && ctrl.siangActive;
-
-      elDay.disabled = isWeekendPicked;
-      elPagi.disabled = isWeekendPicked || !ctrl.dayActive;
-      elSiang.disabled = isWeekendPicked || !ctrl.dayActive;
-    }
-
-    function renderAdminScheduleControls(nowDateObj, todayIso) {
-      const dateInput = document.getElementById("adminCustomDateInput");
-      if (!dateInput) return;
-      if (!dateInput.value) dateInput.value = getDefaultWeekdayIso(nowDateObj);
-
-      const signature = JSON.stringify({
-        todayIso,
-        picked: dateInput.value,
-        map: appState.scheduleControlsMap
-      });
-
-      if (signature === appState.lastRenderedControlSignature) return;
-      appState.lastRenderedControlSignature = signature;
-
-      syncCustomDateBar(nowDateObj);
-
-      // Tampilkan 5 hari kerja ke depan (Senin – Jumat), lewati Sabtu & Minggu
-      const tbody = document.getElementById("weeklyControlBody");
-      const rowsHtml = [];
-      let workdaysShown = 0;
-      let offset = 0;
-
-      while (workdaysShown < 5 && offset < 21) {
-        const d = new Date(nowDateObj);
-        d.setDate(d.getDate() + offset);
-        offset++;
-
-        const { isoDate, indoDate, isFriday, isWeekend } = getFormattedDates(d);
-        if (isWeekend) continue;
-
-        workdaysShown++;
-        const ctrl = getControlForDate(isoDate);
-        const isToday = isoDate === todayIso;
-        const rowClass = !ctrl.dayActive ? "row-off" : (isToday ? "row-today" : "");
-
-        let badges = "";
-        if (isToday) badges += `<span class="badge badge-done" style="margin-left:4px;">Hari Ini</span>`;
-        if (isFriday) badges += `<span class="badge badge-siang" style="margin-left:4px;">Jumat</span>`;
-
-        const subInfo = isFriday
-          ? "Pagi: 09.30–11.00 | Siang: 14.30–15.30 & 16.30–17.00"
-          : "Pagi: 09.30–12.00 | Siang: 13.30–15.30 & 16.30–17.00";
-
-        rowsHtml.push(`
-          <tr class="${rowClass}">
-            <td>
-              <strong>${indoDate}</strong> ${badges}
-              <div style="font-size:0.74rem;color:var(--muted);">${subInfo}</div>
-            </td>
-            <td>
-              <label class="slide-switch">
-                <input type="checkbox" ${ctrl.dayActive ? "checked" : ""} onchange="toggleDateSchedule('${isoDate}', 'dayActive', this.checked)" />
-                <span class="slide-slider"></span>
-              </label>
-              <div style="font-size:0.72rem;font-weight:700;" class="${ctrl.dayActive ? "ctrl-status-on" : "ctrl-status-off"}">
-                ${ctrl.dayActive ? "Aktif" : "Tutup"}
-              </div>
-            </td>
-            <td>
-              <label class="slide-switch">
-                <input type="checkbox" ${ctrl.pagiActive ? "checked" : ""} ${!ctrl.dayActive ? "disabled" : ""} onchange="toggleDateSchedule('${isoDate}', 'pagiActive', this.checked)" />
-                <span class="slide-slider"></span>
-              </label>
-              <div style="font-size:0.72rem;font-weight:700;" class="${(ctrl.dayActive && ctrl.pagiActive) ? "ctrl-status-on" : "ctrl-status-off"}">
-                ${(ctrl.dayActive && ctrl.pagiActive) ? "Aktif" : "Nonaktif"}
-              </div>
-            </td>
-            <td>
-              <label class="slide-switch">
-                <input type="checkbox" ${ctrl.siangActive ? "checked" : ""} ${!ctrl.dayActive ? "disabled" : ""} onchange="toggleDateSchedule('${isoDate}', 'siangActive', this.checked)" />
-                <span class="slide-slider"></span>
-              </label>
-              <div style="font-size:0.72rem;font-weight:700;" class="${(ctrl.dayActive && ctrl.siangActive) ? "ctrl-status-on" : "ctrl-status-off"}">
-                ${(ctrl.dayActive && ctrl.siangActive) ? "Aktif" : "Nonaktif"}
-              </div>
-            </td>
-          </tr>
-        `);
-      }
-
-      tbody.innerHTML = rowsHtml.join("");
-    }
-
-    async function toggleDateSchedule(targetDate, key, isChecked) {
-      if (!targetDate || isWeekendIsoDate(targetDate)) return;
-
-      const prevCtrl = getControlForDate(targetDate);
-      const nextCtrl = { ...prevCtrl, [key]: isChecked };
-      appState.scheduleControlsMap[targetDate] = nextCtrl;
-
-      const dateInput = document.getElementById("adminCustomDateInput");
-      if (dateInput) dateInput.value = targetDate;
-
-      appState.lastRenderedSlotSignature = "";
-      appState.lastRenderedControlSignature = "";
-      renderUI();
-
-      if (isSheetsConfigured()) {
-        try {
-          const res = await fetch(CONFIG.APPS_SCRIPT_URL, {
-            method: "POST",
-            body: JSON.stringify({
-              action: "updateScheduleControl",
-              pin: appState.adminPinVerified,
-              targetDate: targetDate,
-              scheduleControl: nextCtrl
-            })
-          });
-          const data = await res.json();
-          if (!data.success) {
-            alert("⚠️ " + data.message);
-            appState.scheduleControlsMap[targetDate] = prevCtrl;
-            appState.lastRenderedSlotSignature = "";
-            appState.lastRenderedControlSignature = "";
-            renderUI();
-            return;
-          }
-          if (data.scheduleControlsMap) {
-            appState.scheduleControlsMap = data.scheduleControlsMap;
-          } else {
-            appState.scheduleControlsMap[targetDate] = data.scheduleControl;
-          }
-          appState.lastRenderedSlotSignature = "";
-          appState.lastRenderedControlSignature = "";
-          renderUI();
-        } catch (err) {
-          alert("Gagal menyimpan pengaturan tanggal " + targetDate + ": " + err.message);
-          appState.scheduleControlsMap[targetDate] = prevCtrl;
-          appState.lastRenderedSlotSignature = "";
-          appState.lastRenderedControlSignature = "";
-          renderUI();
-        }
-      } else {
-        localStorage.setItem("uas_ctrl_map", JSON.stringify(appState.scheduleControlsMap));
-      }
-    }
-
-    function normalizeDisplayStatus(rawStatus) {
-      const s = String(rawStatus || "Menunggu").trim();
-      if (s === "Batal") return "Tidak Hadir";
-      if (s === "Dipanggil") return "Menunggu";
-      if (["Menunggu", "Selesai", "Revisi", "Tidak Hadir"].includes(s)) return s;
-      return "Menunggu";
-    }
-
-    function getStatusMeta(status) {
-      const st = normalizeDisplayStatus(status);
-      if (st === "Selesai") {
-        return { label: "Selesai", badgeClass: "badge-done", selectClass: "st-done", note: "" };
-      }
-      if (st === "Revisi") {
-        return { label: "Revisi", badgeClass: "badge-revisi", selectClass: "st-revisi", note: "Bisa daftar ulang besok" };
-      }
-      if (st === "Tidak Hadir") {
-        return { label: "Tidak Hadir", badgeClass: "badge-absent", selectClass: "st-absent", note: "Bisa daftar ulang besok" };
-      }
-      return { label: "Menunggu", badgeClass: "badge-wait", selectClass: "st-wait", note: "" };
-    }
-
-    function renderAdminTable() {
-      const tbody = document.getElementById("adminTableBody");
-      if (!tbody) return;
-
-      // Bersihkan ID terpilih yang sudah tidak ada di daftar hari ini
-      const validIds = new Set(appState.queues.map(q => q.idStruk));
-      appState.selectedWaIds = appState.selectedWaIds.filter(id => validIds.has(id));
-
-      const signature = JSON.stringify({
-        queues: appState.queues.map(q => ({
-          id: q.idStruk,
-          no: q.noAntrian,
-          sesi: q.sesi,
-          jam: q.estimasiJam,
-          nim: q.nim,
-          nama: q.nama,
-          judul: q.judulProjek,
-          wa: q.noWa,
-          status: normalizeDisplayStatus(q.status)
-        })),
-        updating: appState.updatingStatusMap,
-        selectedWa: appState.selectedWaIds
-      });
-
-      if (signature === appState.lastRenderedTableSignature) return;
-      appState.lastRenderedTableSignature = signature;
-
-      const selectAllCb = document.getElementById("selectAllWaCheckbox");
-
-      if (!appState.queues.length) {
-        if (selectAllCb) {
-          selectAllCb.checked = false;
-          selectAllCb.indeterminate = false;
-        }
-        tbody.innerHTML = `<tr><td colspan="8" style="text-align:center;color:var(--muted);padding:1.5rem;">Belum ada data antrian hari ini.</td></tr>`;
-        updateWaBlastSummaryAndPreview();
-        return;
-      }
-
-      const sortedQueues = [...appState.queues].sort((a, b) => a.noAntrian - b.noAntrian);
-      const selectedSet = new Set(appState.selectedWaIds);
-
-      if (selectAllCb) {
-        selectAllCb.checked = sortedQueues.length > 0 && sortedQueues.every(q => selectedSet.has(q.idStruk));
-        selectAllCb.indeterminate = selectedSet.size > 0 && selectedSet.size < sortedQueues.length;
-      }
-
-      tbody.innerHTML = sortedQueues.map(q => {
-        const isUpdating = Boolean(appState.updatingStatusMap[q.idStruk]);
-        const isChecked = selectedSet.has(q.idStruk);
-        const currentSt = normalizeDisplayStatus(q.status);
-        const meta = getStatusMeta(currentSt);
-        const noAntrianFmt = "#" + String(q.noAntrian).padStart(2, "0");
-        const waCallText = encodeURIComponent(
-          `Halo ${q.nama} (${q.nim}), giliran presentasi Projek UAS Pemrograman Mobile Lanjut (${noAntrianFmt} - ${q.estimasiJam}) segera dimulai. Silakan bersiap.`
-        );
-        const cleanMhsWa = formatWaForLink(q.noWa);
-        const displayMhsWa = formatWaForDisplay(q.noWa);
-
-        return `
-          <tr class="${isChecked ? "row-wa-selected" : ""}">
-            <td class="wa-check-cell">
-              <input
-                type="checkbox"
-                class="wa-row-checkbox"
-                ${isChecked ? "checked" : ""}
-                onchange="toggleSingleWaRecipient('${q.idStruk}', this.checked)"
-              />
-            </td>
-            <td><strong>${noAntrianFmt}</strong></td>
-            <td>
-              <span class="badge ${q.sesi === "Pagi" ? "badge-pagi" : "badge-siang"}">${q.sesi}</span>
-              <div style="font-size:0.78rem;margin-top:2px;white-space:nowrap;">${q.estimasiJam}</div>
-            </td>
-            <td><strong>${q.nama}</strong><br><span style="color:var(--muted);font-size:0.78rem;">${q.nim}</span></td>
-            <td>${q.judulProjek}</td>
-            <td>
-              <a href="https://wa.me/${cleanMhsWa}?text=${waCallText}" target="_blank" rel="noopener noreferrer" style="color:var(--wa-green);font-weight:600;text-decoration:none;white-space:nowrap;">
-                💬 ${displayMhsWa}
-              </a>
-            </td>
-            <td>
-              <span class="badge ${meta.badgeClass}">${meta.label}</span>
-              ${meta.note ? `<div style="font-size:0.7rem;color:var(--muted);margin-top:2px;">${meta.note}</div>` : ""}
-            </td>
-            <td>
-              <select
-                class="status-select ${meta.selectClass}"
-                ${isUpdating ? "disabled" : ""}
-                onchange="changeQueueStatus('${q.idStruk}', this.value)"
-              >
-                <option value="Menunggu" ${currentSt === "Menunggu" ? "selected" : ""}>⏳ Menunggu</option>
-                <option value="Selesai" ${currentSt === "Selesai" ? "selected" : ""}>✅ Selesai</option>
-                <option value="Revisi" ${currentSt === "Revisi" ? "selected" : ""}>🔄 Revisi</option>
-                <option value="Tidak Hadir" ${currentSt === "Tidak Hadir" ? "selected" : ""}>❌ Tidak Hadir</option>
-              </select>
-            </td>
-          </tr>
-        `;
-      }).join("");
-
-      updateWaBlastSummaryAndPreview();
-    }
-
-    /**
-     * =========================================================================
-     * FITUR WA BLAST KUSTOM PANEL ADMIN
-     * =========================================================================
-     */
-    function toggleSelectAllWa(isChecked) {
-      if (isChecked) {
-        appState.selectedWaIds = appState.queues.map(q => q.idStruk);
-      } else {
-        appState.selectedWaIds = [];
-      }
-      appState.lastRenderedTableSignature = "";
-      renderAdminTable();
-    }
-
-    function toggleSingleWaRecipient(idStruk, isChecked) {
-      const set = new Set(appState.selectedWaIds);
-      if (isChecked) {
-        set.add(idStruk);
-      } else {
-        set.delete(idStruk);
-      }
-      appState.selectedWaIds = Array.from(set);
-      appState.lastRenderedTableSignature = "";
-      renderAdminTable();
-    }
-
-    function selectWaRecipientsByFilter(filterType) {
-      if (filterType === "none") {
-        appState.selectedWaIds = [];
-      } else if (filterType === "all") {
-        appState.selectedWaIds = appState.queues.map(q => q.idStruk);
-      } else if (filterType === "Pagi" || filterType === "Siang") {
-        appState.selectedWaIds = appState.queues
-          .filter(q => q.sesi === filterType)
-          .map(q => q.idStruk);
-      } else {
-        appState.selectedWaIds = appState.queues
-          .filter(q => normalizeDisplayStatus(q.status) === filterType)
-          .map(q => q.idStruk);
-      }
-      appState.lastRenderedTableSignature = "";
-      renderAdminTable();
-    }
-
-    function insertWaVariable(token) {
-      const textarea = document.getElementById("waBlastMessage");
-      if (!textarea) return;
-      const start = textarea.selectionStart || 0;
-      const end = textarea.selectionEnd || 0;
-      const val = textarea.value;
-      textarea.value = val.slice(0, start) + token + val.slice(end);
-      textarea.focus();
-      textarea.setSelectionRange(start + token.length, start + token.length);
-      updateWaBlastSummaryAndPreview();
-    }
-
-    function applyWaPreset(type) {
-      const textarea = document.getElementById("waBlastMessage");
-      if (!textarea) return;
-      if (type === "info") {
-        textarea.value = "Halo {nama} ({nim}), informasi terkait pengumpulan Projek UAS Pemrograman Mobile Lanjut ({judul_projek}): jadwal antrian Anda adalah Nomor {no_antrian} pada Sesi {sesi} ({jam}). Harap hadir 10 menit sebelum jadwal dengan aplikasi/emulator siap dijalankan. Perhatian: jika telat masuk 10 menit dari jadwal, maka hangus antriannya. Terima kasih.";
-      } else if (type === "revisi") {
-        textarea.value = "Halo {nama} ({nim}), status pengumpulan Projek UAS Anda ({judul_projek}) saat ini tercatat *Revisi*. Silakan perbaiki bagian yang diminta lalu ambil kembali nomor antrian pada jadwal hari kerja berikutnya (pukul 05.00 – 09.00 WIB). Terima kasih.";
-      }
-      updateWaBlastSummaryAndPreview();
-    }
-
-    function clearWaMessageText() {
-      const textarea = document.getElementById("waBlastMessage");
-      if (!textarea) return;
-      textarea.value = "";
-      textarea.focus();
-      updateWaBlastSummaryAndPreview();
-    }
-
-    function parseExtraWaRecipients() {
-      const input = document.getElementById("waExtraNumbersInput");
-      if (!input || !input.value.trim()) return [];
-      const parts = input.value.split(/[,;\n]+/).map(s => s.trim()).filter(Boolean);
-      const extras = [];
-      parts.forEach((raw, idx) => {
-        const cleanLink = formatWaForLink(raw);
-        if (cleanLink.length >= 10) {
-          extras.push({
-            idStruk: `EXTRA-${idx + 1}`,
-            noAntrian: 0,
-            sesi: "-",
-            estimasiJam: "-",
-            nim: "-",
-            nama: `Nomor Tambahan #${idx + 1}`,
-            judulProjek: "-",
-            noWa: formatWaForDisplay(raw),
-            status: "-"
-          });
-        }
-      });
-      return extras;
-    }
-
-    function getCompiledWaRecipients() {
-      const selectedSet = new Set(appState.selectedWaIds);
-      const fromQueue = [...appState.queues]
-        .filter(q => selectedSet.has(q.idStruk))
-        .sort((a, b) => a.noAntrian - b.noAntrian);
-      const extras = parseExtraWaRecipients();
-
-      // Hindari duplikasi nomor WA yang sama
-      const seenWa = new Set();
-      const combined = [];
-      [...fromQueue, ...extras].forEach(item => {
-        const linkWa = formatWaForLink(item.noWa);
-        if (linkWa && !seenWa.has(linkWa)) {
-          seenWa.add(linkWa);
-          combined.push(item);
-        }
-      });
-      return combined;
-    }
-
-    function renderPersonalizedWaText(template, recipient) {
-      const { indoDate } = getFormattedDates(getEffectiveNow());
-      const noFmt = recipient.noAntrian ? "#" + String(recipient.noAntrian).padStart(2, "0") : "-";
-      return String(template || "")
-        .replace(/\{nama\}/gi, recipient.nama || "")
-        .replace(/\{nim\}/gi, recipient.nim || "")
-        .replace(/\{no_antrian\}/gi, noFmt)
-        .replace(/\{sesi\}/gi, recipient.sesi || "")
-        .replace(/\{jam\}/gi, recipient.estimasiJam || "")
-        .replace(/\{judul_projek\}/gi, recipient.judulProjek || "")
-        .replace(/\{tanggal\}/gi, indoDate)
-        .replace(/\{status\}/gi, normalizeDisplayStatus(recipient.status));
-    }
-
-    function updateWaBlastSummaryAndPreview() {
-      const recipients = getCompiledWaRecipients();
-      const badge = document.getElementById("waSelectedCountBadge");
-      const startBtn = document.getElementById("startWaBlastBtn");
-      const previewEl = document.getElementById("waBlastPreviewText");
-      const textarea = document.getElementById("waBlastMessage");
-
-      if (badge) badge.textContent = `Terpilih: ${recipients.length} nomor WA`;
-      if (startBtn) startBtn.textContent = `🚀 Siapkan & Mulai WA Blast (${recipients.length} Nomor)`;
-
-      if (previewEl && textarea) {
-        const sampleRecipient = recipients[0] || (appState.queues[0] || {
-          noAntrian: 1,
-          sesi: "Pagi",
-          estimasiJam: "09.30 – 10.00 WIB",
-          nim: "2405102001",
-          nama: "Nama Mahasiswa",
-          judulProjek: "Aplikasi Mobile UAS",
-          status: "Menunggu"
-        });
-        const rendered = renderPersonalizedWaText(textarea.value, sampleRecipient).trim();
-        previewEl.textContent = rendered || "(Tulis kalimat pesan di atas untuk melihat pratinjau)";
-      }
-    }
-
-    function prepareWaBlastQueue() {
-      const recipients = getCompiledWaRecipients();
-      const textarea = document.getElementById("waBlastMessage");
-      const rawTemplate = textarea ? textarea.value.trim() : "";
-
-      if (!recipients.length) {
-        alert("⚠️ Silakan centang minimal 1 mahasiswa pada tabel di atas (atau masukkan nomor WA tambahan).");
-        return;
-      }
-      if (!rawTemplate) {
-        alert("⚠️ Isi kalimat pengumuman WhatsApp terlebih dahulu.");
-        if (textarea) textarea.focus();
-        return;
-      }
-
-      appState.waBlastItems = recipients.map(r => ({
-        key: `${r.idStruk}_${formatWaForLink(r.noWa)}`,
-        noAntrianFmt: r.noAntrian ? "#" + String(r.noAntrian).padStart(2, "0") : "Tambahan",
-        nama: r.nama,
-        nim: r.nim,
-        displayWa: formatWaForDisplay(r.noWa),
-        linkWa: formatWaForLink(r.noWa),
-        message: renderPersonalizedWaText(rawTemplate, r),
-        sentStatus: "pending" // pending | sent | skipped
-      }));
-
-      document.getElementById("waBlastRunnerPanel").classList.remove("hidden");
-      renderWaBlastRunner();
-    }
-
-    function closeWaBlastRunner() {
-      document.getElementById("waBlastRunnerPanel").classList.add("hidden");
-    }
-
-    function sendSingleBlastItem(index) {
-      const item = appState.waBlastItems[index];
-      if (!item) return;
-      const waUrl = `https://wa.me/${item.linkWa}?text=${encodeURIComponent(item.message)}`;
-      window.open(waUrl, "_blank", "noopener,noreferrer");
-      item.sentStatus = "sent";
-      renderWaBlastRunner();
-    }
-
-    function skipSingleBlastItem(index) {
-      const item = appState.waBlastItems[index];
-      if (!item) return;
-      item.sentStatus = "skipped";
-      renderWaBlastRunner();
-    }
-
-    function renderWaBlastRunner() {
-      const items = appState.waBlastItems;
-      const sentCount = items.filter(i => i.sentStatus === "sent").length;
-      const progressEl = document.getElementById("waBlastProgressLabel");
-      const actionEl = document.getElementById("waBlastCurrentAction");
-      const listEl = document.getElementById("waBlastRunnerList");
-
-      if (progressEl) {
-        progressEl.textContent = `Terkirim: ${sentCount} / ${items.length} penerima`;
-      }
-
-      const nextIdx = items.findIndex(i => i.sentStatus === "pending");
-
-      if (actionEl) {
-        if (nextIdx !== -1) {
-          const nextItem = items[nextIdx];
-          actionEl.innerHTML = `
-            <div style="display:flex;gap:0.5rem;flex-wrap:wrap;align-items:center;">
-              <button type="button" class="btn btn-wa" style="flex:1;" onclick="sendSingleBlastItem(${nextIdx})">
-                💬 Buka &amp; Kirim ke ${nextItem.nama} (${nextItem.noAntrianFmt} • ${nextItem.displayWa})
-              </button>
-              <button type="button" class="btn btn-outline btn-sm" onclick="skipSingleBlastItem(${nextIdx})">
-                ⏭️ Lewati
-              </button>
-            </div>
-          `;
-        } else {
-          actionEl.innerHTML = `
-            <div class="alert alert-success" style="margin-bottom:0;padding:0.65rem 0.85rem;">
-              <strong>✅ Semua antrian WA Blast telah diproses!</strong>
-            </div>
-          `;
-        }
-      }
-
-      if (listEl) {
-        listEl.innerHTML = items.map((item, idx) => {
-          const isNext = idx === nextIdx;
-          let statusBadge = `<span class="badge badge-wait">Menunggu</span>`;
-          if (item.sentStatus === "sent") statusBadge = `<span class="badge badge-done">✅ Terkirim</span>`;
-          else if (item.sentStatus === "skipped") statusBadge = `<span class="badge badge-revisi">⏭️ Dilewati</span>`;
-
-          return `
-            <div class="wa-runner-item ${isNext ? "active-target" : ""}">
-              <div>
-                <strong>${item.noAntrianFmt} — ${item.nama}</strong>
-                <div style="font-size:0.75rem;color:var(--muted);">${item.displayWa}</div>
-              </div>
-              <div style="display:flex;align-items:center;gap:0.45rem;">
-                ${statusBadge}
-                <button type="button" class="btn btn-outline btn-sm" onclick="sendSingleBlastItem(${idx})">
-                  ${item.sentStatus === "sent" ? "Kirim Ulang" : "Kirim"}
+            <!-- Tombol Pintas Cepat -->
+            <div class="flex flex-wrap items-center justify-between gap-2 pt-1 border-t border-slate-200/70">
+              <span class="text-xs font-semibold text-slate-600">Klik Sesi untuk Mengubah Status:</span>
+              <div class="flex flex-wrap gap-1.5">
+                <button type="button" onclick="bulkSessionAction('enableAll')"
+                  class="px-2.5 py-1 rounded-lg text-xs font-semibold bg-emerald-100 text-emerald-800 hover:bg-emerald-200">
+                  Aktifkan Semua
+                </button>
+                <button type="button" onclick="bulkSessionAction('disablePagi')"
+                  class="px-2.5 py-1 rounded-lg text-xs font-semibold bg-amber-100 text-amber-800 hover:bg-amber-200">
+                  Tutup Semua Pagi
+                </button>
+                <button type="button" onclick="bulkSessionAction('disableSiang')"
+                  class="px-2.5 py-1 rounded-lg text-xs font-semibold bg-amber-100 text-amber-800 hover:bg-amber-200">
+                  Tutup Semua Siang
                 </button>
               </div>
             </div>
-          `;
-        }).join("");
+
+            <!-- Grid Chip Sesi Detail -->
+            <div id="adminDetailSessionGrid" class="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-5 gap-2"></div>
+          </div>
+
+          <!-- Tabel 5 Hari Kerja ke Depan -->
+          <div class="overflow-x-auto border border-slate-200 rounded-2xl">
+            <table class="w-full text-left border-collapse">
+              <thead>
+                <tr class="bg-blue-50/80 text-blue-900 text-xs font-bold border-b border-slate-200">
+                  <th class="py-3 px-4">Hari & Tanggal (5 Hari Kerja ke Depan)</th>
+                  <th class="py-3 px-3 text-center w-28">Status Hari</th>
+                  <th class="py-3 px-4">Kontrol Per Sesi (Klik S1–S10)</th>
+                </tr>
+              </thead>
+              <tbody id="upcomingTableBody" class="divide-y divide-slate-100 text-sm"></tbody>
+            </table>
+          </div>
+        </div>
+
+        <!-- Daftar Antrian Hari Terpilih -->
+        <div class="bg-white rounded-2xl shadow-sm border border-slate-200 p-5 md:p-6 space-y-4">
+          <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3">
+            <div>
+              <h2 class="text-lg font-bold text-slate-800">📋 Daftar Antrian — Database Antrian UAS</h2>
+              <p id="adminQueueDateSubtitle" class="text-xs text-slate-500 mt-0.5"></p>
+            </div>
+            <div class="flex flex-wrap gap-2">
+              <button onclick="loadDataForDate(currentDate)"
+                class="px-3.5 py-2 rounded-xl border border-slate-300 bg-white hover:bg-slate-50 text-xs font-semibold text-slate-700">
+                🔄 Refresh
+              </button>
+              <button onclick="resetHariIni()"
+                class="px-3.5 py-2 rounded-xl bg-red-600 hover:bg-red-700 text-white text-xs font-semibold shadow-sm">
+                🗑️ Reset Data Tanggal Ini
+              </button>
+            </div>
+          </div>
+
+          <p class="text-xs text-slate-500">
+            * Jika telat masuk 10 menit dari jadwal, ubah status ke <strong>Tidak Hadir</strong>. Mahasiswa dengan status <strong>Revisi</strong> atau <strong>Tidak Hadir</strong> diizinkan mengambil antrian kembali di hari kerja berikutnya.
+          </p>
+
+          <div class="overflow-x-auto border border-slate-200 rounded-2xl">
+            <table class="w-full text-left border-collapse text-xs md:text-sm">
+              <thead>
+                <tr class="bg-slate-50 text-slate-700 font-bold border-b border-slate-200">
+                  <th class="py-3 px-3">Sesi</th>
+                  <th class="py-3 px-3">Jam</th>
+                  <th class="py-3 px-3">Mahasiswa</th>
+                  <th class="py-3 px-3">Judul Projek</th>
+                  <th class="py-3 px-3">Status</th>
+                  <th class="py-3 px-3 text-center">Kontak</th>
+                </tr>
+              </thead>
+              <tbody id="queueTableBody" class="divide-y divide-slate-100"></tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <script>
+    // ================= KONFIGURASI UTAMA =================
+    const SCRIPT_URL = 'GANTI_DENGAN_URL_WEB_APP_APPS_SCRIPT_ANDA';
+    const ADMIN_PIN = '123456'; // Ganti dengan PIN Admin Anda
+    // ====================================================
+
+    let currentDate = getLocalTodayStr();
+    let currentSchedule = null;
+    let upcomingList = [];
+    let currentQueues = [];
+
+    function getDeviceId() {
+      let id = localStorage.getItem('uas_device_id');
+      if (!id) {
+        id = 'DEV-' + crypto.randomUUID();
+        localStorage.setItem('uas_device_id', id);
+      }
+      return id;
+    }
+
+    function getLocalTodayStr() {
+      const now = new Date();
+      const y = now.getFullYear();
+      const m = String(now.getMonth() + 1).padStart(2, '0');
+      const d = String(now.getDate()).padStart(2, '0');
+      return `${y}-${m}-${d}`;
+    }
+
+    function formatIndoDate(yyyyMmDd) {
+      const [y, m, d] = yyyyMmDd.split('-').map(Number);
+      const dt = new Date(y, m - 1, d);
+      return dt.toLocaleDateString('id-ID', {
+        weekday: 'long',
+        day: 'numeric',
+        month: 'long',
+        year: 'numeric'
+      });
+    }
+
+    function switchTab(tab) {
+      const isAdmin = tab === 'admin';
+      document.getElementById('sectionMahasiswa').classList.toggle('hidden', isAdmin);
+      document.getElementById('sectionAdmin').classList.toggle('hidden', !isAdmin);
+
+      document.getElementById('tabBtnMahasiswa').className = isAdmin
+        ? 'py-3 px-4 rounded-xl font-semibold text-sm md:text-base transition flex items-center justify-center gap-2 text-slate-600 hover:bg-slate-100'
+        : 'py-3 px-4 rounded-xl font-semibold text-sm md:text-base transition flex items-center justify-center gap-2 bg-blue-700 text-white shadow';
+
+      document.getElementById('tabBtnAdmin').className = isAdmin
+        ? 'py-3 px-4 rounded-xl font-semibold text-sm md:text-base transition flex items-center justify-center gap-2 bg-blue-700 text-white shadow'
+        : 'py-3 px-4 rounded-xl font-semibold text-sm md:text-base transition flex items-center justify-center gap-2 text-slate-600 hover:bg-slate-100';
+
+      if (isAdmin && sessionStorage.getItem('uas_admin_auth') === 'true') {
+        document.getElementById('adminLoginCard').classList.add('hidden');
+        document.getElementById('adminDashboard').classList.remove('hidden');
       }
     }
 
-    async function copySelectedWaNumbers() {
-      const recipients = getCompiledWaRecipients();
-      if (!recipients.length) {
-        alert("⚠️ Belum ada nomor WA yang dipilih.");
+    function loginAdmin() {
+      const pin = document.getElementById('adminPinInput').value.trim();
+      if (pin === ADMIN_PIN) {
+        sessionStorage.setItem('uas_admin_auth', 'true');
+        document.getElementById('adminLoginCard').classList.add('hidden');
+        document.getElementById('adminDashboard').classList.remove('hidden');
+      } else {
+        alert('PIN Admin salah.');
+      }
+    }
+
+    async function loadDataForDate(tanggal) {
+      currentDate = tanggal;
+      document.getElementById('mhsTanggal').value = tanggal;
+      document.getElementById('adminTanggalPicker').value = tanggal;
+
+      const res = await fetch(`${SCRIPT_URL}?action=getInitData&tanggal=${encodeURIComponent(tanggal)}`);
+      const json = await res.json();
+      if (json.status !== 'success') {
+        alert(json.message || 'Gagal memuat data.');
         return;
       }
-      const listText = recipients.map(r => formatWaForDisplay(r.noWa)).join(", ");
-      try {
-        await navigator.clipboard.writeText(listText);
-        const btn = document.getElementById("copyWaNumbersBtn");
-        btn.textContent = "✅ Nomor Tersalin!";
-        setTimeout(() => { btn.textContent = "📋 Salin Nomor WA"; }, 2000);
-      } catch (_) {
-        alert("Daftar nomor terpilih:\n" + listText);
+
+      currentSchedule = json.schedule;
+      upcomingList = json.upcomingSchedules || [];
+      currentQueues = json.queues || [];
+
+      renderMahasiswaView();
+      renderAdminView();
+    }
+
+    function renderMahasiswaView() {
+      const indoDate = formatIndoDate(currentDate);
+      document.getElementById('mhsDateLabel').textContent = `Jadwal: ${indoDate}`;
+
+      const [y, m, d] = currentDate.split('-').map(Number);
+      const dayOfWeek = new Date(y, m - 1, d).getDay();
+      const isWeekend = dayOfWeek === 0 || dayOfWeek === 6;
+      const isClosed = isWeekend || !currentSchedule.dayActive;
+
+      document.getElementById('mhsDayClosedAlert').classList.toggle('hidden', !isClosed);
+      document.getElementById('formAntrian').classList.toggle('hidden', isClosed);
+      document.getElementById('selectedSesiInput').value = '';
+
+      if (isClosed) return;
+
+      const grid = document.getElementById('mhsSessionGrid');
+      grid.innerHTML = currentSchedule.slots.map(slot => {
+        const unavailable = !slot.active || slot.booked;
+        const badgeText = slot.booked
+          ? 'Terisi'
+          : (!slot.active ? 'Nonaktif' : 'Tersedia');
+        const badgeClass = slot.booked
+          ? 'bg-slate-200 text-slate-600'
+          : (!slot.active ? 'bg-red-100 text-red-700' : 'bg-emerald-100 text-emerald-700');
+
+        return `
+          <button type="button"
+            ${unavailable ? 'disabled' : `onclick="selectMahasiswaSlot(${slot.sesi}, this)"`}
+            class="slot-card text-left p-3 rounded-xl border transition ${
+              unavailable
+                ? 'bg-slate-50 border-slate-200 opacity-60 cursor-not-allowed'
+                : 'bg-white border-slate-300 hover:border-blue-500 hover:bg-blue-50/40'
+            }">
+            <div class="flex items-center justify-between">
+              <span class="font-bold text-xs text-blue-900">Sesi ${slot.sesi} (${slot.label})</span>
+              <span class="text-[11px] font-semibold px-2 py-0.5 rounded-full ${badgeClass}">${badgeText}</span>
+            </div>
+            <div class="text-sm font-semibold text-slate-800 mt-1">${slot.jam}</div>
+          </button>
+        `;
+      }).join('');
+    }
+
+    function selectMahasiswaSlot(sesi, el) {
+      document.querySelectorAll('.slot-card').forEach(btn => {
+        btn.classList.remove('ring-2', 'ring-blue-600', 'border-blue-600', 'bg-blue-50');
+      });
+      el.classList.add('ring-2', 'ring-blue-600', 'border-blue-600', 'bg-blue-50');
+      document.getElementById('selectedSesiInput').value = sesi;
+    }
+
+    async function submitAntrian(e) {
+      e.preventDefault();
+      const sesi = document.getElementById('selectedSesiInput').value;
+      if (!sesi) {
+        alert('Silakan pilih salah satu Sesi waktu yang tersedia terlebih dahulu.');
+        return;
       }
+
+      const btn = document.getElementById('btnSubmitAntrian');
+      btn.disabled = true;
+      btn.textContent = 'Menyimpan antrian...';
+
+      try {
+        const payload = {
+          action: 'daftarAntrian',
+          tanggal: currentDate,
+          sesi: Number(sesi),
+          nim: document.getElementById('inputNim').value.trim(),
+          nama: document.getElementById('inputNama').value.trim(),
+          judul: document.getElementById('inputJudul').value.trim(),
+          no_wa: document.getElementById('inputWa').value.trim(),
+          device_id: getDeviceId()
+        };
+
+        const res = await fetch(SCRIPT_URL, {
+          method: 'POST',
+          headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+          body: JSON.stringify(payload)
+        });
+        const json = await res.json();
+
+        if (json.status !== 'success') {
+          alert(json.message);
+          await loadDataForDate(currentDate);
+          return;
+        }
+
+        document.getElementById('strukBox').classList.remove('hidden');
+        document.getElementById('strukId').textContent = json.data.id_struk;
+        document.getElementById('strukNama').textContent = `${json.data.nama} (${json.data.nim})`;
+        document.getElementById('strukDetail').textContent =
+          `Tanggal ${formatIndoDate(json.data.tanggal)} • Sesi ${json.data.no_antrian} (${json.data.sesi}) • Pukul ${json.data.estimasi_jam}`;
+
+        document.getElementById('formAntrian').reset();
+        await loadDataForDate(currentDate);
+      } finally {
+        btn.disabled = false;
+        btn.textContent = '✅ Ambil Nomor Antrian Sekarang';
+      }
+    }
+
+    function renderAdminView() {
+      const indoDate = formatIndoDate(currentDate);
+      document.getElementById('adminSelectedDateText').textContent = indoDate;
+      document.getElementById('adminQueueDateSubtitle').textContent = indoDate;
+
+      const toggleDay = document.getElementById('toggleDayActive');
+      toggleDay.checked = currentSchedule.dayActive;
+      const labelDay = document.getElementById('labelDayActive');
+      labelDay.textContent = currentSchedule.dayActive ? 'Aktif' : 'Nonaktif';
+      labelDay.className = currentSchedule.dayActive ? 'text-xs font-bold text-emerald-700' : 'text-xs font-bold text-red-600';
+
+      // Detail chip per sesi untuk tanggal yang dipilih
+      const detailGrid = document.getElementById('adminDetailSessionGrid');
+      detailGrid.innerHTML = currentSchedule.slots.map(slot => {
+        const isOff = !slot.active;
+        return `
+          <button type="button"
+            onclick="toggleSingleSession('${currentDate}', ${slot.sesi})"
+            class="p-2.5 rounded-xl border text-left transition ${
+              isOff
+                ? 'bg-red-50 border-red-200 text-red-700'
+                : 'bg-emerald-50 border-emerald-200 text-emerald-800 hover:bg-emerald-100'
+            }">
+            <div class="flex items-center justify-between text-xs font-bold">
+              <span>S${slot.sesi} (${slot.label})</span>
+              <span>${isOff ? 'OFF' : 'ON'}</span>
+            </div>
+            <div class="text-[11px] mt-0.5 ${isOff ? 'line-through opacity-75' : ''}">
+              ${slot.jam.replace(' WIB', '')}
+            </div>
+          </button>
+        `;
+      }).join('');
+
+      // Tabel 5 hari kerja ke depan
+      const tbody = document.getElementById('upcomingTableBody');
+      const todayStr = getLocalTodayStr();
+      tbody.innerHTML = upcomingList.map(item => {
+        const isToday = item.tanggal === todayStr;
+        const pillsHtml = item.slots.map(slot => {
+          const isOff = !slot.active;
+          return `
+            <button type="button"
+              onclick="toggleSingleSession('${item.tanggal}', ${slot.sesi})"
+              title="Sesi ${slot.sesi}: ${slot.jam} (${isOff ? 'Nonaktif' : 'Aktif'})"
+              class="px-2 py-1 rounded-md text-xs font-bold border transition ${
+                isOff
+                  ? 'bg-red-50 text-red-600 border-red-200 line-through opacity-75 hover:bg-red-100'
+                  : 'bg-emerald-50 text-emerald-700 border-emerald-200 hover:bg-emerald-100'
+              }">
+              S${slot.sesi}
+            </button>
+          `;
+        }).join('');
+
+        return `
+          <tr class="hover:bg-slate-50/70">
+            <td class="py-3 px-4">
+              <div class="font-bold text-slate-800 flex items-center gap-2">
+                <span>${formatIndoDate(item.tanggal)}</span>
+                ${isToday ? '<span class="text-[11px] bg-emerald-100 text-emerald-700 px-2 py-0.5 rounded-full">Hari Ini</span>' : ''}
+                ${item.isJumat ? '<span class="text-[11px] bg-amber-100 text-amber-800 px-2 py-0.5 rounded-full">Jumat</span>' : ''}
+              </div>
+              <div class="text-xs text-slate-500 mt-0.5">
+                ${item.isJumat ? 'Pagi: 09.30–11.00 | Siang: 14.30–15.30 & 16.30–17.00' : 'Pagi: 09.30–12.00 | Siang: 13.30–15.30 & 16.30–17.00'}
+              </div>
+            </td>
+            <td class="py-3 px-3 text-center">
+              <button type="button"
+                onclick="toggleRowDayActive('${item.tanggal}', ${!item.dayActive})"
+                class="px-3 py-1 rounded-full text-xs font-bold transition ${
+                  item.dayActive ? 'bg-emerald-600 text-white' : 'bg-slate-300 text-slate-700'
+                }">
+                ${item.dayActive ? 'Aktif' : 'Nonaktif'}
+              </button>
+            </td>
+            <td class="py-3 px-4">
+              <div class="flex flex-wrap gap-1.5">${pillsHtml}</div>
+            </td>
+          </tr>
+        `;
+      }).join('');
+
+      // Tabel daftar antrian tanggal terpilih
+      const qBody = document.getElementById('queueTableBody');
+      if (!currentQueues.length) {
+        qBody.innerHTML = `<tr><td colspan="6" class="py-6 text-center text-slate-400">Belum ada pendaftar pada tanggal ini.</td></tr>`;
+        return;
+      }
+
+      qBody.innerHTML = currentQueues.map(q => {
+        const waClean = '62' + String(q.no_wa).replace(/\D/g, '').replace(/^0+/, '');
+        const waMsg = encodeURIComponent(
+          `Halo ${q.nama}, giliran presentasi UAS Pemrograman Mobile Lanjut Anda pada Sesi ${q.no_antrian} (${q.estimasi_jam}). Silakan bersiap.`
+        );
+        return `
+          <tr class="hover:bg-slate-50">
+            <td class="py-2.5 px-3 font-bold text-blue-900">Sesi ${q.no_antrian}</td>
+            <td class="py-2.5 px-3 whitespace-nowrap">${q.estimasi_jam}</td>
+            <td class="py-2.5 px-3">
+              <div class="font-semibold text-slate-800">${q.nama}</div>
+              <div class="text-[11px] text-slate-500">${q.nim}</div>
+            </td>
+            <td class="py-2.5 px-3 max-w-xs">${q.judul_projek}</td>
+            <td class="py-2.5 px-3">
+              <select onchange="changeQueueStatus('${q.id_struk}', this.value)"
+                class="border border-slate-300 rounded-lg px-2 py-1 text-xs font-semibold bg-white">
+                ${['Menunggu', 'Selesai', 'Revisi', 'Tidak Hadir'].map(st =>
+                  `<option value="${st}" ${q.status === st ? 'selected' : ''}>${st}</option>`
+                ).join('')}
+              </select>
+            </td>
+            <td class="py-2.5 px-3 text-center">
+              <a href="https://wa.me/${waClean}?text=${waMsg}" target="_blank"
+                class="inline-block px-2.5 py-1 rounded-lg bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-semibold">
+                WA
+              </a>
+            </td>
+          </tr>
+        `;
+      }).join('');
+    }
+
+    async function toggleSingleSession(tanggalStr, sesiNum) {
+      const targetDay = (tanggalStr === currentDate)
+        ? currentSchedule
+        : upcomingList.find(d => d.tanggal === tanggalStr);
+
+      if (!targetDay) return;
+
+      const slotObj = targetDay.slots.find(s => s.sesi === sesiNum);
+      const willDisable = !targetDay.disabledSessions.includes(sesiNum);
+
+      if (willDisable && slotObj && slotObj.booked) {
+        const ok = confirm(
+          `Perhatian: Sesi ${sesiNum} (${slotObj.jam}) pada ${formatIndoDate(tanggalStr)} sudah terisi oleh ${slotObj.bookedBy}. Tetap nonaktifkan sesi ini?`
+        );
+        if (!ok) return;
+      }
+
+      const nextDisabled = willDisable
+        ? [...targetDay.disabledSessions, sesiNum]
+        : targetDay.disabledSessions.filter(n => n !== sesiNum);
+
+      await saveScheduleUpdate(tanggalStr, true, nextDisabled);
+    }
+
+    async function toggleSelectedDayActive(isActive) {
+      await saveScheduleUpdate(currentDate, isActive, currentSchedule.disabledSessions);
+    }
+
+    async function toggleRowDayActive(tanggalStr, nextActive) {
+      const targetDay = upcomingList.find(d => d.tanggal === tanggalStr);
+      await saveScheduleUpdate(tanggalStr, nextActive, targetDay ? targetDay.disabledSessions : []);
+    }
+
+    async function bulkSessionAction(mode) {
+      let nextDisabled = [];
+      if (mode === 'enableAll') {
+        nextDisabled = [];
+      } else if (mode === 'disablePagi') {
+        const pagiIds = currentSchedule.slots.filter(s => s.label === 'Pagi').map(s => s.sesi);
+        nextDisabled = [...new Set([...currentSchedule.disabledSessions, ...pagiIds])];
+      } else if (mode === 'disableSiang') {
+        const siangIds = currentSchedule.slots.filter(s => s.label === 'Siang').map(s => s.sesi);
+        nextDisabled = [...new Set([...currentSchedule.disabledSessions, ...siangIds])];
+      }
+      await saveScheduleUpdate(currentDate, true, nextDisabled);
+    }
+
+    async function saveScheduleUpdate(tanggalStr, dayActive, disabledSessions) {
+      const res = await fetch(SCRIPT_URL, {
+        method: 'POST',
+        headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+        body: JSON.stringify({
+          action: 'updateSchedule',
+          tanggal: tanggalStr,
+          dayActive: dayActive,
+          disabledSessions: disabledSessions,
+          baseDate: currentDate
+        })
+      });
+      const json = await res.json();
+      if (json.status !== 'success') {
+        alert(json.message || 'Gagal memperbarui jadwal.');
+        return;
+      }
+      await loadDataForDate(currentDate);
     }
 
     async function changeQueueStatus(idStruk, newStatus) {
-      if (appState.updatingStatusMap[idStruk]) return;
-
-      const prevQueues = appState.queues.map(q => ({ ...q }));
-      appState.updatingStatusMap[idStruk] = true;
-      appState.queues = appState.queues.map(q =>
-        q.idStruk === idStruk ? { ...q, status: newStatus } : q
-      );
-      appState.lastRenderedTableSignature = "";
-      renderAdminTable();
-
-      if (isSheetsConfigured()) {
-        try {
-          const res = await fetch(CONFIG.APPS_SCRIPT_URL, {
-            method: "POST",
-            body: JSON.stringify({
-              action: "updateStatus",
-              pin: appState.adminPinVerified,
-              idStruk,
-              status: newStatus
-            })
-          });
-          const data = await res.json();
-          if (!data.success) {
-            alert("⚠️ " + data.message);
-            appState.queues = prevQueues;
-          } else {
-            await fetchQueueData();
-          }
-        } catch (err) {
-          alert("Gagal memperbarui status: " + err.message);
-          appState.queues = prevQueues;
-        } finally {
-          delete appState.updatingStatusMap[idStruk];
-          appState.lastRenderedTableSignature = "";
-          renderAdminTable();
-        }
-      } else {
-        const { isoDate } = getFormattedDates(getEffectiveNow());
-        localStorage.setItem("uas_antrian_" + isoDate, JSON.stringify(appState.queues));
-        delete appState.updatingStatusMap[idStruk];
-        appState.lastRenderedTableSignature = "";
-        renderAdminTable();
-      }
+      const res = await fetch(SCRIPT_URL, {
+        method: 'POST',
+        headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+        body: JSON.stringify({ action: 'updateStatus', id_struk: idStruk, status: newStatus })
+      });
+      const json = await res.json();
+      if (json.status !== 'success') alert(json.message);
+      await loadDataForDate(currentDate);
     }
 
-    async function resetTodayData() {
-      if (!confirm("Yakin ingin menghapus seluruh data antrian tanggal hari ini?")) return;
-      const { isoDate } = getFormattedDates(getEffectiveNow());
+    async function resetHariIni() {
+      const ok = confirm(`Yakin ingin menghapus seluruh data antrian pada tanggal ${formatIndoDate(currentDate)}?`);
+      if (!ok) return;
 
-      if (isSheetsConfigured()) {
-        const res = await fetch(CONFIG.APPS_SCRIPT_URL, {
-          method: "POST",
-          body: JSON.stringify({
-            action: "resetToday",
-            pin: appState.adminPinVerified
-          })
-        });
-        const data = await res.json();
-        clearDeviceDailyLock(isoDate);
-        alert(data.message);
-        await fetchQueueData();
-      } else {
-        localStorage.removeItem("uas_antrian_" + isoDate);
-        clearDeviceDailyLock(isoDate);
-        appState.queues = [];
-        appState.lastRenderedSlotSignature = "";
-        appState.lastRenderedTableSignature = "";
-        renderUI();
-        alert("Data antrian lokal hari ini berhasil direset.");
-      }
+      const res = await fetch(SCRIPT_URL, {
+        method: 'POST',
+        headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+        body: JSON.stringify({ action: 'resetHariIni', tanggal: currentDate })
+      });
+      const json = await res.json();
+      alert(json.message);
+      await loadDataForDate(currentDate);
     }
 
-    function handleSimTimeChange() {
-      appState.simTime = document.getElementById("simTimeSelect").value;
-      appState.lastRenderedSlotSignature = "";
-      appState.lastRenderedControlSignature = "";
-      appState.lastRenderedTableSignature = "";
-      renderUI();
-    }
-
-    if (!CONFIG.ALLOW_TIME_SIMULATION) {
-      document.getElementById("demoBar").classList.add("hidden");
-    }
-    fetchQueueData();
-    setInterval(renderUI, 1000);
+    // Inisialisasi saat halaman dibuka
+    loadDataForDate(currentDate);
   </script>
 </body>
 </html>
