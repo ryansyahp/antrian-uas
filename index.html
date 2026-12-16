@@ -510,6 +510,130 @@
       background: #fef2f2;
     }
 
+
+    /* Panel WA Blast Admin */
+    .wa-blast-box {
+      background: #f0fdf4;
+      border: 1.5px solid #bbf7d0;
+      border-radius: 12px;
+      padding: 1rem;
+      margin-top: 1.15rem;
+    }
+    .wa-blast-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 0.5rem;
+      margin-bottom: 0.75rem;
+    }
+    .wa-quick-select {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.4rem;
+      margin-bottom: 0.85rem;
+    }
+    .chip-btn {
+      background: #ffffff;
+      border: 1px solid #cbd5e1;
+      color: var(--text);
+      border-radius: 999px;
+      padding: 0.28rem 0.68rem;
+      font-size: 0.76rem;
+      font-weight: 600;
+      cursor: pointer;
+      transition: all 0.15s;
+    }
+    .chip-btn:hover {
+      border-color: var(--primary);
+      background: var(--primary-light);
+      color: var(--primary-dark);
+    }
+    .chip-var {
+      background: #eff6ff;
+      border: 1px solid #bfdbfe;
+      color: #1e40af;
+      border-radius: 6px;
+      padding: 0.22rem 0.52rem;
+      font-size: 0.74rem;
+      font-weight: 700;
+      font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+      cursor: pointer;
+    }
+    .chip-var:hover {
+      background: #dbeafe;
+    }
+    textarea.wa-textarea {
+      width: 100%;
+      min-height: 118px;
+      padding: 0.75rem 0.9rem;
+      border: 1.5px solid #86efac;
+      border-radius: 10px;
+      font-family: inherit;
+      font-size: 0.9rem;
+      line-height: 1.5;
+      color: var(--text);
+      background: #ffffff;
+      resize: vertical;
+    }
+    textarea.wa-textarea:focus {
+      outline: none;
+      border-color: var(--wa-green);
+    }
+    .wa-preview-box {
+      background: #ffffff;
+      border: 1px dashed #86efac;
+      border-radius: 9px;
+      padding: 0.7rem 0.85rem;
+      font-size: 0.82rem;
+      color: #1e293b;
+      white-space: pre-wrap;
+      margin-top: 0.65rem;
+    }
+    .wa-runner-panel {
+      background: #ffffff;
+      border: 1.5px solid #86efac;
+      border-radius: 10px;
+      padding: 0.9rem;
+      margin-top: 0.85rem;
+    }
+    .wa-runner-list {
+      max-height: 240px;
+      overflow-y: auto;
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      margin-top: 0.65rem;
+    }
+    .wa-runner-item {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 0.5rem;
+      padding: 0.5rem 0.7rem;
+      border-bottom: 1px solid #f1f5f9;
+      font-size: 0.82rem;
+    }
+    .wa-runner-item:last-child {
+      border-bottom: none;
+    }
+    .wa-runner-item.active-target {
+      background: #f0fdf4;
+      border-left: 3px solid var(--wa-green);
+    }
+    .wa-check-cell {
+      width: 34px;
+      text-align: center !important;
+    }
+    .wa-check-cell input[type="checkbox"] {
+      width: 16px;
+      height: 16px;
+      cursor: pointer;
+      accent-color: var(--wa-green);
+    }
+    tr.row-wa-selected {
+      background-color: #f0fdf4;
+    }
+
     /* Struk Antrian Digital */
     .receipt-card {
       background: #fff;
@@ -705,11 +829,15 @@
 
       <!-- Form Pendaftaran Antrian -->
       <div class="card" id="formCard">
-        <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 1rem; flex-wrap: wrap; gap: 0.5rem;">
+        <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 0.85rem; flex-wrap: wrap; gap: 0.5rem;">
           <h2 style="font-size: 1.1rem;">Formulir Pengambilan Nomor Antrian</h2>
           <span style="font-size: 0.75rem; background: #f1f5f9; color: var(--muted); padding: 0.25rem 0.6rem; border-radius: 6px; font-weight: 600;">
             🛡️ 1 Perangkat = 1 NIM / Hari
           </span>
+        </div>
+
+        <div style="background: #fef2f2; border: 1px solid #fecaca; border-left: 4px solid var(--danger); border-radius: 10px; padding: 0.7rem 0.9rem; margin-bottom: 1.1rem; font-size: 0.82rem; color: #7f1d1d;">
+          <strong>⚠️ Ketentuan Kehadiran:</strong> Harap hadir 10 menit sebelum jadwal. <strong>Jika telat masuk 10 menit dari jadwal, maka hangus antriannya</strong> (status dicatat <em>Tidak Hadir</em>).
         </div>
 
         <form id="queueForm" novalidate>
@@ -824,9 +952,9 @@
             </tr>
           </table>
 
-          <p style="font-size: 0.78rem; color: var(--muted); margin-top: 1rem; text-align: center;">
-            * Harap hadir 10 menit sebelum jadwal jam masuk dengan perangkat/emulator yang siap dijalankan.
-          </p>
+          <div style="background: #fef2f2; border: 1px dashed #fca5a5; border-radius: 10px; padding: 0.65rem 0.85rem; margin-top: 1rem; text-align: center; font-size: 0.8rem; color: #991b1b;">
+            <strong>⚠️ Perhatian:</strong> Harap hadir 10 menit sebelum jadwal jam masuk dengan perangkat/emulator yang siap dijalankan. <strong>Jika telat masuk 10 menit dari jadwal, maka hangus antriannya.</strong>
+          </div>
 
           <div class="receipt-actions">
             <a id="waConfirmLink" href="#" target="_blank" rel="noopener noreferrer" class="btn btn-wa">
@@ -934,7 +1062,7 @@
               <h2 style="font-size: 1.08rem;">📋 Daftar Antrian Hari Ini — Database Antrian UAS - Pemrograman Mobile Lanjut (MI)</h2>
               <p style="font-size: 0.82rem; color: var(--muted);" id="adminDateSub">-</p>
               <p style="font-size: 0.76rem; color: var(--muted); margin-top: 0.2rem;">
-                * Mahasiswa dengan status <strong>Revisi</strong> atau <strong>Tidak Hadir</strong> diizinkan mengambil antrian kembali di hari kerja berikutnya.
+                * <strong>Jika telat masuk 10 menit dari jadwal, maka hangus antriannya</strong> (ubah status ke <em>Tidak Hadir</em>). Mahasiswa dengan status <strong>Revisi</strong> atau <strong>Tidak Hadir</strong> diizinkan mengambil antrian kembali di hari kerja berikutnya.
               </p>
             </div>
             <div style="display: flex; gap: 0.5rem; flex-wrap: wrap;">
@@ -947,6 +1075,9 @@
             <table class="admin-table">
               <thead>
                 <tr>
+                  <th class="wa-check-cell">
+                    <input type="checkbox" id="selectAllWaCheckbox" title="Pilih / Batalkan Semua Nomor WA" onchange="toggleSelectAllWa(this.checked)" />
+                  </th>
                   <th>No</th>
                   <th>Sesi &amp; Jam</th>
                   <th>Mahasiswa</th>
@@ -958,12 +1089,117 @@
               </thead>
               <tbody id="adminTableBody">
                 <tr>
-                  <td colspan="7" style="text-align: center; color: var(--muted); padding: 1.5rem;">
+                  <td colspan="8" style="text-align: center; color: var(--muted); padding: 1.5rem;">
                     Belum ada data antrian hari ini.
                   </td>
                 </tr>
               </tbody>
             </table>
+          </div>
+
+          <!-- Panel WA Blast Kustom ke Nomor Terpilih -->
+          <div class="wa-blast-box" id="waBlastBox">
+            <div class="wa-blast-header">
+              <div>
+                <h3 style="font-size: 1rem; color: #14532d;">📣 WA Blast Info Pengumpulan Projek</h3>
+                <p style="font-size: 0.8rem; color: #166534;">
+                  Centang mahasiswa pada tabel di atas, ketik kalimat pengumuman Anda sendiri, lalu kirim beruntun ke WhatsApp.
+                </p>
+              </div>
+              <span class="badge badge-done" id="waSelectedCountBadge" style="font-size: 0.82rem; padding: 0.3rem 0.7rem;">
+                Terpilih: 0 nomor WA
+              </span>
+            </div>
+
+            <!-- Pilihan Cepat Penerima -->
+            <div class="wa-quick-select">
+              <button type="button" class="chip-btn" onclick="selectWaRecipientsByFilter('all')">☑️ Pilih Semua</button>
+              <button type="button" class="chip-btn" onclick="selectWaRecipientsByFilter('Menunggu')">⏳ Hanya Menunggu</button>
+              <button type="button" class="chip-btn" onclick="selectWaRecipientsByFilter('Revisi')">🔄 Hanya Revisi</button>
+              <button type="button" class="chip-btn" onclick="selectWaRecipientsByFilter('Tidak Hadir')">❌ Hanya Tidak Hadir</button>
+              <button type="button" class="chip-btn" onclick="selectWaRecipientsByFilter('Pagi')">☀️ Sesi Pagi</button>
+              <button type="button" class="chip-btn" onclick="selectWaRecipientsByFilter('Siang')">🌤️ Sesi Siang</button>
+              <button type="button" class="chip-btn" onclick="selectWaRecipientsByFilter('none')">🧹 Bersihkan</button>
+            </div>
+
+            <!-- Nomor WA Tambahan Opsional -->
+            <div class="form-group" style="margin-bottom: 0.75rem;">
+              <label for="waExtraNumbersInput" style="font-size: 0.8rem; color: #14532d;">
+                Nomor WA Tambahan (Opsional — mis. Komisaris Tingkat, pisahkan dengan koma):
+              </label>
+              <input
+                type="text"
+                id="waExtraNumbersInput"
+                placeholder="Contoh: 081234567890, 082198765432"
+                style="padding: 0.5rem 0.75rem; font-size: 0.84rem; border-color: #86efac;"
+                oninput="updateWaBlastSummaryAndPreview()"
+              />
+            </div>
+
+            <!-- Editor Kalimat Sendiri + Sisipan Variabel Otomatis -->
+            <div class="form-group" style="margin-bottom: 0.5rem;">
+              <div style="display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 0.4rem; margin-bottom: 0.35rem;">
+                <label for="waBlastMessage" style="margin-bottom: 0; font-size: 0.84rem; color: #14532d;">
+                  Isi Kalimat Pengumuman WhatsApp:
+                </label>
+                <div style="display: flex; gap: 0.35rem; flex-wrap: wrap;">
+                  <button type="button" class="chip-btn" onclick="applyWaPreset('info')">📝 Contoh Info UAS</button>
+                  <button type="button" class="chip-btn" onclick="applyWaPreset('revisi')">🔄 Contoh Info Revisi</button>
+                  <button type="button" class="chip-btn" onclick="clearWaMessageText()">🗑️ Kosongkan</button>
+                </div>
+              </div>
+
+              <textarea
+                id="waBlastMessage"
+                class="wa-textarea"
+                placeholder="Ketik kalimat info pengumpulan projek Anda di sini... Anda juga bisa klik variabel di bawah agar nama, nomor antrian, atau jam terisi otomatis."
+                oninput="updateWaBlastSummaryAndPreview()"
+              >Halo {nama} ({nim}), informasi terkait pengumpulan Projek UAS Pemrograman Mobile Lanjut ({judul_projek}): jadwal antrian Anda adalah Nomor {no_antrian} pada Sesi {sesi} ({jam}). Harap hadir 10 menit sebelum jadwal dengan aplikasi/emulator siap dijalankan. Perhatian: jika telat masuk 10 menit dari jadwal, maka hangus antriannya. Terima kasih.</textarea>
+
+              <div style="display: flex; align-items: center; flex-wrap: wrap; gap: 0.35rem; margin-top: 0.45rem;">
+                <span style="font-size: 0.74rem; font-weight: 700; color: #166534;">Sisipkan variabel otomatis:</span>
+                <button type="button" class="chip-var" onclick="insertWaVariable('{nama}')">{nama}</button>
+                <button type="button" class="chip-var" onclick="insertWaVariable('{nim}')">{nim}</button>
+                <button type="button" class="chip-var" onclick="insertWaVariable('{no_antrian}')">{no_antrian}</button>
+                <button type="button" class="chip-var" onclick="insertWaVariable('{sesi}')">{sesi}</button>
+                <button type="button" class="chip-var" onclick="insertWaVariable('{jam}')">{jam}</button>
+                <button type="button" class="chip-var" onclick="insertWaVariable('{judul_projek}')">{judul_projek}</button>
+                <button type="button" class="chip-var" onclick="insertWaVariable('{tanggal}')">{tanggal}</button>
+                <button type="button" class="chip-var" onclick="insertWaVariable('{status}')">{status}</button>
+              </div>
+            </div>
+
+            <!-- Live Preview Pesan -->
+            <div class="wa-preview-box">
+              <div style="font-size: 0.72rem; font-weight: 700; color: #15803d; margin-bottom: 0.25rem;">
+                👁️ Pratinjau Pesan (Contoh pada Penerima Pertama):
+              </div>
+              <div id="waBlastPreviewText">-</div>
+            </div>
+
+            <!-- Tombol Aksi Utama WA Blast -->
+            <div style="display: grid; grid-template-columns: 2fr 1fr; gap: 0.6rem; margin-top: 0.85rem;">
+              <button type="button" class="btn btn-wa" id="startWaBlastBtn" onclick="prepareWaBlastQueue()">
+                🚀 Siapkan &amp; Mulai WA Blast (0 Nomor)
+              </button>
+              <button type="button" class="btn btn-outline" id="copyWaNumbersBtn" onclick="copySelectedWaNumbers()">
+                📋 Salin Nomor WA
+              </button>
+            </div>
+
+            <!-- Panel Eksekusi Antrian Kirim WA Blast (Anti-Popup-Blocker) -->
+            <div id="waBlastRunnerPanel" class="wa-runner-panel hidden">
+              <div style="display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 0.5rem;">
+                <div>
+                  <strong style="font-size: 0.92rem; color: #14532d;">📤 Antrian Pengiriman WhatsApp</strong>
+                  <div id="waBlastProgressLabel" style="font-size: 0.78rem; color: var(--muted);">Terkirim: 0 / 0</div>
+                </div>
+                <button type="button" class="btn btn-outline btn-sm" onclick="closeWaBlastRunner()">✕ Tutup Antrian</button>
+              </div>
+
+              <div id="waBlastCurrentAction" style="margin-top: 0.75rem;"></div>
+              <div id="waBlastRunnerList" class="wa-runner-list"></div>
+            </div>
           </div>
         </div>
       </div>
@@ -1002,6 +1238,8 @@
       queues: [],
       scheduleControlsMap: {},
       updatingStatusMap: {},
+      selectedWaIds: [],
+      waBlastItems: [],
       simTime: "realtime",
       adminPinVerified: "",
       selectedSlotJam: "",
@@ -1686,6 +1924,7 @@
         `• *Judul Projek:* ${rec.judulProjek}`,
         `• *No. WhatsApp:* ${formatWaForDisplay(rec.noWa)}`,
         "",
+        "_Catatan: Siap hadir 10 menit sebelum jadwal (jika telat masuk 10 menit dari jadwal, maka hangus antriannya)._",
         "Terima kasih."
       ].join("\n");
     }
@@ -1986,6 +2225,10 @@
       const tbody = document.getElementById("adminTableBody");
       if (!tbody) return;
 
+      // Bersihkan ID terpilih yang sudah tidak ada di daftar hari ini
+      const validIds = new Set(appState.queues.map(q => q.idStruk));
+      appState.selectedWaIds = appState.selectedWaIds.filter(id => validIds.has(id));
+
       const signature = JSON.stringify({
         queues: appState.queues.map(q => ({
           id: q.idStruk,
@@ -1998,21 +2241,36 @@
           wa: q.noWa,
           status: normalizeDisplayStatus(q.status)
         })),
-        updating: appState.updatingStatusMap
+        updating: appState.updatingStatusMap,
+        selectedWa: appState.selectedWaIds
       });
 
       if (signature === appState.lastRenderedTableSignature) return;
       appState.lastRenderedTableSignature = signature;
 
+      const selectAllCb = document.getElementById("selectAllWaCheckbox");
+
       if (!appState.queues.length) {
-        tbody.innerHTML = `<tr><td colspan="7" style="text-align:center;color:var(--muted);padding:1.5rem;">Belum ada data antrian hari ini.</td></tr>`;
+        if (selectAllCb) {
+          selectAllCb.checked = false;
+          selectAllCb.indeterminate = false;
+        }
+        tbody.innerHTML = `<tr><td colspan="8" style="text-align:center;color:var(--muted);padding:1.5rem;">Belum ada data antrian hari ini.</td></tr>`;
+        updateWaBlastSummaryAndPreview();
         return;
       }
 
       const sortedQueues = [...appState.queues].sort((a, b) => a.noAntrian - b.noAntrian);
+      const selectedSet = new Set(appState.selectedWaIds);
+
+      if (selectAllCb) {
+        selectAllCb.checked = sortedQueues.length > 0 && sortedQueues.every(q => selectedSet.has(q.idStruk));
+        selectAllCb.indeterminate = selectedSet.size > 0 && selectedSet.size < sortedQueues.length;
+      }
 
       tbody.innerHTML = sortedQueues.map(q => {
         const isUpdating = Boolean(appState.updatingStatusMap[q.idStruk]);
+        const isChecked = selectedSet.has(q.idStruk);
         const currentSt = normalizeDisplayStatus(q.status);
         const meta = getStatusMeta(currentSt);
         const noAntrianFmt = "#" + String(q.noAntrian).padStart(2, "0");
@@ -2023,7 +2281,15 @@
         const displayMhsWa = formatWaForDisplay(q.noWa);
 
         return `
-          <tr>
+          <tr class="${isChecked ? "row-wa-selected" : ""}">
+            <td class="wa-check-cell">
+              <input
+                type="checkbox"
+                class="wa-row-checkbox"
+                ${isChecked ? "checked" : ""}
+                onchange="toggleSingleWaRecipient('${q.idStruk}', this.checked)"
+              />
+            </td>
             <td><strong>${noAntrianFmt}</strong></td>
             <td>
               <span class="badge ${q.sesi === "Pagi" ? "badge-pagi" : "badge-siang"}">${q.sesi}</span>
@@ -2055,6 +2321,294 @@
           </tr>
         `;
       }).join("");
+
+      updateWaBlastSummaryAndPreview();
+    }
+
+    /**
+     * =========================================================================
+     * FITUR WA BLAST KUSTOM PANEL ADMIN
+     * =========================================================================
+     */
+    function toggleSelectAllWa(isChecked) {
+      if (isChecked) {
+        appState.selectedWaIds = appState.queues.map(q => q.idStruk);
+      } else {
+        appState.selectedWaIds = [];
+      }
+      appState.lastRenderedTableSignature = "";
+      renderAdminTable();
+    }
+
+    function toggleSingleWaRecipient(idStruk, isChecked) {
+      const set = new Set(appState.selectedWaIds);
+      if (isChecked) {
+        set.add(idStruk);
+      } else {
+        set.delete(idStruk);
+      }
+      appState.selectedWaIds = Array.from(set);
+      appState.lastRenderedTableSignature = "";
+      renderAdminTable();
+    }
+
+    function selectWaRecipientsByFilter(filterType) {
+      if (filterType === "none") {
+        appState.selectedWaIds = [];
+      } else if (filterType === "all") {
+        appState.selectedWaIds = appState.queues.map(q => q.idStruk);
+      } else if (filterType === "Pagi" || filterType === "Siang") {
+        appState.selectedWaIds = appState.queues
+          .filter(q => q.sesi === filterType)
+          .map(q => q.idStruk);
+      } else {
+        appState.selectedWaIds = appState.queues
+          .filter(q => normalizeDisplayStatus(q.status) === filterType)
+          .map(q => q.idStruk);
+      }
+      appState.lastRenderedTableSignature = "";
+      renderAdminTable();
+    }
+
+    function insertWaVariable(token) {
+      const textarea = document.getElementById("waBlastMessage");
+      if (!textarea) return;
+      const start = textarea.selectionStart || 0;
+      const end = textarea.selectionEnd || 0;
+      const val = textarea.value;
+      textarea.value = val.slice(0, start) + token + val.slice(end);
+      textarea.focus();
+      textarea.setSelectionRange(start + token.length, start + token.length);
+      updateWaBlastSummaryAndPreview();
+    }
+
+    function applyWaPreset(type) {
+      const textarea = document.getElementById("waBlastMessage");
+      if (!textarea) return;
+      if (type === "info") {
+        textarea.value = "Halo {nama} ({nim}), informasi terkait pengumpulan Projek UAS Pemrograman Mobile Lanjut ({judul_projek}): jadwal antrian Anda adalah Nomor {no_antrian} pada Sesi {sesi} ({jam}). Harap hadir 10 menit sebelum jadwal dengan aplikasi/emulator siap dijalankan. Perhatian: jika telat masuk 10 menit dari jadwal, maka hangus antriannya. Terima kasih.";
+      } else if (type === "revisi") {
+        textarea.value = "Halo {nama} ({nim}), status pengumpulan Projek UAS Anda ({judul_projek}) saat ini tercatat *Revisi*. Silakan perbaiki bagian yang diminta lalu ambil kembali nomor antrian pada jadwal hari kerja berikutnya (pukul 05.00 – 09.00 WIB). Terima kasih.";
+      }
+      updateWaBlastSummaryAndPreview();
+    }
+
+    function clearWaMessageText() {
+      const textarea = document.getElementById("waBlastMessage");
+      if (!textarea) return;
+      textarea.value = "";
+      textarea.focus();
+      updateWaBlastSummaryAndPreview();
+    }
+
+    function parseExtraWaRecipients() {
+      const input = document.getElementById("waExtraNumbersInput");
+      if (!input || !input.value.trim()) return [];
+      const parts = input.value.split(/[,;\n]+/).map(s => s.trim()).filter(Boolean);
+      const extras = [];
+      parts.forEach((raw, idx) => {
+        const cleanLink = formatWaForLink(raw);
+        if (cleanLink.length >= 10) {
+          extras.push({
+            idStruk: `EXTRA-${idx + 1}`,
+            noAntrian: 0,
+            sesi: "-",
+            estimasiJam: "-",
+            nim: "-",
+            nama: `Nomor Tambahan #${idx + 1}`,
+            judulProjek: "-",
+            noWa: formatWaForDisplay(raw),
+            status: "-"
+          });
+        }
+      });
+      return extras;
+    }
+
+    function getCompiledWaRecipients() {
+      const selectedSet = new Set(appState.selectedWaIds);
+      const fromQueue = [...appState.queues]
+        .filter(q => selectedSet.has(q.idStruk))
+        .sort((a, b) => a.noAntrian - b.noAntrian);
+      const extras = parseExtraWaRecipients();
+
+      // Hindari duplikasi nomor WA yang sama
+      const seenWa = new Set();
+      const combined = [];
+      [...fromQueue, ...extras].forEach(item => {
+        const linkWa = formatWaForLink(item.noWa);
+        if (linkWa && !seenWa.has(linkWa)) {
+          seenWa.add(linkWa);
+          combined.push(item);
+        }
+      });
+      return combined;
+    }
+
+    function renderPersonalizedWaText(template, recipient) {
+      const { indoDate } = getFormattedDates(getEffectiveNow());
+      const noFmt = recipient.noAntrian ? "#" + String(recipient.noAntrian).padStart(2, "0") : "-";
+      return String(template || "")
+        .replace(/\{nama\}/gi, recipient.nama || "")
+        .replace(/\{nim\}/gi, recipient.nim || "")
+        .replace(/\{no_antrian\}/gi, noFmt)
+        .replace(/\{sesi\}/gi, recipient.sesi || "")
+        .replace(/\{jam\}/gi, recipient.estimasiJam || "")
+        .replace(/\{judul_projek\}/gi, recipient.judulProjek || "")
+        .replace(/\{tanggal\}/gi, indoDate)
+        .replace(/\{status\}/gi, normalizeDisplayStatus(recipient.status));
+    }
+
+    function updateWaBlastSummaryAndPreview() {
+      const recipients = getCompiledWaRecipients();
+      const badge = document.getElementById("waSelectedCountBadge");
+      const startBtn = document.getElementById("startWaBlastBtn");
+      const previewEl = document.getElementById("waBlastPreviewText");
+      const textarea = document.getElementById("waBlastMessage");
+
+      if (badge) badge.textContent = `Terpilih: ${recipients.length} nomor WA`;
+      if (startBtn) startBtn.textContent = `🚀 Siapkan & Mulai WA Blast (${recipients.length} Nomor)`;
+
+      if (previewEl && textarea) {
+        const sampleRecipient = recipients[0] || (appState.queues[0] || {
+          noAntrian: 1,
+          sesi: "Pagi",
+          estimasiJam: "09.30 – 10.00 WIB",
+          nim: "2405102001",
+          nama: "Nama Mahasiswa",
+          judulProjek: "Aplikasi Mobile UAS",
+          status: "Menunggu"
+        });
+        const rendered = renderPersonalizedWaText(textarea.value, sampleRecipient).trim();
+        previewEl.textContent = rendered || "(Tulis kalimat pesan di atas untuk melihat pratinjau)";
+      }
+    }
+
+    function prepareWaBlastQueue() {
+      const recipients = getCompiledWaRecipients();
+      const textarea = document.getElementById("waBlastMessage");
+      const rawTemplate = textarea ? textarea.value.trim() : "";
+
+      if (!recipients.length) {
+        alert("⚠️ Silakan centang minimal 1 mahasiswa pada tabel di atas (atau masukkan nomor WA tambahan).");
+        return;
+      }
+      if (!rawTemplate) {
+        alert("⚠️ Isi kalimat pengumuman WhatsApp terlebih dahulu.");
+        if (textarea) textarea.focus();
+        return;
+      }
+
+      appState.waBlastItems = recipients.map(r => ({
+        key: `${r.idStruk}_${formatWaForLink(r.noWa)}`,
+        noAntrianFmt: r.noAntrian ? "#" + String(r.noAntrian).padStart(2, "0") : "Tambahan",
+        nama: r.nama,
+        nim: r.nim,
+        displayWa: formatWaForDisplay(r.noWa),
+        linkWa: formatWaForLink(r.noWa),
+        message: renderPersonalizedWaText(rawTemplate, r),
+        sentStatus: "pending" // pending | sent | skipped
+      }));
+
+      document.getElementById("waBlastRunnerPanel").classList.remove("hidden");
+      renderWaBlastRunner();
+    }
+
+    function closeWaBlastRunner() {
+      document.getElementById("waBlastRunnerPanel").classList.add("hidden");
+    }
+
+    function sendSingleBlastItem(index) {
+      const item = appState.waBlastItems[index];
+      if (!item) return;
+      const waUrl = `https://wa.me/${item.linkWa}?text=${encodeURIComponent(item.message)}`;
+      window.open(waUrl, "_blank", "noopener,noreferrer");
+      item.sentStatus = "sent";
+      renderWaBlastRunner();
+    }
+
+    function skipSingleBlastItem(index) {
+      const item = appState.waBlastItems[index];
+      if (!item) return;
+      item.sentStatus = "skipped";
+      renderWaBlastRunner();
+    }
+
+    function renderWaBlastRunner() {
+      const items = appState.waBlastItems;
+      const sentCount = items.filter(i => i.sentStatus === "sent").length;
+      const progressEl = document.getElementById("waBlastProgressLabel");
+      const actionEl = document.getElementById("waBlastCurrentAction");
+      const listEl = document.getElementById("waBlastRunnerList");
+
+      if (progressEl) {
+        progressEl.textContent = `Terkirim: ${sentCount} / ${items.length} penerima`;
+      }
+
+      const nextIdx = items.findIndex(i => i.sentStatus === "pending");
+
+      if (actionEl) {
+        if (nextIdx !== -1) {
+          const nextItem = items[nextIdx];
+          actionEl.innerHTML = `
+            <div style="display:flex;gap:0.5rem;flex-wrap:wrap;align-items:center;">
+              <button type="button" class="btn btn-wa" style="flex:1;" onclick="sendSingleBlastItem(${nextIdx})">
+                💬 Buka &amp; Kirim ke ${nextItem.nama} (${nextItem.noAntrianFmt} • ${nextItem.displayWa})
+              </button>
+              <button type="button" class="btn btn-outline btn-sm" onclick="skipSingleBlastItem(${nextIdx})">
+                ⏭️ Lewati
+              </button>
+            </div>
+          `;
+        } else {
+          actionEl.innerHTML = `
+            <div class="alert alert-success" style="margin-bottom:0;padding:0.65rem 0.85rem;">
+              <strong>✅ Semua antrian WA Blast telah diproses!</strong>
+            </div>
+          `;
+        }
+      }
+
+      if (listEl) {
+        listEl.innerHTML = items.map((item, idx) => {
+          const isNext = idx === nextIdx;
+          let statusBadge = `<span class="badge badge-wait">Menunggu</span>`;
+          if (item.sentStatus === "sent") statusBadge = `<span class="badge badge-done">✅ Terkirim</span>`;
+          else if (item.sentStatus === "skipped") statusBadge = `<span class="badge badge-revisi">⏭️ Dilewati</span>`;
+
+          return `
+            <div class="wa-runner-item ${isNext ? "active-target" : ""}">
+              <div>
+                <strong>${item.noAntrianFmt} — ${item.nama}</strong>
+                <div style="font-size:0.75rem;color:var(--muted);">${item.displayWa}</div>
+              </div>
+              <div style="display:flex;align-items:center;gap:0.45rem;">
+                ${statusBadge}
+                <button type="button" class="btn btn-outline btn-sm" onclick="sendSingleBlastItem(${idx})">
+                  ${item.sentStatus === "sent" ? "Kirim Ulang" : "Kirim"}
+                </button>
+              </div>
+            </div>
+          `;
+        }).join("");
+      }
+    }
+
+    async function copySelectedWaNumbers() {
+      const recipients = getCompiledWaRecipients();
+      if (!recipients.length) {
+        alert("⚠️ Belum ada nomor WA yang dipilih.");
+        return;
+      }
+      const listText = recipients.map(r => formatWaForDisplay(r.noWa)).join(", ");
+      try {
+        await navigator.clipboard.writeText(listText);
+        const btn = document.getElementById("copyWaNumbersBtn");
+        btn.textContent = "✅ Nomor Tersalin!";
+        setTimeout(() => { btn.textContent = "📋 Salin Nomor WA"; }, 2000);
+      } catch (_) {
+        alert("Daftar nomor terpilih:\n" + listText);
+      }
     }
 
     async function changeQueueStatus(idStruk, newStatus) {
