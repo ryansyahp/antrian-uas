@@ -98,7 +98,7 @@
           </div>
         </div>
 
-        <!-- Ringkasan Slot Tersedia Berikutnya -->
+        <!-- Ringkasan Slot Tersedia / Sesi Dipilih -->
         <div id="mhsSlotInfoBox" class="p-4 rounded-xl bg-blue-50 border border-blue-200 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2">
           <div>
             <div id="mhsDateLabel" class="text-sm font-bold text-[#163a9c]"></div>
@@ -110,10 +110,10 @@
         <!-- Peringatan Jadwal Tutup / Penuh -->
         <div id="mhsDayClosedAlert" class="hidden p-4 rounded-xl bg-red-50 border border-red-200 text-red-700 text-sm font-medium"></div>
 
-        <!-- Status Sesi Hari Terpilih -->
+        <!-- Pilihan Sesi Mandiri Hari Terpilih -->
         <div>
-          <div class="text-xs font-semibold text-slate-600 mb-2">Status Sesi Jadwal pada Hari Terpilih:</div>
-          <div id="mhsSessionStatusList" class="flex flex-wrap gap-1.5"></div>
+          <div class="text-xs font-semibold text-slate-600 mb-2">Pilih Sesi Jadwal pada Hari Terpilih (Hijau = Tersedia):</div>
+          <div id="mhsSessionStatusList" class="grid grid-cols-2 sm:grid-cols-5 gap-2"></div>
         </div>
 
         <!-- Form Input -->
@@ -274,7 +274,7 @@
           </div>
 
           <p class="text-xs text-slate-600 leading-relaxed">
-            * <strong>Jika telat masuk 10 menit dari jadwal, maka hangus antriannya</strong> (ubah status ke <em>Tidak Hadir</em>). Mahasiswa dengan status <strong>Revisi</strong> atau <strong>Tidak Hadir</strong> diizinkan mengambil antrian kembali.
+            * <strong>Jika telat masuk 10 menit dari jadwal, maka hangus antriannya</strong> (ubah status ke <em>Tidak Hadir</em>). Mahasiswa dengan status <strong>Revisi</strong> atau <strong>Tidak Hadir</strong> diizinkan mengambil antrian kembali. Saat memilih status <strong>Revisi</strong>, jendela catatan revisi akan terbuka agar pesan perbaikan dapat disimpan dan dikirim via WhatsApp.
           </p>
 
           <div class="flex flex-wrap gap-2">
@@ -296,7 +296,7 @@
                   <th class="py-3 px-3">Estimasi Jam</th>
                   <th class="py-3 px-3">NIM & Nama</th>
                   <th class="py-3 px-3">Judul Projek</th>
-                  <th class="py-3 px-3">Status</th>
+                  <th class="py-3 px-3">Status & Catatan</th>
                   <th class="py-3 px-3 text-center">WhatsApp</th>
                 </tr>
               </thead>
@@ -540,11 +540,58 @@
     </section>
   </main>
 
+  <!-- Modal Input & Kirim Pesan Revisi -->
+  <div id="revisiModal" onclick="if (event.target === this) closeRevisiModal(true)"
+    class="hidden fixed inset-0 z-50 bg-slate-900/50 backdrop-blur-[1px] flex items-center justify-center p-4">
+    <div class="bg-white rounded-2xl shadow-xl border border-slate-200 w-full max-w-lg p-6 space-y-4">
+      <div class="flex items-start justify-between gap-2 pb-3 border-b border-slate-100">
+        <div>
+          <h3 class="text-base font-bold text-slate-900">✏️ Catatan Revisi Projek</h3>
+          <p id="revisiStudentInfo" class="text-xs text-slate-600 mt-0.5"></p>
+        </div>
+        <button type="button" onclick="closeRevisiModal(true)" class="text-slate-400 hover:text-slate-600 text-sm font-bold">
+          ✕
+        </button>
+      </div>
+
+      <!-- Tombol Pintas Poin Revisi -->
+      <div class="space-y-1.5">
+        <div class="text-[11px] font-semibold text-slate-500">Tambah cepat poin revisi:</div>
+        <div class="flex flex-wrap gap-1.5">
+          <button type="button" onclick="appendRevisiTemplate('Tampilan / UI')" class="px-2 py-1 rounded-lg bg-slate-100 hover:bg-slate-200 text-[11px] font-semibold text-slate-700">+ UI/Tampilan</button>
+          <button type="button" onclick="appendRevisiTemplate('Bug / Error aplikasi')" class="px-2 py-1 rounded-lg bg-slate-100 hover:bg-slate-200 text-[11px] font-semibold text-slate-700">+ Bug/Error</button>
+          <button type="button" onclick="appendRevisiTemplate('Integrasi API / Database')" class="px-2 py-1 rounded-lg bg-slate-100 hover:bg-slate-200 text-[11px] font-semibold text-slate-700">+ API/DB</button>
+          <button type="button" onclick="appendRevisiTemplate('Fitur belum lengkap')" class="px-2 py-1 rounded-lg bg-slate-100 hover:bg-slate-200 text-[11px] font-semibold text-slate-700">+ Fitur</button>
+          <button type="button" onclick="appendRevisiTemplate('Validasi input')" class="px-2 py-1 rounded-lg bg-slate-100 hover:bg-slate-200 text-[11px] font-semibold text-slate-700">+ Validasi</button>
+        </div>
+      </div>
+
+      <div>
+        <label for="revisiNoteInput" class="block text-xs font-semibold text-slate-700 mb-1">Detail Revisi yang Harus Dilakukan</label>
+        <textarea id="revisiNoteInput" rows="5" placeholder="Contoh:&#10;- Perbaiki validasi form login saat input kosong&#10;- Tambahkan loading indicator saat memuat data API"
+          class="w-full border border-slate-300 rounded-xl p-3 text-sm focus:ring-2 focus:ring-amber-500 outline-none"></textarea>
+      </div>
+
+      <div class="flex flex-col sm:flex-row gap-2 pt-1">
+        <button type="button" id="btnSaveRevisiOnly" onclick="saveRevisi(false)"
+          class="flex-1 px-4 py-2.5 rounded-xl border border-slate-300 bg-white hover:bg-slate-50 text-slate-700 text-xs font-bold transition">
+          💾 Simpan Saja
+        </button>
+        <button type="button" id="btnSaveRevisiWa" onclick="saveRevisi(true)"
+          class="flex-1 px-4 py-2.5 rounded-xl bg-[#137333] hover:bg-emerald-800 text-white text-xs font-bold shadow-sm transition">
+          📲 Simpan & Kirim WhatsApp
+        </button>
+      </div>
+    </div>
+  </div>
+
   <script>
     // URL Web App Google Apps Script
     const SCRIPT_URL = 'https://script.google.com/macros/s/AKfycbyWQ_3-J4MdtPkDFcd6K_ZsPZtxVRCr0gOUKoAoz7W-NxTxXCZbPwzbtebL7C2kYo2t/exec';
 
     let currentDate = '';
+    let selectedSesi = null;
+    let activeRevisiId = null;
     let appSettings = null;
     let holidaysMap = {};
     let allowedStudentDates = [];
@@ -552,6 +599,16 @@
     let upcomingList = [];
     let currentQueues = [];
     let countdownInterval = null;
+    let lastClientTimeOpen = null;
+
+    function escapeHtml(str) {
+      return String(str || '')
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;')
+        .replace(/'/g, '&#39;');
+    }
 
     function getDeviceId() {
       let id = localStorage.getItem('uas_device_id');
@@ -630,12 +687,18 @@
 
     function startCountdownTicker() {
       if (countdownInterval) clearInterval(countdownInterval);
+      lastClientTimeOpen = checkClientTimeWindow().isOpen;
       countdownInterval = setInterval(() => {
         if (!appSettings || appSettings.isSystemClosed) return;
         const status = checkClientTimeWindow();
         const badge = document.getElementById('mhsTimeStatusBadge');
         const openDisp = appSettings.openTime.replace(':', '.');
         const closeDisp = appSettings.closeTime.replace(':', '.');
+
+        if (lastClientTimeOpen !== status.isOpen) {
+          lastClientTimeOpen = status.isOpen;
+          renderMahasiswaView();
+        }
 
         if (!appSettings.enableTimeWindow) {
           badge.textContent = '🟢 Pendaftaran Dibuka (24 Jam)';
@@ -653,6 +716,11 @@
           if (cdEl) cdEl.textContent = status.countdownStr;
         }
       }, 1000);
+    }
+
+    function selectSession(sesiNum) {
+      selectedSesi = sesiNum;
+      renderMahasiswaView();
     }
 
     function switchTab(tab) {
@@ -746,6 +814,10 @@
       if (json.status !== 'success') {
         alert(json.message || 'Gagal memuat data.');
         return;
+      }
+
+      if (currentDate !== json.selectedDate) {
+        selectedSesi = null;
       }
 
       currentDate = json.selectedDate;
@@ -886,18 +958,46 @@
       const nextSlotText = document.getElementById('mhsNextSlotText');
       const quotaBadge = document.getElementById('mhsQuotaBadge');
 
+      const isAllowedDate = allowedStudentDates.some(d => d.tanggal === currentDate);
+      const canPick = timeCheck.isOpen && isAllowedDate && !currentSchedule.isHoliday && !currentSchedule.isWeekend && currentSchedule.dayActive;
+      const validSelected = currentSchedule.slots.find(s => s.sesi === selectedSesi && s.active && !s.booked);
+      if (!validSelected) selectedSesi = null;
+
+      // Render tombol pemilihan sesi mandiri mahasiswa
       const statusList = document.getElementById('mhsSessionStatusList');
       statusList.innerHTML = currentSchedule.slots.map(slot => {
+        const jamShort = slot.jam.replace(' WIB', '');
         if (!slot.active) {
-          return `<span class="px-2.5 py-1 rounded-lg text-xs font-medium bg-red-50 text-red-600 border border-red-200 line-through">Sesi ${slot.sesi} (${slot.jam.replace(' WIB', '')}) • Nonaktif</span>`;
+          return `<button type="button" disabled class="p-2.5 rounded-xl text-left text-xs font-medium bg-red-50 text-red-600 border border-red-200 line-through opacity-75 cursor-not-allowed">
+            <div class="font-bold">Sesi ${slot.sesi}</div>
+            <div class="text-[11px] mt-0.5">${jamShort} • Nonaktif</div>
+          </button>`;
         }
         if (slot.booked) {
-          return `<span class="px-2.5 py-1 rounded-lg text-xs font-medium bg-slate-100 text-slate-500 border border-slate-200">Sesi ${slot.sesi} (${slot.jam.replace(' WIB', '')}) • Terisi</span>`;
+          return `<button type="button" disabled class="p-2.5 rounded-xl text-left text-xs font-medium bg-slate-100 text-slate-500 border border-slate-200 cursor-not-allowed">
+            <div class="font-bold">Sesi ${slot.sesi}</div>
+            <div class="text-[11px] mt-0.5">${jamShort} • Terisi</div>
+          </button>`;
         }
-        return `<span class="px-2.5 py-1 rounded-lg text-xs font-semibold bg-emerald-50 text-emerald-700 border border-emerald-200">Sesi ${slot.sesi} (${slot.jam.replace(' WIB', '')}) • Tersedia</span>`;
+        if (!canPick) {
+          return `<button type="button" disabled class="p-2.5 rounded-xl text-left text-xs font-semibold bg-emerald-50 text-emerald-700 border border-emerald-200 opacity-75 cursor-not-allowed">
+            <div class="font-bold">Sesi ${slot.sesi}</div>
+            <div class="text-[11px] mt-0.5">${jamShort} • Tersedia</div>
+          </button>`;
+        }
+        const isChosen = slot.sesi === selectedSesi;
+        return `<button type="button" onclick="selectSession(${slot.sesi})" class="p-2.5 rounded-xl text-left text-xs font-semibold border-2 transition ${
+          isChosen
+            ? 'bg-[#1649d8] text-white border-[#1649d8] shadow-sm'
+            : 'bg-emerald-50 text-emerald-800 border-emerald-200 hover:border-emerald-500 hover:bg-emerald-100'
+        }">
+          <div class="flex items-center justify-between">
+            <span class="font-bold">Sesi ${slot.sesi}</span>
+            <span class="text-[10px]">${isChosen ? '✓ Dipilih' : 'Pilih'}</span>
+          </div>
+          <div class="text-[11px] mt-0.5 ${isChosen ? 'text-blue-100' : 'text-emerald-700'}">${jamShort}</div>
+        </button>`;
       }).join('');
-
-      const isAllowedDate = allowedStudentDates.some(d => d.tanggal === currentDate);
 
       if (currentSchedule.isHoliday) {
         alertBox.textContent = `🎌 Tanggal ini adalah hari libur (${currentSchedule.holidayName}). Silakan pilih hari kerja yang tersedia.`;
@@ -928,7 +1028,11 @@
 
       alertBox.classList.add('hidden');
       const next = currentSchedule.nextAvailableSlot;
-      nextSlotText.innerHTML = `Slot otomatis berikutnya: <strong>Sesi ${next.sesi} (${next.label}) — ${next.jam}</strong>`;
+      if (validSelected) {
+        nextSlotText.innerHTML = `Sesi dipilih: <strong>Sesi ${validSelected.sesi} (${validSelected.label}) — ${validSelected.jam}</strong>`;
+      } else {
+        nextSlotText.innerHTML = `Silakan klik salah satu sesi hijau di bawah (slot terawal tersedia: <strong>Sesi ${next.sesi} — ${next.jam}</strong>).`;
+      }
       quotaBadge.textContent = `Sisa Kuota Aktif: ${currentSchedule.remainingQuota}`;
 
       // Sembunyikan form jika di luar jam 05.00 - 09.00 WIB
@@ -937,6 +1041,11 @@
 
     async function submitAntrian(e) {
       e.preventDefault();
+      if (!selectedSesi) {
+        alert('Silakan pilih salah satu sesi waktu yang tersedia terlebih dahulu.');
+        return;
+      }
+
       const btn = document.getElementById('btnSubmitAntrian');
       btn.disabled = true;
       btn.textContent = 'Memproses antrian...';
@@ -945,6 +1054,7 @@
         const payload = {
           action: 'daftarAntrian',
           tanggal: currentDate,
+          sesi: selectedSesi,
           nim: document.getElementById('inputNim').value.trim(),
           nama: document.getElementById('inputNama').value.trim(),
           judul: document.getElementById('inputJudul').value.trim(),
@@ -961,6 +1071,7 @@
 
         if (json.status !== 'success') {
           alert(json.message);
+          selectedSesi = null;
           await loadDataForDate(currentDate);
           return;
         }
@@ -993,11 +1104,124 @@
         document.getElementById('btnKirimWaDosen').href = waUrl;
 
         document.getElementById('formAntrian').reset();
+        selectedSesi = null;
         await loadDataForDate(currentDate);
         window.open(waUrl, '_blank');
       } finally {
         btn.disabled = false;
         btn.textContent = '✅ Ambil Nomor Antrian';
+      }
+    }
+
+    function buildWaUrlForQueue(q, customNote) {
+      const waClean = '62' + String(q.no_wa).replace(/\D/g, '').replace(/^0+/, '');
+      const isRevisi = q.status === 'Revisi' || customNote !== undefined;
+
+      if (isRevisi) {
+        const note = String(customNote !== undefined ? customNote : (q.catatan_revisi || '')).trim();
+        const jamDaftar = appSettings.enableTimeWindow
+          ? ` setiap pukul ${appSettings.openTime.replace(':', '.')}–${appSettings.closeTime.replace(':', '.')} WIB`
+          : '';
+        const msg =
+          `Halo *${q.nama}* (${q.nim}),\n\n` +
+          `Status pengumpulan projek *${appSettings.courseName}* Anda saat ini adalah *REVISI*.\n` +
+          `• *Kode Struk:* ${q.id_struk}\n` +
+          `• *Judul Projek:* ${q.judul_projek}\n\n` +
+          `*Daftar Revisi yang Harus Dilakukan:*\n` +
+          `${note || '(Detail revisi menyusul)'}\n\n` +
+          `Setelah selesai diperbaiki, silakan ambil antrian kembali di hari kerja berikutnya${jamDaftar}. Terima kasih.`;
+        return `https://wa.me/${waClean}?text=${encodeURIComponent(msg)}`;
+      }
+
+      const msg = `Halo ${q.nama}, giliran presentasi projek ${appSettings.courseName} Anda adalah Sesi ${q.no_antrian} (${q.estimasi_jam}). Silakan bersiap.`;
+      return `https://wa.me/${waClean}?text=${encodeURIComponent(msg)}`;
+    }
+
+    function openRevisiModal(idStruk) {
+      const q = currentQueues.find(item => item.id_struk === idStruk);
+      if (!q) return;
+
+      activeRevisiId = idStruk;
+      document.getElementById('revisiStudentInfo').textContent =
+        `${q.nama} (${q.nim}) — ${q.judul_projek}`;
+      document.getElementById('revisiNoteInput').value = q.catatan_revisi || '';
+      document.getElementById('revisiModal').classList.remove('hidden');
+      document.getElementById('revisiNoteInput').focus();
+    }
+
+    function closeRevisiModal(revertDropdown = true) {
+      document.getElementById('revisiModal').classList.add('hidden');
+      activeRevisiId = null;
+      if (revertDropdown) {
+        renderAdminView();
+      }
+    }
+
+    function appendRevisiTemplate(label) {
+      const ta = document.getElementById('revisiNoteInput');
+      const prefix = ta.value.trim() ? '\n' : '';
+      ta.value += `${prefix}- ${label}: `;
+      ta.focus();
+    }
+
+    async function saveRevisi(sendWa) {
+      if (!activeRevisiId) return;
+      const note = document.getElementById('revisiNoteInput').value.trim();
+      if (!note) {
+        alert('Tuliskan catatan revisi yang harus dilakukan mahasiswa terlebih dahulu.');
+        return;
+      }
+
+      const q = currentQueues.find(item => item.id_struk === activeRevisiId);
+      const idStruk = activeRevisiId;
+      // Buka tab baru sebelum await fetch agar tidak terblokir pop-up blocker browser
+      const waWin = sendWa ? window.open('', '_blank') : null;
+
+      const btnOnly = document.getElementById('btnSaveRevisiOnly');
+      const btnWa = document.getElementById('btnSaveRevisiWa');
+      btnOnly.disabled = true;
+      btnWa.disabled = true;
+      btnWa.textContent = 'Menyimpan...';
+
+      try {
+        const res = await fetch(SCRIPT_URL, {
+          method: 'POST',
+          headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+          body: JSON.stringify({
+            action: 'updateStatus',
+            pin: sessionStorage.getItem('uas_admin_pin') || '',
+            id_struk: idStruk,
+            status: 'Revisi',
+            catatan_revisi: note
+          })
+        });
+        const json = await res.json();
+
+        if (json.status !== 'success') {
+          if (waWin) waWin.close();
+          handleAuthFailure(json);
+          alert(json.message || 'Gagal menyimpan catatan revisi.');
+          return;
+        }
+
+        if (sendWa && q) {
+          const waUrl = buildWaUrlForQueue({ ...q, status: 'Revisi', catatan_revisi: note }, note);
+          if (waWin) {
+            waWin.location.href = waUrl;
+          } else {
+            window.open(waUrl, '_blank');
+          }
+        }
+
+        closeRevisiModal(false);
+        await loadDataForDate(currentDate);
+      } catch (err) {
+        if (waWin) waWin.close();
+        alert('Gagal terhubung ke server Apps Script.');
+      } finally {
+        btnOnly.disabled = false;
+        btnWa.disabled = false;
+        btnWa.textContent = '📲 Simpan & Kirim WhatsApp';
       }
     }
 
@@ -1061,7 +1285,7 @@
                   <span>${formatIndoDate(item.tanggal)}</span>
                   <span class="text-[11px] bg-red-100 text-red-700 font-semibold px-2.5 py-0.5 rounded-full">🎌 Libur Nasional</span>
                 </div>
-                <div class="text-xs text-red-600 mt-1">${item.holidayName}</div>
+                <div class="text-xs text-red-600 mt-1">${escapeHtml(item.holidayName)}</div>
               </td>
               <td class="py-3.5 px-3 text-center">
                 <span class="text-[11px] font-bold text-red-700 bg-red-100 px-2.5 py-1 rounded-full">Libur</span>
@@ -1124,7 +1348,7 @@
         <div class="flex items-center justify-between gap-2 p-2.5 rounded-xl border border-slate-200 bg-slate-50 text-xs">
           <div>
             <div class="font-bold text-slate-800">${formatIndoDate(dt)}</div>
-            <div class="text-slate-600">${holidaysMap[dt]}</div>
+            <div class="text-slate-600">${escapeHtml(holidaysMap[dt])}</div>
           </div>
           <button type="button" onclick="removeHoliday('${dt}')"
             class="px-2 py-1 rounded-lg bg-red-100 hover:bg-red-200 text-red-700 font-semibold shrink-0">
@@ -1140,31 +1364,42 @@
       }
 
       qBody.innerHTML = currentQueues.map(q => {
-        const waClean = '62' + String(q.no_wa).replace(/\D/g, '').replace(/^0+/, '');
-        const waMsg = encodeURIComponent(
-          `Halo ${q.nama}, giliran presentasi projek ${appSettings.courseName} Anda adalah Sesi ${q.no_antrian} (${q.estimasi_jam}). Silakan bersiap.`
-        );
+        const isRevisi = q.status === 'Revisi';
+        const waUrl = buildWaUrlForQueue(q);
+        const revisiBlock = isRevisi ? `
+          <div class="mt-2 p-2 rounded-lg bg-amber-50 border border-amber-200 text-[11px] text-amber-900 space-y-1 max-w-xs">
+            <div class="whitespace-pre-line leading-snug">${escapeHtml(q.catatan_revisi || 'Belum ada catatan revisi.')}</div>
+            <button type="button" onclick="openRevisiModal('${escapeHtml(q.id_struk)}')"
+              class="font-bold text-[#163a9c] hover:underline">
+              ✏️ Edit / Kirim Revisi
+            </button>
+          </div>
+        ` : '';
+
         return `
-          <tr class="hover:bg-slate-50">
+          <tr class="hover:bg-slate-50 align-top">
             <td class="py-2.5 px-3 font-bold text-[#163a9c]">Sesi ${q.no_antrian}</td>
-            <td class="py-2.5 px-3 whitespace-nowrap">${q.estimasi_jam}</td>
+            <td class="py-2.5 px-3 whitespace-nowrap">${escapeHtml(q.estimasi_jam)}</td>
             <td class="py-2.5 px-3">
-              <div class="font-semibold text-slate-800">${q.nama}</div>
-              <div class="text-[11px] text-slate-500">${q.nim}</div>
+              <div class="font-semibold text-slate-800">${escapeHtml(q.nama)}</div>
+              <div class="text-[11px] text-slate-500">${escapeHtml(q.nim)}</div>
             </td>
-            <td class="py-2.5 px-3 max-w-xs">${q.judul_projek}</td>
+            <td class="py-2.5 px-3 max-w-xs">${escapeHtml(q.judul_projek)}</td>
             <td class="py-2.5 px-3">
-              <select onchange="changeQueueStatus('${q.id_struk}', this.value)"
+              <select onchange="changeQueueStatus('${escapeHtml(q.id_struk)}', this.value)"
                 class="border border-slate-300 rounded-lg px-2 py-1 text-xs font-semibold bg-white">
                 ${['Menunggu', 'Selesai', 'Revisi', 'Tidak Hadir'].map(st =>
                   `<option value="${st}" ${q.status === st ? 'selected' : ''}>${st}</option>`
                 ).join('')}
               </select>
+              ${revisiBlock}
             </td>
             <td class="py-2.5 px-3 text-center">
-              <a href="https://wa.me/${waClean}?text=${waMsg}" target="_blank"
-                class="inline-block px-2.5 py-1 rounded-lg bg-[#137333] hover:bg-emerald-800 text-white text-xs font-semibold">
-                WhatsApp
+              <a href="${waUrl}" target="_blank"
+                class="inline-block px-2.5 py-1 rounded-lg text-white text-xs font-semibold ${
+                  isRevisi ? 'bg-amber-600 hover:bg-amber-700' : 'bg-[#137333] hover:bg-emerald-800'
+                }">
+                ${isRevisi ? 'WA Revisi' : 'WhatsApp'}
               </a>
             </td>
           </tr>
@@ -1370,6 +1605,11 @@
     }
 
     async function changeQueueStatus(idStruk, newStatus) {
+      if (newStatus === 'Revisi') {
+        openRevisiModal(idStruk);
+        return;
+      }
+
       const res = await fetch(SCRIPT_URL, {
         method: 'POST',
         headers: { 'Content-Type': 'text/plain;charset=utf-8' },
@@ -1406,6 +1646,12 @@
       alert(json.message);
       await loadDataForDate(currentDate);
     }
+
+    document.addEventListener('keydown', (e) => {
+      if (e.key === 'Escape' && !document.getElementById('revisiModal').classList.contains('hidden')) {
+        closeRevisiModal(true);
+      }
+    });
 
     loadDataForDate('');
   </script>
