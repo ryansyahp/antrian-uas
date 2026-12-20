@@ -51,6 +51,20 @@
 
     <!-- ==================== TAB MAHASISWA ==================== -->
     <section id="sectionMahasiswa" class="space-y-6">
+      <!-- Kotak Informasi / Pengumuman dari Admin -->
+      <div id="mhsInfoBox" class="hidden rounded-2xl border-2 p-4 sm:p-5 shadow-sm transition">
+        <div class="flex items-start gap-3">
+          <div id="mhsInfoIcon" class="w-9 h-9 rounded-xl flex items-center justify-center text-lg shrink-0">📢</div>
+          <div class="min-w-0 flex-1 space-y-1">
+            <div class="flex flex-wrap items-center justify-between gap-x-3 gap-y-1">
+              <h2 id="mhsInfoTitle" class="text-sm sm:text-base font-bold leading-snug"></h2>
+              <span id="mhsInfoUpdatedAt" class="text-[11px] font-medium opacity-75"></span>
+            </div>
+            <div id="mhsInfoBody" class="text-xs sm:text-sm leading-relaxed whitespace-pre-line break-words"></div>
+          </div>
+        </div>
+      </div>
+
       <!-- Layar Shut Down / Tutup Sementara -->
       <div id="mhsShutdownScreen" class="hidden bg-white rounded-2xl shadow-sm border-2 border-red-200 p-8 text-center space-y-3">
         <div class="w-14 h-14 mx-auto rounded-full bg-red-100 text-red-600 flex items-center justify-center text-2xl">
@@ -240,8 +254,8 @@
             </button>
           </div>
 
-          <!-- 3 Sub-Tab Menu Admin -->
-          <div class="grid grid-cols-1 sm:grid-cols-3 gap-2">
+          <!-- 4 Sub-Tab Menu Admin -->
+          <div class="grid grid-cols-2 lg:grid-cols-4 gap-2">
             <button id="subTabBtnAntrian" onclick="switchAdminSubTab('antrian')"
               class="py-2.5 px-3 rounded-xl text-xs md:text-sm font-bold transition bg-[#163a9c] text-white shadow-sm">
               📋 1. Daftar Antrian
@@ -253,6 +267,10 @@
             <button id="subTabBtnPengaturan" onclick="switchAdminSubTab('pengaturan')"
               class="py-2.5 px-3 rounded-xl text-xs md:text-sm font-bold transition bg-slate-100 text-slate-700 hover:bg-slate-200">
               ⚙️ 3. Mata Kuliah & Sistem
+            </button>
+            <button id="subTabBtnPengumuman" onclick="switchAdminSubTab('pengumuman')"
+              class="py-2.5 px-3 rounded-xl text-xs md:text-sm font-bold transition bg-slate-100 text-slate-700 hover:bg-slate-200">
+              📢 4. Pengumuman <span id="subTabInfoDot" class="hidden inline-block w-2 h-2 rounded-full bg-emerald-500 ml-1 align-middle"></span>
             </button>
           </div>
         </div>
@@ -536,6 +554,98 @@
             </form>
           </div>
         </div>
+
+        <!-- ===== SUB-TAB 4: KOTAK INFORMASI / PENGUMUMAN MAHASISWA ===== -->
+        <div id="adminSubPengumuman" class="hidden space-y-6">
+          <div class="bg-white rounded-2xl shadow-sm border border-slate-200 p-6 space-y-5">
+            <div class="flex flex-wrap items-start justify-between gap-3">
+              <div>
+                <h2 class="text-lg font-bold text-slate-800">📢 Kotak Informasi & Pengumuman Mahasiswa</h2>
+                <p class="text-xs text-slate-500 mt-1 leading-relaxed">
+                  Tulis pengumuman yang langsung tampil di bagian paling atas tab <strong>Ambil Antrian</strong> (tetap terlihat meskipun di luar jam daftar maupun saat sistem sedang Shut Down). Tautan <code>https://...</code> otomatis menjadi link yang bisa diklik.
+                </p>
+              </div>
+              <span id="adminInfoStatusBadge" class="shrink-0 text-xs font-bold px-3 py-1.5 rounded-full bg-slate-100 text-slate-600">
+                Disembunyikan
+              </span>
+            </div>
+
+            <!-- Toggle Tampilkan Pengumuman -->
+            <div class="p-4 rounded-2xl border-2 border-slate-200 bg-slate-50 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3">
+              <div>
+                <div class="text-sm font-bold text-slate-900">👁️ Status Tampilan Kotak Pengumuman</div>
+                <p class="text-xs text-slate-600 mt-0.5">
+                  Aktifkan agar mahasiswa langsung melihat kotak informasi ini. Matikan kapan saja tanpa menghapus teks draf Anda.
+                </p>
+              </div>
+              <label class="inline-flex items-center gap-2.5 cursor-pointer shrink-0">
+                <input type="checkbox" id="cfgInfoEnabled" onchange="updateInfoEnabledLabel(); updateInfoPreview()" class="sr-only peer" />
+                <div class="w-12 h-6 bg-slate-300 peer-checked:bg-[#137333] rounded-full relative transition after:content-[''] after:absolute after:top-0.5 after:left-0.5 after:bg-white after:w-5 after:h-5 after:rounded-full after:transition peer-checked:after:translate-x-6"></div>
+                <span id="cfgInfoEnabledLabel" class="text-xs font-extrabold text-slate-600">DISEMBUNYIKAN</span>
+              </label>
+            </div>
+
+            <form id="formAnnouncement" onsubmit="saveAnnouncement(event)" class="space-y-4">
+              <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
+                <div class="md:col-span-2">
+                  <label for="cfgInfoTitle" class="block text-xs font-semibold text-slate-700 mb-1">Judul Kotak Pengumuman</label>
+                  <input type="text" id="cfgInfoTitle" placeholder="Informasi & Pengumuman"
+                    oninput="updateInfoPreview()"
+                    class="w-full border border-slate-300 rounded-xl px-3.5 py-2.5 text-sm focus:ring-2 focus:ring-blue-600 outline-none" />
+                </div>
+                <div>
+                  <label for="cfgInfoStyle" class="block text-xs font-semibold text-slate-700 mb-1">Jenis / Warna Kotak</label>
+                  <select id="cfgInfoStyle" onchange="updateInfoPreview()"
+                    class="w-full border border-slate-300 rounded-xl px-3.5 py-2.5 text-sm bg-white focus:ring-2 focus:ring-blue-600 outline-none">
+                    <option value="info">📢 Informasi (Biru)</option>
+                    <option value="warning">⚠️ Peringatan (Kuning)</option>
+                    <option value="danger">🚨 Penting / Mendesak (Merah)</option>
+                    <option value="success">✅ Info Baik / Pengingat (Hijau)</option>
+                  </select>
+                </div>
+              </div>
+
+              <div>
+                <label for="cfgInfoBody" class="block text-xs font-semibold text-slate-700 mb-1">Isi Informasi / Pengumuman</label>
+                <textarea id="cfgInfoBody" rows="5" oninput="updateInfoPreview()"
+                  placeholder="Contoh:&#10;- Presentasi dilaksanakan di Lab Mobile Lt. 2.&#10;- Wajib membawa laptop yang sudah siap running (APK/Emulator).&#10;- Panduan pengumpulan: https://drive.google.com/..."
+                  class="w-full border border-slate-300 rounded-xl p-3.5 text-sm focus:ring-2 focus:ring-blue-600 outline-none"></textarea>
+                <div id="cfgInfoUpdatedText" class="text-[11px] text-slate-500 mt-1"></div>
+              </div>
+
+              <!-- Pratinjau Langsung -->
+              <div class="pt-3 border-t border-slate-100 space-y-2">
+                <div class="text-xs font-semibold text-slate-600">Pratinjau Tampilan di Halaman Mahasiswa:</div>
+                <div id="infoPreviewEmpty" class="p-4 rounded-xl border border-dashed border-slate-300 bg-slate-50 text-xs text-slate-500 text-center">
+                  Ketik isi pengumuman di atas untuk melihat pratinjau tampilan kotak.
+                </div>
+                <div id="infoPreviewBox" class="hidden rounded-2xl border-2 p-4 sm:p-5 transition">
+                  <div class="flex items-start gap-3">
+                    <div id="infoPreviewIcon" class="w-9 h-9 rounded-xl flex items-center justify-center text-lg shrink-0">📢</div>
+                    <div class="min-w-0 flex-1 space-y-1">
+                      <div class="flex flex-wrap items-center justify-between gap-x-3 gap-y-1">
+                        <h3 id="infoPreviewTitle" class="text-sm sm:text-base font-bold leading-snug"></h3>
+                        <span id="infoPreviewUpdatedAt" class="text-[11px] font-medium opacity-75"></span>
+                      </div>
+                      <div id="infoPreviewBody" class="text-xs sm:text-sm leading-relaxed whitespace-pre-line break-words"></div>
+                    </div>
+                  </div>
+                </div>
+              </div>
+
+              <div class="flex flex-col sm:flex-row gap-2.5 pt-1">
+                <button type="submit" id="btnSaveAnnouncement"
+                  class="bg-[#1649d8] hover:bg-blue-800 text-white font-semibold py-2.5 px-6 rounded-xl text-sm shadow-sm transition">
+                  💾 Simpan Pengumuman
+                </button>
+                <button type="button" onclick="clearAnnouncement()"
+                  class="px-5 py-2.5 rounded-xl border border-red-200 bg-red-50 hover:bg-red-100 text-red-700 font-semibold text-sm transition">
+                  🗑️ Kosongkan & Sembunyikan
+                </button>
+              </div>
+            </form>
+          </div>
+        </div>
       </div>
     </section>
   </main>
@@ -601,6 +711,41 @@
     let countdownInterval = null;
     let lastClientTimeOpen = null;
 
+    const INFO_THEMES = {
+      info: {
+        icon: '📢',
+        box: 'bg-blue-50 border-blue-300 text-slate-800',
+        iconWrap: 'bg-[#1649d8] text-white',
+        title: 'text-[#163a9c]',
+        body: 'text-slate-700',
+        link: 'text-[#1649d8] hover:text-blue-900'
+      },
+      warning: {
+        icon: '⚠️',
+        box: 'bg-amber-50 border-amber-300 text-amber-950',
+        iconWrap: 'bg-amber-500 text-white',
+        title: 'text-amber-900',
+        body: 'text-amber-900',
+        link: 'text-amber-800 hover:text-amber-950'
+      },
+      danger: {
+        icon: '🚨',
+        box: 'bg-red-50 border-red-300 text-red-950',
+        iconWrap: 'bg-red-600 text-white',
+        title: 'text-red-800',
+        body: 'text-red-900',
+        link: 'text-red-700 hover:text-red-950'
+      },
+      success: {
+        icon: '✅',
+        box: 'bg-emerald-50 border-emerald-300 text-emerald-950',
+        iconWrap: 'bg-[#137333] text-white',
+        title: 'text-emerald-900',
+        body: 'text-emerald-900',
+        link: 'text-emerald-800 hover:text-emerald-950'
+      }
+    };
+
     function escapeHtml(str) {
       return String(str || '')
         .replace(/&/g, '&amp;')
@@ -637,6 +782,109 @@
         month: 'long',
         year: 'numeric'
       });
+    }
+
+    function formatInfoUpdatedAt(rawDateTime) {
+      if (!rawDateTime) return '';
+      const match = String(rawDateTime).trim().match(/^(\d{4})-(\d{2})-(\d{2})\s+(\d{2}):(\d{2})/);
+      if (!match) return String(rawDateTime).trim();
+      const [, y, m, d, hh, mm] = match;
+      const dt = new Date(Number(y), Number(m) - 1, Number(d));
+      const tgl = dt.toLocaleDateString('id-ID', { day: 'numeric', month: 'short', year: 'numeric' });
+      return `Diperbarui: ${tgl}, ${hh}.${mm} WIB`;
+    }
+
+    function formatInfoBodyHtml(rawText, linkClass) {
+      const text = String(rawText || '');
+      const urlRegex = /(https?:\/\/[^\s<>"']+)/g;
+      let html = '';
+      let lastIndex = 0;
+      let m;
+      while ((m = urlRegex.exec(text)) !== null) {
+        html += escapeHtml(text.slice(lastIndex, m.index));
+        let url = m[0];
+        let trailing = '';
+        while (url.length > 0 && /[.,;:!?)]$/.test(url)) {
+          if (url.endsWith(')') && (url.match(/\(/g) || []).length >= (url.match(/\)/g) || []).length) {
+            break;
+          }
+          trailing = url.slice(-1) + trailing;
+          url = url.slice(0, -1);
+        }
+        if (url) {
+          const safeUrl = escapeHtml(url);
+          html += `<a href="${safeUrl}" target="_blank" rel="noopener noreferrer" class="underline font-semibold break-all ${linkClass}">${safeUrl}</a>`;
+        }
+        html += escapeHtml(trailing);
+        lastIndex = m.index + m[0].length;
+      }
+      html += escapeHtml(text.slice(lastIndex));
+      return html;
+    }
+
+    function applyInfoBoxTheme(prefix, title, body, styleKey, updatedAtText, extraBoxClass = '') {
+      const theme = INFO_THEMES[styleKey] || INFO_THEMES.info;
+      const box = document.getElementById(`${prefix}Box`);
+      const icon = document.getElementById(`${prefix}Icon`);
+      const titleEl = document.getElementById(`${prefix}Title`);
+      const updatedEl = document.getElementById(`${prefix}UpdatedAt`);
+      const bodyEl = document.getElementById(`${prefix}Body`);
+
+      box.className = `rounded-2xl border-2 p-4 sm:p-5 transition ${theme.box} ${extraBoxClass}`.trim();
+      icon.className = `w-9 h-9 rounded-xl flex items-center justify-center text-lg shrink-0 ${theme.iconWrap}`;
+      icon.textContent = theme.icon;
+      titleEl.className = `text-sm sm:text-base font-bold leading-snug ${theme.title}`;
+      titleEl.textContent = title || 'Informasi & Pengumuman';
+      updatedEl.textContent = updatedAtText || '';
+      bodyEl.className = `text-xs sm:text-sm leading-relaxed whitespace-pre-line break-words ${theme.body}`;
+      bodyEl.innerHTML = formatInfoBodyHtml(body, theme.link);
+    }
+
+    function renderStudentInfoBox() {
+      const box = document.getElementById('mhsInfoBox');
+      if (!box) return;
+      const body = appSettings ? String(appSettings.infoBody || '').trim() : '';
+      const enabled = Boolean(appSettings && appSettings.infoEnabled && body);
+      if (!enabled) {
+        box.classList.add('hidden');
+        return;
+      }
+      applyInfoBoxTheme(
+        'mhsInfo',
+        appSettings.infoTitle || 'Informasi & Pengumuman',
+        body,
+        appSettings.infoStyle || 'info',
+        formatInfoUpdatedAt(appSettings.infoUpdatedAt),
+        'shadow-sm'
+      );
+      box.classList.remove('hidden');
+    }
+
+    function updateInfoEnabledLabel() {
+      const checked = document.getElementById('cfgInfoEnabled').checked;
+      const lbl = document.getElementById('cfgInfoEnabledLabel');
+      lbl.textContent = checked ? 'TAMPIL DI MAHASISWA' : 'DISEMBUNYIKAN';
+      lbl.className = checked
+        ? 'text-xs font-extrabold text-[#137333]'
+        : 'text-xs font-extrabold text-slate-600';
+    }
+
+    function updateInfoPreview() {
+      const body = document.getElementById('cfgInfoBody').value.trim();
+      const emptyEl = document.getElementById('infoPreviewEmpty');
+      const boxEl = document.getElementById('infoPreviewBox');
+      if (!body) {
+        emptyEl.classList.remove('hidden');
+        boxEl.classList.add('hidden');
+        return;
+      }
+      const title = document.getElementById('cfgInfoTitle').value.trim() || 'Informasi & Pengumuman';
+      const styleKey = document.getElementById('cfgInfoStyle').value || 'info';
+      const enabled = document.getElementById('cfgInfoEnabled').checked;
+      const statusLabel = enabled ? 'Pratinjau: Aktif' : 'Pratinjau: Disembunyikan';
+      applyInfoBoxTheme('infoPreview', title, body, styleKey, statusLabel, enabled ? 'shadow-sm' : 'opacity-70');
+      emptyEl.classList.add('hidden');
+      boxEl.classList.remove('hidden');
     }
 
     function getWibClockParts() {
@@ -743,7 +991,7 @@
     }
 
     function switchAdminSubTab(sub) {
-      const tabs = ['antrian', 'jadwal', 'pengaturan'];
+      const tabs = ['antrian', 'jadwal', 'pengaturan', 'pengumuman'];
       tabs.forEach(t => {
         const panelId = 'adminSub' + t.charAt(0).toUpperCase() + t.slice(1);
         const btnId = 'subTabBtn' + t.charAt(0).toUpperCase() + t.slice(1);
@@ -872,6 +1120,28 @@
       document.getElementById('cfgCloseTime').value = appSettings.closeTime;
       document.getElementById('cfgBookingWindow').value = String(appSettings.bookingWindowDays);
       document.getElementById('cfgEndDate').value = appSettings.endDate;
+
+      const infoBody = String(appSettings.infoBody || '').trim();
+      const infoActive = Boolean(appSettings.infoEnabled && infoBody);
+      document.getElementById('cfgInfoEnabled').checked = Boolean(appSettings.infoEnabled);
+      document.getElementById('cfgInfoTitle').value = appSettings.infoTitle || 'Informasi & Pengumuman';
+      document.getElementById('cfgInfoStyle').value = appSettings.infoStyle || 'info';
+      document.getElementById('cfgInfoBody').value = appSettings.infoBody || '';
+      document.getElementById('cfgInfoUpdatedText').textContent = appSettings.infoUpdatedAt
+        ? formatInfoUpdatedAt(appSettings.infoUpdatedAt)
+        : 'Belum ada pengumuman yang disimpan.';
+
+      const infoBadge = document.getElementById('adminInfoStatusBadge');
+      infoBadge.textContent = infoActive ? 'Sedang Ditampilkan' : 'Disembunyikan';
+      infoBadge.className = infoActive
+        ? 'shrink-0 text-xs font-bold px-3 py-1.5 rounded-full bg-emerald-100 text-emerald-800'
+        : 'shrink-0 text-xs font-bold px-3 py-1.5 rounded-full bg-slate-100 text-slate-600';
+
+      document.getElementById('subTabInfoDot').classList.toggle('hidden', !infoActive);
+
+      updateInfoEnabledLabel();
+      updateInfoPreview();
+      renderStudentInfoBox();
     }
 
     function updateShutdownToggleLabel() {
@@ -884,6 +1154,7 @@
     }
 
     function renderMahasiswaView() {
+      renderStudentInfoBox();
       const shutdownScreen = document.getElementById('mhsShutdownScreen');
       const activeContainer = document.getElementById('mhsActiveContainer');
 
@@ -1443,6 +1714,101 @@
       } finally {
         btn.disabled = false;
         btn.textContent = '💾 Simpan Pengaturan Mata Kuliah & Sistem';
+      }
+    }
+
+    async function saveAnnouncement(e) {
+      e.preventDefault();
+      const infoEnabled = document.getElementById('cfgInfoEnabled').checked;
+      const infoTitle = document.getElementById('cfgInfoTitle').value.trim();
+      const infoBody = document.getElementById('cfgInfoBody').value.trim();
+      const infoStyle = document.getElementById('cfgInfoStyle').value;
+
+      if (infoEnabled && !infoBody) {
+        alert('Isi pengumuman wajib diisi jika kotak pengumuman diaktifkan.');
+        document.getElementById('cfgInfoBody').focus();
+        return;
+      }
+
+      const btn = document.getElementById('btnSaveAnnouncement');
+      btn.disabled = true;
+      btn.textContent = 'Menyimpan...';
+
+      try {
+        const res = await fetch(SCRIPT_URL, {
+          method: 'POST',
+          headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+          body: JSON.stringify({
+            action: 'saveAnnouncement',
+            pin: sessionStorage.getItem('uas_admin_pin') || '',
+            infoEnabled: infoEnabled,
+            infoTitle: infoTitle,
+            infoBody: infoBody,
+            infoStyle: infoStyle
+          })
+        });
+        const json = await res.json();
+        if (json.status !== 'success') {
+          handleAuthFailure(json);
+          alert(json.message || 'Gagal menyimpan pengumuman.');
+          return;
+        }
+        if (json.settings) {
+          appSettings = json.settings;
+          applyBrandingSettings();
+          renderMahasiswaView();
+        } else {
+          await loadDataForDate(currentDate);
+        }
+        alert(json.message);
+      } catch (err) {
+        alert('Gagal terhubung ke server Apps Script.');
+      } finally {
+        btn.disabled = false;
+        btn.textContent = '💾 Simpan Pengumuman';
+      }
+    }
+
+    async function clearAnnouncement() {
+      const ok = confirm('Yakin ingin mengosongkan dan menyembunyikan kotak pengumuman dari halaman mahasiswa?');
+      if (!ok) return;
+
+      const btn = document.getElementById('btnSaveAnnouncement');
+      btn.disabled = true;
+      btn.textContent = 'Menyimpan...';
+
+      try {
+        const res = await fetch(SCRIPT_URL, {
+          method: 'POST',
+          headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+          body: JSON.stringify({
+            action: 'saveAnnouncement',
+            pin: sessionStorage.getItem('uas_admin_pin') || '',
+            infoEnabled: false,
+            infoTitle: 'Informasi & Pengumuman',
+            infoBody: '',
+            infoStyle: document.getElementById('cfgInfoStyle').value || 'info'
+          })
+        });
+        const json = await res.json();
+        if (json.status !== 'success') {
+          handleAuthFailure(json);
+          alert(json.message || 'Gagal mengosongkan pengumuman.');
+          return;
+        }
+        if (json.settings) {
+          appSettings = json.settings;
+          applyBrandingSettings();
+          renderMahasiswaView();
+        } else {
+          await loadDataForDate(currentDate);
+        }
+        alert('Pengumuman berhasil dikosongkan dan disembunyikan.');
+      } catch (err) {
+        alert('Gagal terhubung ke server Apps Script.');
+      } finally {
+        btn.disabled = false;
+        btn.textContent = '💾 Simpan Pengumuman';
       }
     }
 
