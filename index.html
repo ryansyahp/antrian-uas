@@ -292,10 +292,14 @@
           </div>
 
           <p class="text-xs text-slate-600 leading-relaxed">
-            * <strong>Jika telat masuk 10 menit dari jadwal, maka hangus antriannya</strong> (ubah status ke <em>Tidak Hadir</em>). Mahasiswa dengan status <strong>Revisi</strong> atau <strong>Tidak Hadir</strong> diizinkan mengambil antrian kembali. Saat memilih status <strong>Revisi</strong>, jendela catatan revisi akan terbuka agar pesan perbaikan dapat disimpan dan dikirim via WhatsApp.
+            * <strong>Jika telat masuk 10 menit dari jadwal, maka hangus antriannya</strong> (ubah status ke <em>Tidak Hadir</em>). Mahasiswa dengan status <strong>Revisi</strong> atau <strong>Tidak Hadir</strong> diizinkan mengambil antrian kembali. Saat memilih status <strong>Revisi</strong>, jendela catatan revisi akan terbuka agar pesan perbaikan dapat disimpan dan dikirim via WhatsApp. Sebagai Admin, Anda juga dapat mengisi slot kosong mana pun (baik <strong>Aktif</strong> maupun <strong>Nonaktif</strong>, termasuk saat di luar jam daftar, hari libur, atau akhir pekan) tanpa mengubah status jadwal mahasiswa.
           </p>
 
           <div class="flex flex-wrap gap-2">
+            <button type="button" onclick="openAdminBookModal()"
+              class="px-4 py-2 rounded-xl bg-[#1649d8] hover:bg-blue-800 text-white text-xs font-semibold shadow-sm transition">
+              ➕ Isi Slot Kosong
+            </button>
             <button onclick="loadDataForDate(currentDate)"
               class="px-4 py-2 rounded-xl border border-slate-300 bg-white hover:bg-slate-50 text-xs font-semibold text-slate-700">
               🔄 Refresh
@@ -306,6 +310,8 @@
             </button>
           </div>
 
+          <div id="adminQueueSummary" class="flex flex-wrap items-center gap-2 text-xs"></div>
+
           <div class="overflow-x-auto border border-slate-200 rounded-xl">
             <table class="w-full text-left border-collapse text-xs md:text-sm">
               <thead>
@@ -315,7 +321,7 @@
                   <th class="py-3 px-3">NIM & Nama</th>
                   <th class="py-3 px-3">Judul Projek</th>
                   <th class="py-3 px-3">Status & Catatan</th>
-                  <th class="py-3 px-3 text-center">WhatsApp</th>
+                  <th class="py-3 px-3 text-center">WhatsApp / Aksi</th>
                 </tr>
               </thead>
               <tbody id="queueTableBody" class="divide-y divide-slate-100"></tbody>
@@ -690,6 +696,97 @@
         <button type="button" id="btnSaveRevisiWa" onclick="saveRevisi(true)"
           class="flex-1 px-4 py-2.5 rounded-xl bg-[#137333] hover:bg-emerald-800 text-white text-xs font-bold shadow-sm transition">
           📲 Simpan & Kirim WhatsApp
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Modal Isi Slot Kosong oleh Admin -->
+  <div id="adminBookModal" onclick="if (event.target === this) closeAdminBookModal()"
+    class="hidden fixed inset-0 z-50 bg-slate-900/50 backdrop-blur-[1px] flex items-center justify-center p-4 overflow-y-auto">
+    <div class="bg-white rounded-2xl shadow-xl border border-slate-200 w-full max-w-lg p-6 space-y-4 my-auto">
+      <div class="flex items-start justify-between gap-2 pb-3 border-b border-slate-100">
+        <div>
+          <h3 class="text-base font-bold text-slate-900">➕ Isi Slot Kosong (Mode Admin)</h3>
+          <p id="adminBookDateSubtitle" class="text-xs text-slate-600 mt-0.5"></p>
+        </div>
+        <button type="button" onclick="closeAdminBookModal()" class="text-slate-400 hover:text-slate-600 text-sm font-bold">
+          ✕
+        </button>
+      </div>
+
+      <div id="adminBookSlotNotice" class="p-3 rounded-xl border text-xs leading-relaxed"></div>
+
+      <div class="space-y-3">
+        <div>
+          <label for="adminBookSesi" class="block text-xs font-semibold text-slate-700 mb-1">Pilih Sesi Kosong</label>
+          <select id="adminBookSesi" onchange="updateAdminBookSlotNotice()"
+            class="w-full border border-slate-300 bg-white rounded-xl px-3.5 py-2.5 text-sm font-medium focus:ring-2 focus:ring-blue-600 outline-none"></select>
+        </div>
+
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+          <div>
+            <label for="adminBookNim" class="block text-xs font-semibold text-slate-700 mb-1">NIM <span class="text-red-600">*</span></label>
+            <input type="text" id="adminBookNim" placeholder="Masukkan NIM"
+              class="w-full border border-slate-300 rounded-xl px-3.5 py-2 text-sm focus:ring-2 focus:ring-blue-600 outline-none" />
+          </div>
+          <div>
+            <label for="adminBookNama" class="block text-xs font-semibold text-slate-700 mb-1">Nama Lengkap <span class="text-red-600">*</span></label>
+            <input type="text" id="adminBookNama" placeholder="Masukkan nama lengkap"
+              class="w-full border border-slate-300 rounded-xl px-3.5 py-2 text-sm focus:ring-2 focus:ring-blue-600 outline-none" />
+          </div>
+        </div>
+
+        <div>
+          <label for="adminBookJudul" class="block text-xs font-semibold text-slate-700 mb-1">Judul Projek <span class="text-red-600">*</span></label>
+          <input type="text" id="adminBookJudul" placeholder="Judul projek mahasiswa"
+            class="w-full border border-slate-300 rounded-xl px-3.5 py-2 text-sm focus:ring-2 focus:ring-blue-600 outline-none" />
+        </div>
+
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+          <div>
+            <label for="adminBookWa" class="block text-xs font-semibold text-slate-700 mb-1">Nomor WhatsApp (Opsional)</label>
+            <input type="tel" id="adminBookWa" placeholder="08xxxxxxxxxx"
+              class="w-full border border-slate-300 rounded-xl px-3.5 py-2 text-sm focus:ring-2 focus:ring-blue-600 outline-none" />
+          </div>
+          <div>
+            <label for="adminBookStatus" class="block text-xs font-semibold text-slate-700 mb-1">Status Awal</label>
+            <select id="adminBookStatus" onchange="toggleAdminBookRevisiField()"
+              class="w-full border border-slate-300 bg-white rounded-xl px-3.5 py-2 text-sm font-semibold focus:ring-2 focus:ring-blue-600 outline-none">
+              <option value="Menunggu">Menunggu</option>
+              <option value="Selesai">Selesai</option>
+              <option value="Revisi">Revisi</option>
+              <option value="Tidak Hadir">Tidak Hadir</option>
+            </select>
+          </div>
+        </div>
+
+        <div id="adminBookRevisiWrap" class="hidden">
+          <label for="adminBookRevisiNote" class="block text-xs font-semibold text-slate-700 mb-1">Catatan Revisi (Opsional)</label>
+          <textarea id="adminBookRevisiNote" rows="3" placeholder="Tuliskan poin revisi jika status awal Revisi..."
+            class="w-full border border-slate-300 rounded-xl p-3 text-sm focus:ring-2 focus:ring-amber-500 outline-none"></textarea>
+        </div>
+
+        <label class="flex items-start gap-2 pt-1 cursor-pointer select-none">
+          <input type="checkbox" id="adminBookAllowDuplicate" class="mt-0.5 w-4 h-4 accent-[#1649d8]" />
+          <span class="text-xs text-slate-600 leading-snug">
+            Izinkan jika NIM sudah terdaftar dengan status <strong>Menunggu</strong> / <strong>Selesai</strong> di slot lain.
+          </span>
+        </label>
+      </div>
+
+      <div class="flex flex-col sm:flex-row gap-2 pt-2 border-t border-slate-100">
+        <button type="button" onclick="closeAdminBookModal()"
+          class="px-4 py-2.5 rounded-xl border border-slate-300 bg-white hover:bg-slate-50 text-slate-700 text-xs font-bold transition">
+          Batal
+        </button>
+        <button type="button" id="btnSaveAdminBookOnly" onclick="saveAdminBooking(false)"
+          class="flex-1 px-4 py-2.5 rounded-xl bg-[#1649d8] hover:bg-blue-800 text-white text-xs font-bold shadow-sm transition">
+          💾 Simpan ke Slot
+        </button>
+        <button type="button" id="btnSaveAdminBookWa" onclick="saveAdminBooking(true)"
+          class="flex-1 px-4 py-2.5 rounded-xl bg-[#137333] hover:bg-emerald-800 text-white text-xs font-bold shadow-sm transition">
+          📲 Simpan & Kirim WA
         </button>
       </div>
     </div>
@@ -1384,7 +1481,12 @@
       }
     }
 
+    function hasValidWa(raw) {
+      return String(raw || '').replace(/\D/g, '').length >= 8;
+    }
+
     function buildWaUrlForQueue(q, customNote) {
+      if (!hasValidWa(q.no_wa)) return '';
       const waClean = '62' + String(q.no_wa).replace(/\D/g, '').replace(/^0+/, '');
       const isRevisi = q.status === 'Revisi' || customNote !== undefined;
 
@@ -1406,6 +1508,182 @@
 
       const msg = `Halo ${q.nama}, giliran presentasi projek ${appSettings.courseName} Anda adalah Sesi ${q.no_antrian} (${q.estimasi_jam}). Silakan bersiap.`;
       return `https://wa.me/${waClean}?text=${encodeURIComponent(msg)}`;
+    }
+
+    function buildAdminBookingWaUrl(d) {
+      if (!hasValidWa(d.no_wa)) return '';
+      const waClean = '62' + String(d.no_wa).replace(/\D/g, '').replace(/^0+/, '');
+      const indoTanggal = formatIndoDate(d.tanggal);
+      const revisiSection = d.status === 'Revisi' && d.catatan_revisi
+        ? `*Catatan Revisi:*\n${d.catatan_revisi}\n\n`
+        : '';
+      const msg =
+        `Halo *${d.nama}* (${d.nim}),\n\n` +
+        `Jadwal pengumpulan projek *${appSettings.courseName}* Anda telah ditambahkan oleh dosen:\n` +
+        `• *Kode Struk:* ${d.id_struk}\n` +
+        `• *Hari/Tanggal:* ${indoTanggal}\n` +
+        `• *Sesi / Jam:* Sesi ${d.no_antrian} (${d.sesi}) — ${d.estimasi_jam}\n` +
+        `• *Judul Projek:* ${d.judul}\n` +
+        `• *Status:* ${d.status}\n\n` +
+        revisiSection +
+        `Mohon hadir tepat waktu (keterlambatan lebih dari 10 menit dari jadwal sesi dianggap tidak hadir). Terima kasih.`;
+      return `https://wa.me/${waClean}?text=${encodeURIComponent(msg)}`;
+    }
+
+    function getSlotInactiveReason(slot) {
+      if (!currentSchedule) return '';
+      if (currentSchedule.isHoliday) return `Hari Libur (${currentSchedule.holidayName})`;
+      if (currentSchedule.isWeekend) return 'Akhir Pekan (Sabtu/Minggu)';
+      if (!currentSchedule.dayActive) return 'Hari Nonaktif';
+      if (!slot.active) return 'Sesi Nonaktif';
+      return '';
+    }
+
+    function openAdminBookModal(sesiNum = null) {
+      if (!currentSchedule || !Array.isArray(currentSchedule.slots)) return;
+      const emptySlots = currentSchedule.slots.filter(s => !s.booked);
+      if (!emptySlots.length) {
+        alert('Seluruh sesi pada tanggal ini sudah terisi. Silakan pilih tanggal lain.');
+        return;
+      }
+
+      document.getElementById('adminBookDateSubtitle').textContent =
+        `${formatIndoDate(currentDate)} — Pilih tanggal lain di atas jika ingin mengisi hari berbeda.`;
+
+      const selectEl = document.getElementById('adminBookSesi');
+      selectEl.innerHTML = emptySlots.map(s => {
+        const tag = s.active ? 'Aktif' : `Nonaktif • ${getSlotInactiveReason(s)}`;
+        return `<option value="${s.sesi}">Sesi ${s.sesi} (${s.label}) — ${s.jam} [${escapeHtml(tag)}]</option>`;
+      }).join('');
+
+      const targetSesi = (sesiNum && emptySlots.some(s => s.sesi === Number(sesiNum)))
+        ? Number(sesiNum)
+        : emptySlots[0].sesi;
+      selectEl.value = String(targetSesi);
+
+      document.getElementById('adminBookNim').value = '';
+      document.getElementById('adminBookNama').value = '';
+      document.getElementById('adminBookJudul').value = '';
+      document.getElementById('adminBookWa').value = '';
+      document.getElementById('adminBookStatus').value = 'Menunggu';
+      document.getElementById('adminBookRevisiNote').value = '';
+      document.getElementById('adminBookAllowDuplicate').checked = false;
+
+      toggleAdminBookRevisiField();
+      updateAdminBookSlotNotice();
+      document.getElementById('adminBookModal').classList.remove('hidden');
+      document.getElementById('adminBookNim').focus();
+    }
+
+    function closeAdminBookModal() {
+      document.getElementById('adminBookModal').classList.add('hidden');
+    }
+
+    function toggleAdminBookRevisiField() {
+      const isRevisi = document.getElementById('adminBookStatus').value === 'Revisi';
+      document.getElementById('adminBookRevisiWrap').classList.toggle('hidden', !isRevisi);
+    }
+
+    function updateAdminBookSlotNotice() {
+      if (!currentSchedule) return;
+      const sesiNum = Number(document.getElementById('adminBookSesi').value);
+      const slot = currentSchedule.slots.find(s => s.sesi === sesiNum);
+      const noticeEl = document.getElementById('adminBookSlotNotice');
+      if (!slot) {
+        noticeEl.className = 'hidden';
+        return;
+      }
+
+      if (slot.active) {
+        noticeEl.className = 'p-3 rounded-xl border border-emerald-200 bg-emerald-50 text-emerald-900 text-xs leading-relaxed';
+        noticeEl.innerHTML =
+          `✅ Slot <strong>Sesi ${slot.sesi} (${escapeHtml(slot.jam)})</strong> saat ini berstatus <strong>Aktif &amp; Kosong</strong>. Setelah disimpan, slot otomatis ditandai <em>Terisi</em> sehingga mahasiswa lain tidak dapat mengambilnya.`;
+      } else {
+        const reason = escapeHtml(getSlotInactiveReason(slot));
+        noticeEl.className = 'p-3 rounded-xl border border-amber-300 bg-amber-50 text-amber-900 text-xs leading-relaxed';
+        noticeEl.innerHTML =
+          `⚠️ Slot <strong>Sesi ${slot.sesi} (${escapeHtml(slot.jam)})</strong> saat ini berstatus <strong>Nonaktif</strong> (${reason}). Sebagai Admin, Anda tetap dapat mengisinya. Status jadwal tetap <strong>Nonaktif</strong> bagi mahasiswa (tidak dibuka otomatis).`;
+      }
+    }
+
+    async function saveAdminBooking(sendWa) {
+      const sesi = Number(document.getElementById('adminBookSesi').value);
+      const nim = document.getElementById('adminBookNim').value.trim();
+      const nama = document.getElementById('adminBookNama').value.trim();
+      const judul = document.getElementById('adminBookJudul').value.trim();
+      const noWa = document.getElementById('adminBookWa').value.trim();
+      const status = document.getElementById('adminBookStatus').value;
+      const catatanRevisi = document.getElementById('adminBookRevisiNote').value.trim();
+      const allowDuplicateNim = document.getElementById('adminBookAllowDuplicate').checked;
+
+      if (!sesi || !nim || !nama || !judul) {
+        alert('Sesi, NIM, Nama Lengkap, dan Judul Projek wajib diisi.');
+        return;
+      }
+      if (sendWa && !hasValidWa(noWa)) {
+        alert('Isi Nomor WhatsApp mahasiswa yang valid terlebih dahulu, atau klik "Simpan ke Slot".');
+        document.getElementById('adminBookWa').focus();
+        return;
+      }
+
+      // Buka tab baru sebelum await fetch agar tidak terblokir pop-up blocker browser
+      const waWin = sendWa ? window.open('', '_blank') : null;
+      const btnOnly = document.getElementById('btnSaveAdminBookOnly');
+      const btnWa = document.getElementById('btnSaveAdminBookWa');
+      btnOnly.disabled = true;
+      btnWa.disabled = true;
+      btnOnly.textContent = 'Menyimpan...';
+
+      try {
+        const res = await fetch(SCRIPT_URL, {
+          method: 'POST',
+          headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+          body: JSON.stringify({
+            action: 'adminDaftarAntrian',
+            pin: sessionStorage.getItem('uas_admin_pin') || '',
+            tanggal: currentDate,
+            sesi: sesi,
+            nim: nim,
+            nama: nama,
+            judul: judul,
+            no_wa: noWa,
+            status: status,
+            catatan_revisi: catatanRevisi,
+            allowDuplicateNim: allowDuplicateNim
+          })
+        });
+        const json = await res.json();
+
+        if (json.status !== 'success') {
+          if (waWin) waWin.close();
+          handleAuthFailure(json);
+          alert(json.message || 'Gagal menyimpan data antrian.');
+          if (json.duplicateNim) {
+            document.getElementById('adminBookAllowDuplicate').focus();
+          }
+          return;
+        }
+
+        if (sendWa && json.data) {
+          const waUrl = buildAdminBookingWaUrl(json.data);
+          if (waUrl && waWin) {
+            waWin.location.href = waUrl;
+          } else if (waWin) {
+            waWin.close();
+          }
+        }
+
+        closeAdminBookModal();
+        alert(json.message || 'Slot berhasil diisi.');
+        await loadDataForDate(currentDate);
+      } catch (err) {
+        if (waWin) waWin.close();
+        alert('Gagal terhubung ke server Apps Script.');
+      } finally {
+        btnOnly.disabled = false;
+        btnWa.disabled = false;
+        btnOnly.textContent = '💾 Simpan ke Slot';
+      }
     }
 
     function openRevisiModal(idStruk) {
@@ -1509,10 +1787,10 @@
 
       const holidayBanner = document.getElementById('adminHolidayBanner');
       if (currentSchedule.isHoliday) {
-        holidayBanner.textContent = `🎌 Tanggal ini tercatat sebagai Hari Libur: ${currentSchedule.holidayName} (Otomatis tertutup untuk mahasiswa).`;
+        holidayBanner.textContent = `🎌 Tanggal ini tercatat sebagai Hari Libur: ${currentSchedule.holidayName} (Otomatis tertutup untuk mahasiswa). Jika tetap ingin mengisi slot secara manual, buka tab 1. Daftar Antrian.`;
         holidayBanner.classList.remove('hidden');
       } else if (currentSchedule.isWeekend) {
-        holidayBanner.textContent = '📅 Akhir Pekan (Sabtu / Minggu) — Otomatis libur.';
+        holidayBanner.textContent = '📅 Akhir Pekan (Sabtu / Minggu) — Otomatis libur bagi mahasiswa. Jika tetap ingin mengisi slot secara manual, buka tab 1. Daftar Antrian.';
         holidayBanner.classList.remove('hidden');
       } else {
         holidayBanner.classList.add('hidden');
@@ -1523,24 +1801,38 @@
       const detailGrid = document.getElementById('adminDetailSessionGrid');
       detailGrid.innerHTML = currentSchedule.slots.map(slot => {
         const isOff = !slot.active;
+        const bottomHtml = slot.booked
+          ? `<div class="mt-2 px-1.5 py-1 rounded-md bg-white/80 border border-slate-200 text-[10px] font-semibold text-slate-700 truncate" title="${escapeHtml(slot.bookedBy || '')}">👤 ${escapeHtml(slot.bookedBy || 'Terisi')}</div>`
+          : `<button type="button" onclick="openAdminBookModal(${slot.sesi})"
+               class="mt-2 w-full py-1 rounded-md text-[10px] font-bold border transition ${
+                 isOff
+                   ? 'bg-white border-red-300 text-red-700 hover:bg-red-100'
+                   : 'bg-white border-emerald-300 text-emerald-800 hover:bg-emerald-100'
+               }">+ Isi Slot</button>`;
         return `
-          <button type="button"
-            onclick="toggleSingleSession('${currentDate}', ${slot.sesi})"
-            class="p-2.5 rounded-xl border text-left transition ${
+          <div class="p-2.5 rounded-xl border text-left transition ${
               isOff
                 ? 'bg-red-50 border-red-200 text-red-700'
-                : 'bg-emerald-50 border-emerald-200 text-emerald-800 hover:bg-emerald-100'
+                : 'bg-emerald-50 border-emerald-200 text-emerald-800'
             }">
-            <div class="flex items-center justify-between text-xs font-bold">
+            <div class="flex items-center justify-between gap-1 text-xs font-bold">
               <span>Sesi ${slot.sesi}</span>
-              <span class="text-[10px] px-1.5 py-0.5 rounded ${isOff ? 'bg-red-200 text-red-800' : 'bg-emerald-200 text-emerald-900'}">
+              <button type="button"
+                onclick="toggleSingleSession('${currentDate}', ${slot.sesi})"
+                title="Klik untuk ${isOff ? 'mengaktifkan' : 'menonaktifkan'} Sesi ${slot.sesi}"
+                class="text-[10px] px-1.5 py-0.5 rounded font-bold transition ${
+                  isOff
+                    ? 'bg-red-200 text-red-800 hover:bg-red-300'
+                    : 'bg-emerald-200 text-emerald-900 hover:bg-emerald-300'
+                }">
                 ${isOff ? 'Nonaktif' : 'Aktif'}
-              </span>
+              </button>
             </div>
             <div class="text-[11px] mt-1 ${isOff ? 'line-through opacity-75' : ''}">
               ${slot.jam.replace(' WIB', '')}
             </div>
-          </button>
+            ${bottomHtml}
+          </div>
         `;
       }).join('');
 
@@ -1568,16 +1860,17 @@
 
         const pillsHtml = item.slots.map(slot => {
           const isOff = !slot.active;
+          const bookedNote = slot.booked ? ` • Terisi: ${slot.bookedBy}` : ' • Kosong';
           return `
             <button type="button"
               onclick="toggleSingleSession('${item.tanggal}', ${slot.sesi})"
-              title="Sesi ${slot.sesi}: ${slot.jam} (${isOff ? 'Nonaktif' : 'Aktif'})"
-              class="px-2 py-1 rounded-md text-xs font-bold border transition ${
+              title="${escapeHtml(`Sesi ${slot.sesi}: ${slot.jam} (${isOff ? 'Nonaktif' : 'Aktif'})${bookedNote}`)}"
+              class="relative px-2 py-1 rounded-md text-xs font-bold border transition ${
                 isOff
-                  ? 'bg-red-50 text-red-600 border-red-200 line-through opacity-75 hover:bg-red-100'
+                  ? 'bg-red-50 text-red-600 border-red-200 line-through opacity-80 hover:bg-red-100'
                   : 'bg-[#e6f4ea] text-[#137333] border-emerald-200 hover:bg-emerald-100'
-              }">
-              S${slot.sesi}
+              } ${slot.booked ? 'ring-1 ring-[#1649d8]/60' : ''}">
+              S${slot.sesi}${slot.booked ? '<span class="ml-0.5 inline-block w-1.5 h-1.5 rounded-full bg-[#1649d8] align-middle"></span>' : ''}
             </button>
           `;
         }).join('');
@@ -1628,15 +1921,40 @@
         </div>
       `).join('');
 
-      const qBody = document.getElementById('queueTableBody');
-      if (!currentQueues.length) {
-        qBody.innerHTML = `<tr><td colspan="6" class="py-6 text-center text-slate-400">Belum ada antrian pada tanggal ini.</td></tr>`;
-        return;
+      const qSummary = document.getElementById('adminQueueSummary');
+      const totalSlots = currentSchedule.slots.length;
+      const bookedCount = currentSchedule.slots.filter(s => s.booked).length;
+      const emptyActiveCount = currentSchedule.slots.filter(s => !s.booked && s.active).length;
+      const emptyInactiveCount = currentSchedule.slots.filter(s => !s.booked && !s.active).length;
+
+      let dayStateBadge = '';
+      if (currentSchedule.isHoliday) {
+        dayStateBadge = `<span class="px-2.5 py-1 rounded-full bg-red-100 text-red-700 font-bold">🎌 Libur: ${escapeHtml(currentSchedule.holidayName)}</span>`;
+      } else if (currentSchedule.isWeekend) {
+        dayStateBadge = `<span class="px-2.5 py-1 rounded-full bg-slate-200 text-slate-700 font-bold">📅 Akhir Pekan</span>`;
+      } else if (!currentSchedule.dayActive) {
+        dayStateBadge = `<span class="px-2.5 py-1 rounded-full bg-red-100 text-red-700 font-bold">⛔ Hari Nonaktif</span>`;
       }
 
-      qBody.innerHTML = currentQueues.map(q => {
+      qSummary.innerHTML = `
+        <span class="px-2.5 py-1 rounded-full bg-slate-100 text-slate-700 font-semibold">Total Slot: ${totalSlots}</span>
+        <span class="px-2.5 py-1 rounded-full bg-blue-100 text-[#163a9c] font-semibold">Terisi: ${bookedCount}</span>
+        <span class="px-2.5 py-1 rounded-full bg-emerald-100 text-emerald-800 font-semibold">Kosong Aktif: ${emptyActiveCount}</span>
+        <span class="px-2.5 py-1 rounded-full bg-amber-100 text-amber-800 font-semibold">Kosong Nonaktif: ${emptyInactiveCount}</span>
+        ${dayStateBadge}
+      `;
+
+      const renderQueueRow = (q, slotObj) => {
         const isRevisi = q.status === 'Revisi';
+        const isBatal = q.status === 'Batal';
+        const isAdminAdded = q.device_id === 'ADMIN';
         const waUrl = buildWaUrlForQueue(q);
+        const slotInactiveBadge = slotObj && !slotObj.active
+          ? `<div class="mt-0.5"><span class="inline-block text-[10px] font-bold px-1.5 py-0.5 rounded bg-red-100 text-red-700">Nonaktif</span></div>`
+          : '';
+        const adminBadge = isAdminAdded
+          ? `<span class="ml-1 inline-block text-[10px] font-bold px-1.5 py-0.5 rounded bg-blue-100 text-[#163a9c]">Admin</span>`
+          : '';
         const revisiBlock = isRevisi ? `
           <div class="mt-2 p-2 rounded-lg bg-amber-50 border border-amber-200 text-[11px] text-amber-900 space-y-1 max-w-xs">
             <div class="whitespace-pre-line leading-snug">${escapeHtml(q.catatan_revisi || 'Belum ada catatan revisi.')}</div>
@@ -1646,13 +1964,24 @@
             </button>
           </div>
         ` : '';
+        const waCell = waUrl
+          ? `<a href="${waUrl}" target="_blank"
+               class="inline-block px-2.5 py-1 rounded-lg text-white text-xs font-semibold ${
+                 isRevisi ? 'bg-amber-600 hover:bg-amber-700' : 'bg-[#137333] hover:bg-emerald-800'
+               }">
+               ${isRevisi ? 'WA Revisi' : 'WhatsApp'}
+             </a>`
+          : `<span class="inline-block px-2.5 py-1 rounded-lg bg-slate-100 text-slate-400 text-xs font-semibold">WA Kosong</span>`;
 
         return `
-          <tr class="hover:bg-slate-50 align-top">
-            <td class="py-2.5 px-3 font-bold text-[#163a9c]">Sesi ${q.no_antrian}</td>
+          <tr class="${isBatal ? 'bg-slate-50/80 opacity-65' : 'hover:bg-slate-50'} align-top">
+            <td class="py-2.5 px-3 font-bold text-[#163a9c] whitespace-nowrap">
+              <div>Sesi ${q.no_antrian}</div>
+              ${slotInactiveBadge}
+            </td>
             <td class="py-2.5 px-3 whitespace-nowrap">${escapeHtml(q.estimasi_jam)}</td>
             <td class="py-2.5 px-3">
-              <div class="font-semibold text-slate-800">${escapeHtml(q.nama)}</div>
+              <div class="font-semibold text-slate-800">${escapeHtml(q.nama)}${adminBadge}</div>
               <div class="text-[11px] text-slate-500">${escapeHtml(q.nim)}</div>
             </td>
             <td class="py-2.5 px-3 max-w-xs">${escapeHtml(q.judul_projek)}</td>
@@ -1662,20 +1991,83 @@
                 ${['Menunggu', 'Selesai', 'Revisi', 'Tidak Hadir'].map(st =>
                   `<option value="${st}" ${q.status === st ? 'selected' : ''}>${st}</option>`
                 ).join('')}
+                ${isBatal ? '<option value="Batal" selected>Batal</option>' : ''}
               </select>
               ${revisiBlock}
             </td>
-            <td class="py-2.5 px-3 text-center">
-              <a href="${waUrl}" target="_blank"
-                class="inline-block px-2.5 py-1 rounded-lg text-white text-xs font-semibold ${
-                  isRevisi ? 'bg-amber-600 hover:bg-amber-700' : 'bg-[#137333] hover:bg-emerald-800'
-                }">
-                ${isRevisi ? 'WA Revisi' : 'WhatsApp'}
-              </a>
+            <td class="py-2.5 px-3 text-center whitespace-nowrap">
+              ${waCell}
             </td>
           </tr>
         `;
-      }).join('');
+      };
+
+      const qBySesi = {};
+      currentQueues.forEach(q => {
+        const sNum = Number(q.no_antrian);
+        if (!qBySesi[sNum]) qBySesi[sNum] = [];
+        qBySesi[sNum].push(q);
+      });
+
+      const knownSessions = new Set(currentSchedule.slots.map(s => s.sesi));
+      const rowsHtml = [];
+
+      currentSchedule.slots.forEach(slot => {
+        const matched = qBySesi[slot.sesi] || [];
+        matched.forEach(q => rowsHtml.push(renderQueueRow(q, slot)));
+
+        if (!slot.booked) {
+          const isOff = !slot.active;
+          const inactiveReason = isOff ? escapeHtml(getSlotInactiveReason(slot)) : '';
+          rowsHtml.push(`
+            <tr class="${isOff ? 'bg-amber-50/40' : 'bg-emerald-50/20'} hover:bg-blue-50/40 transition">
+              <td class="py-2.5 px-3 font-bold ${isOff ? 'text-slate-500' : 'text-emerald-800'} whitespace-nowrap">
+                Sesi ${slot.sesi}
+              </td>
+              <td class="py-2.5 px-3 whitespace-nowrap ${isOff ? 'text-slate-500 line-through' : 'text-slate-700'}">
+                ${escapeHtml(slot.jam)}
+              </td>
+              <td colspan="2" class="py-2.5 px-3 text-xs">
+                <span class="italic text-slate-500">Slot masih kosong</span>
+                <span class="ml-1.5 inline-block text-[10px] font-semibold px-1.5 py-0.5 rounded ${
+                  isOff ? 'bg-red-100 text-red-700' : 'bg-emerald-100 text-emerald-700'
+                }">
+                  ${isOff ? `Ditutup (${inactiveReason})` : 'Tersedia bagi mahasiswa'}
+                </span>
+              </td>
+              <td class="py-2.5 px-3 whitespace-nowrap">
+                <span class="inline-block text-[11px] font-bold px-2.5 py-0.5 rounded-full ${
+                  isOff ? 'bg-red-50 text-red-700 border border-red-200' : 'bg-emerald-50 text-emerald-700 border border-emerald-200'
+                }">
+                  ${isOff ? 'Kosong • Nonaktif' : 'Kosong • Aktif'}
+                </span>
+              </td>
+              <td class="py-2.5 px-3 text-center whitespace-nowrap">
+                <button type="button" onclick="openAdminBookModal(${slot.sesi})"
+                  class="px-3 py-1.5 rounded-lg text-xs font-bold shadow-sm transition ${
+                    isOff
+                      ? 'bg-slate-700 hover:bg-slate-800 text-white'
+                      : 'bg-[#1649d8] hover:bg-blue-800 text-white'
+                  }">
+                  + Isi Slot
+                </button>
+              </td>
+            </tr>
+          `);
+        }
+      });
+
+      // Tampilkan baris ekstra jika ada nomor sesi di luar master jadwal
+      currentQueues.forEach(q => {
+        if (!knownSessions.has(Number(q.no_antrian))) {
+          rowsHtml.push(renderQueueRow(q, null));
+        }
+      });
+
+      const qBody = document.getElementById('queueTableBody');
+      qBody.innerHTML = rowsHtml.length
+        ? rowsHtml.join('')
+        : `<tr><td colspan="6" class="py-6 text-center text-slate-400">Tidak ada slot pada tanggal ini.</td></tr>`;
     }
 
     async function saveSystemSettings(e) {
@@ -2014,7 +2406,10 @@
     }
 
     document.addEventListener('keydown', (e) => {
-      if (e.key === 'Escape' && !document.getElementById('revisiModal').classList.contains('hidden')) {
+      if (e.key !== 'Escape') return;
+      if (!document.getElementById('adminBookModal').classList.contains('hidden')) {
+        closeAdminBookModal();
+      } else if (!document.getElementById('revisiModal').classList.contains('hidden')) {
         closeRevisiModal(true);
       }
     });
